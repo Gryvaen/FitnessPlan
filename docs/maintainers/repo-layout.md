@@ -32,7 +32,7 @@
 | 路径 | 内容 |
 |---|---|
 | `food_seed.json` | 内置食材库（668 条），见 [database.md](database.md#食材种子数据) |
-| `cultivation/realms/` | 修仙境界配图：`<境界>_<层>.jpg` 静态图（化神为 `huashen.jpg`）；有动图的场景另有同名 `.webp`，并登记在 `cultivation_labels.dart` 的 `kAnimatedRealmArt` |
+| `cultivation/realms/` | 修仙境界配图：`<境界>_<层>.jpg` 静态图（化神为 `huashen.jpg`）；有动图的场景另有同名 `.webp`，并登记在 `cultivation_labels.dart` 的 `kAnimatedRealmArt`，故事与画面描述见 [cultivation_story_prompts.md](../cultivation_story_prompts.md) |
 | `cultivation/goals/` | 目标选择页的厅堂背景、三个目标的卷轴与背景、未开启占位背景 `locked_bg.jpg` |
 | `cultivation/maintain/` | 维持目标「日月同衡」天秤的分层素材（由 `tool/libra_assets.py` 生成） |
 | `ink/` | 水墨笔刷素材 |
