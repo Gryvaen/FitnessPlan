@@ -3116,6 +3116,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get petHeroLabel => '我的卡卡';
 
   @override
+  String get maintainHeroLabel => '阴阳天秤';
+
+  @override
   String get petLockedTitle => '卡卡还没来';
 
   @override
@@ -3755,24 +3758,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get petPackRetry => '动画没下完，点一下重试';
-
-  @override
-  String get petPackMenuTitle => '卡卡的动画';
-
-  @override
-  String petPackMenuMissing(String mb) {
-    return '未下载 · 约 $mb MB';
-  }
-
-  @override
-  String get petPackMenuReady => '已下载 · 点一下可删除';
-
-  @override
-  String get petPackMenuNone => '当前时期暂无动画';
-
-  @override
-  String get petPackDeleteTitle => '删除已下载的动画？';
-
-  @override
-  String get petPackDeleteBody => '卡卡会改为显示静态形象，以后随时可以重新下载。';
 }

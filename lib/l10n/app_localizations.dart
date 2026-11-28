@@ -5541,6 +5541,12 @@ abstract class AppLocalizations {
   /// **'My Kaka'**
   String get petHeroLabel;
 
+  /// No description provided for @maintainHeroLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yin-Yang Balance'**
+  String get maintainHeroLabel;
+
   /// No description provided for @petLockedTitle.
   ///
   /// In en, this message translates to:
@@ -6608,42 +6614,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download didn\'t finish — tap to retry'**
   String get petPackRetry;
-
-  /// No description provided for @petPackMenuTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Kaka\'s animations'**
-  String get petPackMenuTitle;
-
-  /// No description provided for @petPackMenuMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Not downloaded · about {mb} MB'**
-  String petPackMenuMissing(String mb);
-
-  /// No description provided for @petPackMenuReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded · tap to delete'**
-  String get petPackMenuReady;
-
-  /// No description provided for @petPackMenuNone.
-  ///
-  /// In en, this message translates to:
-  /// **'No animations for this stage yet'**
-  String get petPackMenuNone;
-
-  /// No description provided for @petPackDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete downloaded animations?'**
-  String get petPackDeleteTitle;
-
-  /// No description provided for @petPackDeleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Kaka will show as a still picture; you can download them again any time.'**
-  String get petPackDeleteBody;
 }
 
 class _AppLocalizationsDelegate

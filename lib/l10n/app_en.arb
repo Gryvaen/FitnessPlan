@@ -2359,6 +2359,7 @@
   "@addMealNamed": {"placeholders": {"meal": {"type": "String"}}},
   "petPageTitle": "Kaka",
   "petHeroLabel": "My Kaka",
+  "maintainHeroLabel": "Yin-Yang Balance",
   "petLockedTitle": "Kaka hasn't arrived yet",
   "petLockedBody": "Kaka only grows under the \"Cut\" goal — every 7,700 kcal deficit feeds it about 1 kg worth of food. Switch to a cut goal to bring it home.",
   "petLockedCta": "Switch to cut goal",
@@ -2650,12 +2651,5 @@
   "@petPackDownload": {"placeholders": {"mb": {"type": "String"}}},
   "petPackDownloading": "Downloading animations {percent}%",
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
-  "petPackRetry": "Download didn't finish — tap to retry",
-  "petPackMenuTitle": "Kaka's animations",
-  "petPackMenuMissing": "Not downloaded · about {mb} MB",
-  "@petPackMenuMissing": {"placeholders": {"mb": {"type": "String"}}},
-  "petPackMenuReady": "Downloaded · tap to delete",
-  "petPackMenuNone": "No animations for this stage yet",
-  "petPackDeleteTitle": "Delete downloaded animations?",
-  "petPackDeleteBody": "Kaka will show as a still picture; you can download them again any time."
+  "petPackRetry": "Download didn't finish — tap to retry"
 }

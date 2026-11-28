@@ -2268,6 +2268,7 @@
   "addMealNamed": "添加{meal}",
   "petPageTitle": "卡卡",
   "petHeroLabel": "我的卡卡",
+  "maintainHeroLabel": "阴阳天秤",
   "petLockedTitle": "卡卡还没来",
   "petLockedBody": "卡卡只在「减脂」目标下长大——每攒下 7,700 kcal 热量缺口，就是喂给它约 1 kg 的口粮。去设置减脂目标，把它领回家吧。",
   "petLockedCta": "设置减脂目标",
@@ -2535,12 +2536,5 @@
   "@petPackDownload": {"placeholders": {"mb": {"type": "String"}}},
   "petPackDownloading": "正在下载动画 {percent}%",
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
-  "petPackRetry": "动画没下完，点一下重试",
-  "petPackMenuTitle": "卡卡的动画",
-  "petPackMenuMissing": "未下载 · 约 {mb} MB",
-  "@petPackMenuMissing": {"placeholders": {"mb": {"type": "String"}}},
-  "petPackMenuReady": "已下载 · 点一下可删除",
-  "petPackMenuNone": "当前时期暂无动画",
-  "petPackDeleteTitle": "删除已下载的动画？",
-  "petPackDeleteBody": "卡卡会改为显示静态形象，以后随时可以重新下载。"
+  "petPackRetry": "动画没下完，点一下重试"
 }

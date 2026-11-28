@@ -3190,6 +3190,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petHeroLabel => 'My Kaka';
 
   @override
+  String get maintainHeroLabel => 'Yin-Yang Balance';
+
+  @override
   String get petLockedTitle => 'Kaka hasn\'t arrived yet';
 
   @override
@@ -3838,25 +3841,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petPackRetry => 'Download didn\'t finish — tap to retry';
-
-  @override
-  String get petPackMenuTitle => 'Kaka\'s animations';
-
-  @override
-  String petPackMenuMissing(String mb) {
-    return 'Not downloaded · about $mb MB';
-  }
-
-  @override
-  String get petPackMenuReady => 'Downloaded · tap to delete';
-
-  @override
-  String get petPackMenuNone => 'No animations for this stage yet';
-
-  @override
-  String get petPackDeleteTitle => 'Delete downloaded animations?';
-
-  @override
-  String get petPackDeleteBody =>
-      'Kaka will show as a still picture; you can download them again any time.';
 }

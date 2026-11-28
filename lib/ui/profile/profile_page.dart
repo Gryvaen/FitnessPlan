@@ -23,8 +23,6 @@ import '../theme/app_theme.dart';
 import '../theme/sport_chrome.dart';
 import '../widgets/calorie_breakdown.dart';
 import '../pet/balance_scale.dart';
-import '../../data/pet/pet_clips.dart';
-import '../../data/repositories/pet_memory.dart';
 import '../pet/goal_theme.dart';
 import '../pet/pet_labels.dart';
 import '../pet/pet_view.dart';
@@ -555,7 +553,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   color: AppColors.fat,
                   onTap: () => context.push('/profile/tools'),
                 ),
-                const _PetPackRow(),
                 SportListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: InkIcon(
@@ -752,22 +749,36 @@ class PetHeroCard extends ConsumerWidget {
     if (maintaining) ref.watch(maintainHistoryProvider);
     final mind = maintaining ? ref.watch(mindProgressProvider) : null;
     final balance = maintaining ? ref.watch(maintainBalanceProvider) : null;
-    final accent = mind?.realm.textColor ?? growth?.stage.textColor ?? v.accent;
+    final bulking =
+        !eligible &&
+        !maintaining &&
+        ref.watch(profileProvider)?.goal == FitnessGoal.bulk;
+    final accent =
+        mind?.realm.textColor ??
+        growth?.stage.textColor ??
+        (bulking ? FitnessGoal.bulk.accentColor : v.accent);
 
     final title = mind != null
         ? l10n.mindLayerBadge(mind.realm.label(l10n), '${mind.layer}')
-        : growth == null
-        ? l10n.petLockedTitle
-        : petTitle(l10n, growth);
+        : growth != null
+        ? petTitle(l10n, growth)
+        : bulking
+        ? l10n.petComingSoonTitle(l10n.goalBulk)
+        : l10n.petLockedTitle;
     final layer =
         mind?.layer ??
         (growth != null && growth.stage.hasLevels ? growth.stageLevel : null);
     final layerProgress = mind?.layerProgress ?? growth?.levelProgress;
     final isMax = mind?.isMax ?? growth?.isMax ?? false;
+    final heroLabel = maintaining
+        ? l10n.maintainHeroLabel
+        : bulking
+        ? l10n.goalBulk
+        : l10n.petHeroLabel;
 
     return Semantics(
       button: true,
-      label: '${l10n.petHeroLabel}，$title',
+      label: '$heroLabel，$title',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => context.push('/profile/pet'),
@@ -794,7 +805,12 @@ class PetHeroCard extends ConsumerWidget {
                     child: balance != null
                         ? _BalanceArt(balance: balance)
                         : growth == null
-                        ? _LockedArt(accent: accent)
+                        ? _LockedArt(
+                            accent: accent,
+                            glyph: bulking
+                                ? InkGlyph.training
+                                : InkGlyph.meditation,
+                          )
                         : _PetArt(growth: growth),
                   ),
                 ),
@@ -822,7 +838,7 @@ class PetHeroCard extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              l10n.petHeroLabel,
+                              heroLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelMedium?.copyWith(
@@ -831,7 +847,14 @@ class PetHeroCard extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          InkSeal(maintaining ? '境' : '卡', size: 23),
+                          InkSeal(
+                            maintaining
+                                ? '境'
+                                : bulking
+                                ? '肌'
+                                : '卡',
+                            size: 23,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 7),
@@ -874,19 +897,16 @@ class PetHeroCard extends ConsumerWidget {
 }
 
 class _LockedArt extends StatelessWidget {
-  const _LockedArt({required this.accent});
+  const _LockedArt({required this.accent, required this.glyph});
 
   final Color accent;
+  final InkGlyph glyph;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: accent.withValues(alpha: .09),
     child: Center(
-      child: InkIcon(
-        InkGlyph.meditation,
-        size: 58,
-        color: accent.withValues(alpha: .7),
-      ),
+      child: InkIcon(glyph, size: 58, color: accent.withValues(alpha: .7)),
     ),
   );
 }
@@ -1155,69 +1175,6 @@ class _LayerMarkPainter extends CustomPainter {
 }
 
 /// A profile menu row: tinted icon badge + title + subtitle + chevron.
-/// 「卡卡的动画」：减脂用户在这里下载 / 删除当前时期的动画包。
-class _PetPackRow extends ConsumerWidget {
-  const _PetPackRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(petEligibleProvider)) return const SizedBox.shrink();
-    final l10n = context.l10n;
-    final growth = ref.watch(petGrowthProvider);
-    // 蛋孵出来就是团子：蛋的时候问的是团子的动画。
-    final stage = growth.isEgg ? PetStage.baby : growth.stage;
-    final total = petPackBytes(stage);
-    final missing = ref.watch(petPackMissingBytesProvider(stage)).value;
-    final download = ref.watch(petPackDownloadProvider);
-
-    final subtitle = download.running
-        ? l10n.petPackDownloading('${(download.progress * 100).round()}')
-        : total == 0
-        ? l10n.petPackMenuNone
-        : (missing ?? total) > 0
-        ? l10n.petPackMenuMissing(formatMegabytes(missing ?? total))
-        : l10n.petPackMenuReady;
-
-    Future<void> onTap() async {
-      if (download.running || total == 0) return;
-      final memory = PetMemory(ref.read(sharedPreferencesProvider));
-      if ((missing ?? total) > 0) {
-        await memory.setPackConsent(PetPackConsent.accepted);
-        await ref.read(petPackDownloadProvider.notifier).start([stage]);
-        return;
-      }
-      final yes = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.petPackDeleteTitle),
-          content: Text(l10n.petPackDeleteBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        ),
-      );
-      if (yes != true) return;
-      await memory.setPackConsent(PetPackConsent.declined);
-      await ref.read(petPackDownloadProvider.notifier).deleteAll();
-    }
-
-    return _MenuRow(
-      glyph: InkGlyph.download,
-      title: l10n.petPackMenuTitle,
-      subtitle: subtitle,
-      color: const Color(0xFFC0662B),
-      onTap: onTap,
-    );
-  }
-}
-
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
     required this.glyph,

@@ -61,7 +61,7 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
         scrolledUnderElevation: 0,
         foregroundColor: _kPanelInk,
         leading: BackButton(onPressed: () => context.go('/profile')),
-        title: Text(l10n.petPageTitle),
+        title: Text(l10n.maintainHeroLabel),
         // 操作收进标题栏，天秤的右盘不会和它们重叠。
         actions: [
           _SideAction(
