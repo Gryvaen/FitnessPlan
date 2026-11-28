@@ -14,11 +14,12 @@ import '../theme/app_theme.dart';
 import 'goal_scroll_layout.dart';
 import 'goal_theme.dart';
 
-/// 「目标画轴」选择页：水墨画堂的房梁上，用两根吊绳挂着一幅立轴——维持、
-/// 减脂、增肌一次只挂一幅。左右滑动时，当前这幅卷起收走，下一幅再展开出来
-/// （可灵生成的卷起 / 展开动画）；挂着的时候整幅都在动（布面、流苏、画里
-/// 的内容），被手势带着像钟摆一样荡。目标名横写在天头上，盖一方印。点画轴
-/// 进入该目标的玩法（若与当前所选目标不同，展示「尚未开启」页——见
+/// 「目标画轴」选择页：水墨画堂的房梁上，用吊绳并排挂着维持、减脂、增肌
+/// 三幅立轴。进页面时三幅一起展开（可灵生成的展开动画），目标名横写在
+/// 天头上并盖印。左右滑动是系统自带的翻页手感（跟手、惯性、吸附、到头
+/// 回弹），正中那幅整幅在动（布面、流苏、画里的内容），两侧略小略暗；
+/// 画轴只被滑动带着轻轻晃一下，不会来回荡。点两侧的画轴翻到那一幅，点正中
+/// 那幅进入该目标的玩法（若与当前所选目标不同，展示「尚未开启」页——见
 /// [GoalHomeScreen]）。从玩法主页右上角齿轮图标进入。
 const _kGoalOrder = [FitnessGoal.maintain, FitnessGoal.cut, FitnessGoal.bulk];
 
@@ -34,14 +35,10 @@ String? _loopAsset(FitnessGoal g) => GoalScrollLayout.animated.contains(g.name)
     ? '$_kAssets/picker_scroll_${g.name}.webp'
     : null;
 
-/// 展开动画（卷着 → 完全展开）和卷起动画（反过来），都只播一次。
+/// 展开动画（卷着 → 完全展开，只播一次）。
 String? _unrollAsset(FitnessGoal g) =>
     GoalScrollLayout.unrollAnimated.contains(g.name)
     ? '$_kAssets/picker_unroll_${g.name}.webp'
-    : null;
-String? _rollupAsset(FitnessGoal g) =>
-    GoalScrollLayout.unrollAnimated.contains(g.name)
-    ? '$_kAssets/picker_rollup_${g.name}.webp'
     : null;
 
 /// 每幅画轴的印章字：维持「衡」、减脂「卡」、增肌「力」。
@@ -57,20 +54,26 @@ const _kTitleFont = 'ZhiMangXing';
 /// 画轴吊绳的颜色。
 const _kCordColor = Color(0xFF3B2A1E);
 
-/// 展开 / 卷起的时长：跟可灵动画一致，再多留一点，让动画先停在最后一帧，
-/// 再换成下一段。
+/// 展开的时长：跟可灵动画一致，再多留一点，让动画先停在最后一帧再换成
+/// 循环动画或静态图。三幅一起展开，只错开一点点，不那么机械。
 const _kUnrollMs = GoalScrollLayout.unrollMs + 120;
-const _kRollupMs = GoalScrollLayout.rollupMs + 80;
+const _kUnrollStaggerMs = 60;
 
-/// 拖动时画轴跟手横移的最大距离（有阻尼）。
-const _kMaxDrag = 40.0;
+/// 每页占屏宽的比例：正中那幅两边各露出左右两幅的一半左右，三幅同时可见。
+const _kViewport = 0.46;
+
+/// 两侧画轴最多缩小 / 压暗多少（离正中一整页时）。
+const _kSideScale = 0.9;
+const _kSideDim = 0.22;
+
+/// 摆动上限（弧度，约 1°）：只是被滑动带着轻轻晃一下。
+const _kMaxSwing = 0.02;
 
 enum _Phase {
   /// 卷着挂在房梁上（进页面、转场还没结束时）。
   rolled,
   unrolling,
   showing,
-  rollingUp,
 }
 
 class GoalPickerPage extends ConsumerStatefulWidget {
@@ -82,38 +85,25 @@ class GoalPickerPage extends ConsumerStatefulWidget {
 
 class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
     with TickerProviderStateMixin {
-  late int _index;
+  late final PageController _pages;
+  late int _initial;
   _Phase _phase = _Phase.rolled;
-
-  /// 卷起后要换到的那一幅（-1 / +1）。
-  int _pendingStep = 0;
-
-  /// 每次展开 / 卷起换一个 key，让只播一次的动画从头播。
   int _clipRun = 0;
 
-  /// 当前画轴的展开进度 0–1（展开时往 1 走，卷起时往 0 走）。
+  /// 展开进度（三幅共用一条时间线，按 [_kUnrollStaggerMs] 错开一点）。
   late final AnimationController _roll;
 
-  /// 「题字逐字写出 + 盖印」。
+  /// 「题字逐字写出 + 盖印」，只在进页面时写一次。
   late final AnimationController _reveal;
 
   /// 驱动摆动的常驻节拍（每帧推进弹簧）。
   late final AnimationController _ambient;
 
-  /// 松手后画轴弹回原位。
-  late final AnimationController _snapBack;
-  double _snapFrom = 0;
-
-  /// 手指拖动的原始距离，和画轴实际跟手的横移（有阻尼）。
-  double _dragRaw = 0;
-  double _dragDx = 0;
-
-  /// 画轴挂在房梁上的摆动（弧度，正值为顺时针）：拖动时被带着荡，松手后
-  /// 像钟摆一样来回几下慢慢停住；切换时再给一下冲量。
+  /// 被翻页带着的轻微摆动（弧度）：阻尼很大，晃一下就平稳停住，不来回荡。
   double _swing = 0;
   double _swingVel = 0;
   double _lastSwingT = 0;
-  double _lastDragDx = 0;
+  double? _lastPage;
   final _clock = Stopwatch()..start();
 
   bool _motionChecked = false;
@@ -121,14 +111,30 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
-  FitnessGoal get _goal => _kGoalOrder[_index];
+  double get _page => _pages.hasClients && _pages.position.haveDimensions
+      ? _pages.page ?? _initial.toDouble()
+      : _initial.toDouble();
 
   @override
   void initState() {
     super.initState();
     final activeGoal = ref.read(profileProvider)?.goal;
-    _index = activeGoal == null ? 1 : _kGoalOrder.indexOf(activeGoal);
-    _roll = AnimationController(vsync: this)..addStatusListener(_onRollStatus);
+    _initial = activeGoal == null ? 1 : _kGoalOrder.indexOf(activeGoal);
+    _pages = PageController(
+      initialPage: _initial,
+      viewportFraction: _kViewport,
+    );
+    _roll =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(
+            milliseconds: _kUnrollMs + _kUnrollStaggerMs * 2,
+          ),
+        )..addStatusListener((s) {
+          if (s == AnimationStatus.completed) {
+            setState(() => _phase = _Phase.showing);
+          }
+        });
     _reveal = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
@@ -137,14 +143,6 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
       vsync: this,
       duration: const Duration(seconds: 20),
     )..addListener(_stepSwing);
-    _snapBack =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 320),
-        )..addListener(() {
-          final t = Curves.easeOutBack.transform(_snapBack.value);
-          setState(() => _dragDx = _snapFrom * (1 - t));
-        });
   }
 
   @override
@@ -184,21 +182,19 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
   @override
   void dispose() {
     _revealTimer?.cancel();
+    _pages.dispose();
     _roll.dispose();
     _reveal.dispose();
     _ambient.dispose();
-    _snapBack.dispose();
     super.dispose();
   }
 
-  /// 当前这幅从卷着展开；展开到八成时开始写字、盖印。
+  /// 三幅一起展开；展开到八成时开始写字、盖印。
   void _unroll() {
     setState(() {
       _phase = _Phase.unrolling;
       _clipRun++;
     });
-    _reveal.value = 0;
-    _roll.duration = const Duration(milliseconds: _kUnrollMs);
     _roll.forward(from: 0);
     _revealTimer?.cancel();
     _revealTimer = Timer(
@@ -209,107 +205,49 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
     );
   }
 
-  void _onRollStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && _phase == _Phase.unrolling) {
-      setState(() => _phase = _Phase.showing);
-    } else if (status == AnimationStatus.dismissed &&
-        _phase == _Phase.rollingUp) {
-      // 卷好了：换成下一幅，再展开。
-      _index = (_index + _pendingStep) % _kGoalOrder.length;
-      if (_index < 0) _index += _kGoalOrder.length;
-      _unroll();
-    }
+  /// 第 [index] 幅的展开进度 0–1：正对玩家的先动，两侧晚一点点。
+  double _unrollOf(int index) {
+    if (_phase == _Phase.showing) return 1;
+    if (_phase == _Phase.rolled) return 0;
+    final rank = (index - _initial).abs();
+    final total = _roll.duration!.inMilliseconds;
+    final start = _kUnrollStaggerMs * rank / total;
+    final end = (_kUnrollStaggerMs * rank + _kUnrollMs) / total;
+    return Interval(start, end).transform(_roll.value);
   }
 
-  /// 换到相邻的一幅（[step] = +1 下一幅，-1 上一幅）：先卷起，再展开。
-  void _switchBy(int step) {
-    if (_phase != _Phase.showing) return;
-    if (_reduceMotion) {
-      setState(() {
-        _index = (_index + step) % _kGoalOrder.length;
-        if (_index < 0) _index += _kGoalOrder.length;
-      });
-      return;
-    }
-    _revealTimer?.cancel();
-    // 收画的人往上一提：给摆动一下冲量。
-    _swingVel += 0.18 * step;
-    setState(() {
-      _pendingStep = step;
-      _phase = _Phase.rollingUp;
-      _clipRun++;
-    });
-    _roll.duration = const Duration(milliseconds: _kRollupMs);
-    _roll.reverse(from: 1);
-  }
-
-  void _switchTo(int index) {
-    if (index == _index) return;
-    final n = _kGoalOrder.length;
-    final forward = (index - _index + n) % n;
-    _switchBy(forward == 1 ? 1 : -1);
-  }
-
-  void _onDragStart(DragStartDetails details) {
-    _snapBack.stop();
-    _dragRaw = _dragDx;
-  }
-
-  void _onDragUpdate(DragUpdateDetails details) {
-    if (_phase != _Phase.showing) return;
-    _dragRaw += details.delta.dx;
-    // 有阻尼的跟手：越拖越拖不动，最多 [_kMaxDrag]。
-    final dx = _kMaxDrag * _tanh(_dragRaw / (_kMaxDrag * 3));
-    setState(() => _dragDx = dx);
-  }
-
-  void _onDragEnd(DragEndDetails details, double width) {
-    final vx = details.velocity.pixelsPerSecond.dx;
-    final far = _dragRaw.abs() > width * 0.25;
-    final fast = vx.abs() > 500;
-    if (_phase == _Phase.showing && (far || fast)) {
-      // 手指往左划 → 下一幅；往右划 → 上一幅。
-      final dir = fast ? vx : _dragRaw;
-      _switchBy(dir < 0 ? 1 : -1);
-    }
-    _dragRaw = 0;
-    _snapFrom = _dragDx;
-    _snapBack.forward(from: 0);
-  }
-
-  static double _tanh(double x) {
-    final e = math.exp(2 * x);
-    return (e - 1) / (e + 1);
-  }
-
-  /// 推进挂轴摆动：拖动的速度推着画轴往反方向荡（惯性），弹簧把它拉回，
-  /// 阻尼小，所以会来回荡几下才停。周期约 2 秒，像长绳吊着的一幅绢。
+  /// 推进摆动：翻页的速度轻推画轴往反方向偏一点，大阻尼把它平稳拉回。
   void _stepSwing() {
     final now = _clock.elapsedMicroseconds / 1e6;
     final dt = (now - _lastSwingT).clamp(0.0, 0.05);
     _lastSwingT = now;
+    final page = _page;
+    final last = _lastPage ?? page;
+    _lastPage = page;
     if (dt == 0) return;
-    final dragVel = (_dragDx - _lastDragDx) / dt;
-    _lastDragDx = _dragDx;
-    final acc = -9 * _swing - 0.9 * _swingVel - dragVel * 0.004;
+    final pageVel = (page - last) / dt;
+    final acc = -14 * _swing - 6 * _swingVel - pageVel * 0.03;
     _swingVel += acc * dt;
-    _swing = (_swing + _swingVel * dt).clamp(-0.09, 0.09);
+    _swing = (_swing + _swingVel * dt).clamp(-_kMaxSwing, _kMaxSwing);
   }
 
-  /// 穿堂风：几个不成整数倍的频率叠在一起，时强时弱，不是匀速的来回。
-  double _breeze() {
+  /// 很轻的穿堂风，几乎察觉不到。
+  double _breeze(int index) {
     final t = _clock.elapsedMicroseconds / 1e6;
-    return 0.0042 *
-        (math.sin(t * 0.83) +
-            0.55 * math.sin(t * 1.91 + 1.2) +
-            0.3 * math.sin(t * 3.37 + 0.4));
+    final p = index * 1.7;
+    return 0.0018 * (math.sin(t * 0.83 + p) + 0.5 * math.sin(t * 1.91 + p * 2));
   }
+
+  void _goTo(int index) => _pages.animateToPage(
+    index,
+    duration: const Duration(milliseconds: 420),
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final activeGoal = ref.watch(profileProvider)?.goal;
-    final goal = _goal;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -347,98 +285,111 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
               color: Colors.black.withValues(alpha: 0.12),
             ),
           ),
-          // 随当前目标变色的极淡环境光。
-          IgnorePointer(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 500),
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.05),
-                  radius: 1.0,
-                  colors: [
-                    goal.accentColor.withValues(alpha: 0.10),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
                 final h = constraints.maxHeight;
-                // 一次只挂一幅：高度留出地杆下面的流苏、已选标记和分页点。
+                final pageW = w * _kViewport;
                 var cardH = h * 0.72;
                 var cardW = cardH * GoalScrollLayout.aspect;
-                if (cardW > w * 0.62) {
-                  cardW = w * 0.62;
+                if (cardW > pageW * 0.92) {
+                  cardW = pageW * 0.92;
                   cardH = cardW / GoalScrollLayout.aspect;
                 }
                 final top = h * 0.03;
                 // 吊绳从画轴顶一直连到屏幕顶上的房梁（被标题栏挡住的那段
                 // 也画，看不见没关系）。
                 final cordLen = top + MediaQuery.paddingOf(context).top + 24;
-                final swing = _reduceMotion ? 0.0 : _swing + _breeze();
 
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onHorizontalDragStart: _onDragStart,
-                  onHorizontalDragUpdate: _onDragUpdate,
-                  onHorizontalDragEnd: (d) => _onDragEnd(d, w),
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge([_ambient, _roll, _reveal]),
-                    builder: (context, _) => Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned(
-                          left: (w - cardW) / 2 + _dragDx,
-                          top: top,
-                          width: cardW,
-                          height: cardH,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _phase == _Phase.showing
-                                ? () => context.push(
-                                    '/profile/pet/goal/${goal.name}',
-                                  )
-                                : null,
-                            child: _GoalScroll(
-                              key: ValueKey('scroll-${goal.name}'),
-                              goal: goal,
-                              width: cardW,
-                              cordLen: cordLen,
-                              phase: _phase,
-                              clipRun: _clipRun,
-                              motion: !_reduceMotion,
-                              unroll: _rollProgress(),
-                              swing: swing,
-                              swayPhase: _ambient.value * 2 * math.pi * 10,
-                              reveal: _reveal.value,
-                            ),
+                return AnimatedBuilder(
+                  animation: Listenable.merge([_ambient, _roll, _reveal]),
+                  builder: (context, _) {
+                    final page = _page;
+                    final front = page.round();
+                    final settled = (page - front).abs() < 0.01;
+                    return PageView.builder(
+                      controller: _pages,
+                      itemCount: _kGoalOrder.length,
+                      // 翻页停稳后换成新的正中那幅播循环动画。
+                      onPageChanged: (_) => setState(() {}),
+                      itemBuilder: (context, i) {
+                        final goal = _kGoalOrder[i];
+                        final d = (page - i).abs().clamp(0.0, 1.0);
+                        final scale = ui.lerpDouble(1, _kSideScale, d)!;
+                        final isFront = i == front;
+                        final swing = _reduceMotion ? 0.0 : _swing + _breeze(i);
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (!isFront) {
+                              _goTo(i);
+                            } else if (_phase == _Phase.showing) {
+                              context.push('/profile/pet/goal/${goal.name}');
+                            }
+                          },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                left: (pageW - cardW) / 2,
+                                top: top,
+                                width: cardW,
+                                height: cardH,
+                                child: Transform.scale(
+                                  // 从天杆往下缩：三幅的天杆在同一高度。
+                                  scale: scale,
+                                  alignment: Alignment.topCenter,
+                                  child: ColorFiltered(
+                                    colorFilter: ColorFilter.mode(
+                                      Colors.black.withValues(
+                                        alpha: _kSideDim * d,
+                                      ),
+                                      BlendMode.srcATop,
+                                    ),
+                                    child: _GoalScroll(
+                                      key: ValueKey('scroll-${goal.name}'),
+                                      goal: goal,
+                                      width: cardW,
+                                      cordLen: cordLen / scale,
+                                      phase: _phase,
+                                      clipRun: _clipRun,
+                                      motion: !_reduceMotion,
+                                      // 只让停稳的正中那幅播循环动画。
+                                      animate: isFront && settled,
+                                      unroll: _unrollOf(i),
+                                      swing: swing,
+                                      swayPhase:
+                                          _ambient.value * 2 * math.pi * 10 + i,
+                                      reveal: _reveal.value,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              // 已选策略标记：挂在用户已选那幅的流苏下方。
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: top + cardH * 1.2 * scale,
+                                child: _SelectedMark(
+                                  visible:
+                                      goal == activeGoal &&
+                                      _phase == _Phase.showing,
+                                  color: goal.accentColor,
+                                  width: cardW * 0.5 * scale,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        // 已选策略标记：只有当前这幅就是用户已选的目标时才有，
-                        // 挂在流苏下方。
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: top + cardH * 1.2,
-                          child: _SelectedMark(
-                            visible:
-                                goal == activeGoal && _phase == _Phase.showing,
-                            color: goal.accentColor,
-                            width: cardW * 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                        );
+                      },
+                    );
+                  },
                 );
               },
             ),
           ),
-          // 分页点浮在画堂地板上；点一下也能换到那一幅。
+          // 分页点浮在画堂地板上；点一下也能翻到那一幅。
           Positioned(
             left: 0,
             right: 0,
@@ -447,22 +398,25 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
               top: false,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < _kGoalOrder.length; i++)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _switchTo(i),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 8,
+                child: AnimatedBuilder(
+                  animation: _pages,
+                  builder: (context, _) => Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _kGoalOrder.length; i++)
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _goTo(i),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 8,
+                            ),
+                            child: _PageDot(active: _page.round() == i),
                           ),
-                          child: _PageDot(active: _index == i),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -470,17 +424,6 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
         ],
       ),
     );
-  }
-
-  /// 代码版展开 / 卷起用的进度：展开时缓出，卷起时缓入。
-  double _rollProgress() {
-    final v = _roll.value;
-    return switch (_phase) {
-      _Phase.rolled => 0,
-      _Phase.showing => 1,
-      _Phase.unrolling => Curves.easeInOutCubic.transform(v),
-      _Phase.rollingUp => Curves.easeInOutCubic.transform(v),
-    };
   }
 }
 
@@ -545,8 +488,9 @@ class _PageDot extends StatelessWidget {
 /// 一幅挂轴：两根吊绳从房梁垂下，系在天杆两端的环上；轴上是画心、轴框、
 /// 地杆、两条流苏，天头上横写目标名并盖印。
 ///
-/// - [phase] 决定画法：展开 / 卷起时播可灵的一次性动画，挂着时播整幅循环
-///   动画；没有动画（或系统关闭动画）时用静态分层，按 [unroll] 0–1 展开；
+/// - [phase] 决定画法：展开时播可灵的一次性展开动画，挂着时（[animate]）
+///   播整幅循环动画；没有动画（或系统关闭动画）时用静态分层，按 [unroll]
+///   0–1 展开；
 /// - [swing]：整幅绕房梁上的吊点摆动的角度（弧度）；
 /// - [swayPhase]：代码流苏自己的摆动相位（只在没有动画时用）；
 /// - [reveal] 0–1：题字逐字写出、最后盖印。
@@ -559,6 +503,7 @@ class _GoalScroll extends StatelessWidget {
     required this.phase,
     required this.clipRun,
     required this.motion,
+    required this.animate,
     required this.unroll,
     required this.swing,
     required this.swayPhase,
@@ -572,11 +517,14 @@ class _GoalScroll extends StatelessWidget {
   final double cordLen;
   final _Phase phase;
 
-  /// 每次展开 / 卷起递增：一次性动画按它换 key，从头播。
+  /// 每次展开递增：一次性动画按它换 key，从头播。
   final int clipRun;
 
   /// 系统没关动画。
   final bool motion;
+
+  /// 挂着时播整幅循环动画（只给停稳的正中那幅）。
+  final bool animate;
   final double unroll;
   final double swing;
   final double swayPhase;
@@ -603,9 +551,8 @@ class _GoalScroll extends StatelessWidget {
     final clip = !motion
         ? null
         : switch (phase) {
-            _Phase.unrolling => _unrollAsset(goal),
-            _Phase.rollingUp => _rollupAsset(goal),
-            _Phase.showing => _loopAsset(goal),
+            _Phase.unrolling => unroll < 1 ? _unrollAsset(goal) : null,
+            _Phase.showing => animate ? _loopAsset(goal) : null,
             _Phase.rolled => null,
           };
 
@@ -616,12 +563,7 @@ class _GoalScroll extends StatelessWidget {
       right: width * 0.25,
       top: height * 0.028,
       height: win.top - height * 0.028,
-      child: Opacity(
-        opacity: phase == _Phase.rollingUp
-            ? (unroll / 0.35).clamp(0.0, 1.0)
-            : 1,
-        child: _TianTouTitle(goal: goal, reveal: reveal),
-      ),
+      child: _TianTouTitle(goal: goal, reveal: reveal),
     );
 
     final body = SizedBox(
@@ -653,7 +595,7 @@ class _GoalScroll extends StatelessWidget {
       child: Transform.rotate(
         // 自己的轻摆，再加上画轴摆动的反向滞后：画轴往一边荡，流苏
         // 先留在原地，看起来就是被带着甩起来。
-        angle: math.sin(swayPhase + phase) * 0.05 - swing * 1.6,
+        angle: math.sin(swayPhase + phase) * 0.04 - swing * 1.2,
         alignment: Alignment.topCenter,
         child: Image.asset(_tasselAsset(goal), fit: BoxFit.contain),
       ),
@@ -680,7 +622,7 @@ class _GoalScroll extends StatelessWidget {
         alignment: Alignment.topCenter,
         transform: Matrix4.identity()
           ..setEntry(3, 2, 0.0012)
-          ..rotateY(swing * 1.8),
+          ..rotateY(swing * 1.0),
         child: SizedBox(
           width: width,
           height: height,

@@ -44,10 +44,6 @@ abstract final class GoalScrollLayout {
   static const Set<String> unrollAnimated = {'maintain', 'cut', 'bulk'};
   static const int unrollMs = 1300;
 
-  /// The same goals also have `picker_rollup_<goal>.webp` (the unroll
-  /// clip reversed), which plays when switching away.
-  static const int rollupMs = 800;
-
   /// Whether `picker_hall.webp` (the looping background) exists.
   static const bool animatedHall = true;
 }

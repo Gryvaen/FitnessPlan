@@ -63,10 +63,8 @@ const _newAssets = [
 List<String> _loops() => [
   for (final g in GoalScrollLayout.animated)
     'assets/goals/picker_scroll_$g.webp',
-  for (final g in GoalScrollLayout.unrollAnimated) ...[
+  for (final g in GoalScrollLayout.unrollAnimated)
     'assets/goals/picker_unroll_$g.webp',
-    'assets/goals/picker_rollup_$g.webp',
-  ],
   if (GoalScrollLayout.animatedHall) 'assets/goals/picker_hall.webp',
 ];
 
@@ -89,31 +87,16 @@ void main() {
     }
     expect(
       assets.where(
-        (a) => a.endsWith('_scroll.png') || a.endsWith('goal_picker_hall.jpg'),
+        (a) =>
+            a.endsWith('_scroll.png') ||
+            a.endsWith('goal_picker_hall.jpg') ||
+            a.contains('picker_rollup_'),
       ),
       isEmpty,
     );
   });
 
-  testWidgets('one scroll at a time, titled on its tianTou', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(412, 915));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    await tester.pumpWidget(_app());
-    // Unroll (1.42 s) and the brushed-in title.
-    await _run(tester, 3000);
-    // The user's goal (cut) hangs alone; one Text per character.
-    expect(find.text('减'), findsOneWidget);
-    expect(find.text('脂'), findsOneWidget);
-    expect(find.text('维'), findsNothing);
-    expect(find.text('肌'), findsNothing);
-    // No tagline any more.
-    expect(find.text('喂'), findsNothing);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('swiping rolls the scroll up and unrolls the next one', (
+  testWidgets('three scrolls hang and unroll together, titled on the tianTou', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
@@ -121,44 +104,42 @@ void main() {
 
     await tester.pumpWidget(_app());
     await _run(tester, 3000);
-    expect(find.text('减'), findsOneWidget);
-
-    // Swipe left → next goal (bulk): roll up (0.88 s), then unroll (1.42 s).
-    await tester.fling(
-      find.byType(GoalPickerPage),
-      const Offset(-300, 0),
-      1200,
-    );
-    await _run(tester, 400);
-    expect(find.text('减'), findsOneWidget, reason: 'still rolling up');
-    await _run(tester, 3000);
-    expect(find.text('增'), findsOneWidget);
-    expect(find.text('减'), findsNothing);
-
-    // Swipe right → back to cut.
-    await tester.fling(find.byType(GoalPickerPage), const Offset(300, 0), 1200);
-    await _run(tester, 3000);
-    expect(find.text('减'), findsOneWidget);
-
-    // A short, slow drag springs back without switching.
-    await tester.drag(find.byType(GoalPickerPage), const Offset(-40, 0));
-    await _run(tester, 3000);
-    expect(find.text('减'), findsOneWidget);
+    // All three titles; one Text per character, no tagline.
+    for (final ch in '维持减脂增肌'.characters) {
+      expect(find.text(ch), findsOneWidget, reason: ch);
+    }
+    expect(find.text('喂'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('reduced motion: a swipe switches at once', (tester) async {
+  testWidgets('swiping pages along the wall; no wrap-around; tap a side', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(_app(disableAnimations: true));
-    await tester.pump();
-    await tester.fling(find.byType(GoalPickerPage), const Offset(300, 0), 1200);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    // Swipe right → previous goal (maintain), no roll-up / unroll.
-    expect(find.text('维'), findsOneWidget);
+    await tester.pumpWidget(_app());
+    await _run(tester, 3000);
+    final view = find.byType(PageView);
+    double page() => tester.widget<PageView>(view).controller!.page!;
+    expect(page(), 1); // the user's goal (cut) is in the middle
+
+    // Swipe left → bulk.
+    await tester.fling(view, const Offset(-250, 0), 1200);
+    await _run(tester, 1200);
+    expect(page(), 2);
+
+    // Bulk is the last one: another swipe left stays there.
+    await tester.fling(view, const Offset(-250, 0), 1200);
+    await _run(tester, 1200);
+    expect(page(), 2);
+
+    // Tapping the scroll on the left pages back to it.
+    await tester.tapAt(const Offset(40, 450));
+    await _run(tester, 1000);
+    expect(page(), 1);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -20,9 +20,6 @@ Output  assets/goals/picker_hall.jpg            background
                                                 from anim/scroll_<goal>.mp4
         assets/goals/picker_unroll_<goal>.webp  the scroll unrolling once on entry
                                                 (anim/unroll_<goal>.mp4, sped up)
-        assets/goals/picker_rollup_<goal>.webp  the same clip reversed and faster:
-                                                the scroll rolling up when the
-                                                user swipes to another goal
         assets/goals/picker_hall.webp           looping background (anim/hall.mp4)
         design/goal/picker/kling/*_key.png      the keyframes those clips start
                                                 and end on
@@ -74,8 +71,6 @@ SCROLL_LOOP_SCALE = 1.0 # of the clip's own pixels (no upscaling)
 # Unrolling on entry: Kling's 3s clip (rolled → unrolled) sped up to this.
 UNROLL_MS = 1300
 UNROLL_FRAME_MS = 50
-# Rolling up when switching goals: the unroll clip reversed, faster.
-ROLLUP_MS = 800
 HALL_LOOP_SIZE = (540, 810)
 
 
@@ -347,7 +342,6 @@ def build_unroll_clips():
                          method=6, minimize_size=True)
 
         save('unroll', UNROLL_MS, reverse=False)
-        save('rollup', ROLLUP_MS, reverse=True)
         done.append(goal)
     return done
 
@@ -422,10 +416,7 @@ def write_layout(frame, tassel_aspect, animated, hall_animated, unrolled):
         '  static const Set<String> unrollAnimated = {'
         + ', '.join(f"'{g}'" for g in unrolled) + '};',
         f'  static const int unrollMs = {UNROLL_MS};',
-        '',
-        '  /// The same goals also have `picker_rollup_<goal>.webp` (the unroll',
-        '  /// clip reversed), which plays when switching away.',
-        f'  static const int rollupMs = {ROLLUP_MS};',
+
         '',
         '  /// Whether `picker_hall.webp` (the looping background) exists.',
         f"  static const bool animatedHall = {'true' if hall_animated else 'false'};",
