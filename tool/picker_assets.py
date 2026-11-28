@@ -20,6 +20,9 @@ Output  assets/goals/picker_hall.jpg            background
                                                 from anim/scroll_<goal>.mp4
         assets/goals/picker_unroll_<goal>.webp  the scroll unrolling once on entry
                                                 (anim/unroll_<goal>.mp4, sped up)
+        assets/goals/picker_rollup_<goal>.webp  the same clip reversed and faster:
+                                                the scroll rolling up when the
+                                                user swipes to another goal
         assets/goals/picker_hall.webp           looping background (anim/hall.mp4)
         design/goal/picker/kling/*_key.png      the keyframes those clips start
                                                 and end on
@@ -71,6 +74,8 @@ SCROLL_LOOP_SCALE = 1.0 # of the clip's own pixels (no upscaling)
 # Unrolling on entry: Kling's 3s clip (rolled → unrolled) sped up to this.
 UNROLL_MS = 1300
 UNROLL_FRAME_MS = 50
+# Rolling up when switching goals: the unroll clip reversed, faster.
+ROLLUP_MS = 800
 HALL_LOOP_SIZE = (540, 810)
 
 
@@ -302,7 +307,6 @@ def build_unroll_clips():
     UNROLL_MS. They end on the unrolled keyframe — the loop's first frame."""
     done = []
     box, _ = scroll_crop()
-    n = UNROLL_MS // UNROLL_FRAME_MS
     for goal in GOALS:
         src = f'{SRC}/anim/unroll_{goal}.mp4'
         if not os.path.exists(src):
@@ -316,19 +320,34 @@ def build_unroll_clips():
             ['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
             check=True, capture_output=True).stdout
         frames = np.frombuffer(raw, dtype=np.uint8).reshape(-1, h, w, 3)
-        # Keep the very last frame (the unrolled pose) as the final one.
-        idx = np.round(np.linspace(0, len(frames) - 1, n)).astype(int)
         kx, ky = w / KEY_SIZE[0], h / KEY_SIZE[1]
         x0, x1 = round(box[0] * kx), round(box[2] * kx)
         y0, y1 = round(box[1] * ky), round(box[3] * ky)
         cw = round((x1 - x0) * SCROLL_LOOP_SCALE)
         ch = round((y1 - y0) * SCROLL_LOOP_SCALE)
-        imgs = [Image.fromarray(white_to_alpha(frames[i][y0:y1, x0:x1])).resize((cw, ch), Image.LANCZOS)
-                for i in idx]
-        # loop=1: play once and hold the last frame.
-        imgs[0].save(f'{OUT}/picker_unroll_{goal}.webp', save_all=True, append_images=imgs[1:],
-                     loop=1, duration=UNROLL_FRAME_MS, quality=LOOP_QUALITY,
-                     alpha_quality=LOOP_ALPHA_QUALITY, method=6, minimize_size=True)
+        cache = {}
+
+        def frame(i):
+            if i not in cache:
+                cache[i] = Image.fromarray(white_to_alpha(frames[i][y0:y1, x0:x1])).resize(
+                    (cw, ch), Image.LANCZOS)
+            return cache[i]
+
+        def save(name, ms, reverse):
+            n = ms // UNROLL_FRAME_MS
+            # Keep both end frames: rolled and unrolled poses.
+            idx = np.round(np.linspace(0, len(frames) - 1, n)).astype(int)
+            if reverse:
+                idx = idx[::-1]
+            imgs = [frame(i) for i in idx]
+            # loop=1: play once and hold the last frame.
+            imgs[0].save(f'{OUT}/picker_{name}_{goal}.webp', save_all=True,
+                         append_images=imgs[1:], loop=1, duration=UNROLL_FRAME_MS,
+                         quality=LOOP_QUALITY, alpha_quality=LOOP_ALPHA_QUALITY,
+                         method=6, minimize_size=True)
+
+        save('unroll', UNROLL_MS, reverse=False)
+        save('rollup', ROLLUP_MS, reverse=True)
         done.append(goal)
     return done
 
@@ -403,6 +422,10 @@ def write_layout(frame, tassel_aspect, animated, hall_animated, unrolled):
         '  static const Set<String> unrollAnimated = {'
         + ', '.join(f"'{g}'" for g in unrolled) + '};',
         f'  static const int unrollMs = {UNROLL_MS};',
+        '',
+        '  /// The same goals also have `picker_rollup_<goal>.webp` (the unroll',
+        '  /// clip reversed), which plays when switching away.',
+        f'  static const int rollupMs = {ROLLUP_MS};',
         '',
         '  /// Whether `picker_hall.webp` (the looping background) exists.',
         f"  static const bool animatedHall = {'true' if hall_animated else 'false'};",

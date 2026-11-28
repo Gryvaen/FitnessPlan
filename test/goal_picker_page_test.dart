@@ -59,12 +59,24 @@ const _newAssets = [
   'assets/goals/picker_art_bulk.jpg',
 ];
 
-/// Every loop the layout file lists ships in the bundle.
+/// Every animation the layout file lists ships in the bundle.
 List<String> _loops() => [
   for (final g in GoalScrollLayout.animated)
     'assets/goals/picker_scroll_$g.webp',
+  for (final g in GoalScrollLayout.unrollAnimated) ...[
+    'assets/goals/picker_unroll_$g.webp',
+    'assets/goals/picker_rollup_$g.webp',
+  ],
   if (GoalScrollLayout.animatedHall) 'assets/goals/picker_hall.webp',
 ];
+
+/// Advances time in frame-sized steps, so chained animations (roll up, then
+/// unroll) actually run instead of jumping in one frame.
+Future<void> _run(WidgetTester tester, int ms) async {
+  for (var t = 0; t < ms; t += 50) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
 
 void main() {
   testWidgets('the new ink-wash assets ship; the old scrolls are gone', (
@@ -83,22 +95,70 @@ void main() {
     );
   });
 
-  testWidgets('three scrolls with their titles written in code', (
+  testWidgets('one scroll at a time, titled on its tianTou', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_app());
+    // Unroll (1.42 s) and the brushed-in title.
+    await _run(tester, 3000);
+    // The user's goal (cut) hangs alone; one Text per character.
+    expect(find.text('减'), findsOneWidget);
+    expect(find.text('脂'), findsOneWidget);
+    expect(find.text('维'), findsNothing);
+    expect(find.text('肌'), findsNothing);
+    // No tagline any more.
+    expect(find.text('喂'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('swiping rolls the scroll up and unrolls the next one', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(_app());
-    await tester.pump(const Duration(seconds: 1));
-    // Vertical Chinese: one Text per character.
-    for (final ch in '维持减脂增肌'.characters) {
-      expect(find.text(ch), findsWidgets, reason: ch);
-    }
-    // Only the goal name is written — no tagline any more.
-    expect(find.text('一'), findsNothing);
-    expect(find.text('喂'), findsNothing);
+    await _run(tester, 3000);
+    expect(find.text('减'), findsOneWidget);
+
+    // Swipe left → next goal (bulk): roll up (0.88 s), then unroll (1.42 s).
+    await tester.fling(
+      find.byType(GoalPickerPage),
+      const Offset(-300, 0),
+      1200,
+    );
+    await _run(tester, 400);
+    expect(find.text('减'), findsOneWidget, reason: 'still rolling up');
+    await _run(tester, 3000);
+    expect(find.text('增'), findsOneWidget);
+    expect(find.text('减'), findsNothing);
+
+    // Swipe right → back to cut.
+    await tester.fling(find.byType(GoalPickerPage), const Offset(300, 0), 1200);
+    await _run(tester, 3000);
+    expect(find.text('减'), findsOneWidget);
+
+    // A short, slow drag springs back without switching.
+    await tester.drag(find.byType(GoalPickerPage), const Offset(-40, 0));
+    await _run(tester, 3000);
+    expect(find.text('减'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('reduced motion: a swipe switches at once', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_app(disableAnimations: true));
+    await tester.pump();
+    await tester.fling(find.byType(GoalPickerPage), const Offset(300, 0), 1200);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    // Swipe right → previous goal (maintain), no roll-up / unroll.
+    expect(find.text('维'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -124,9 +184,7 @@ void main() {
         ..addFont(rootBundle.load('assets/fonts/LXGWWenKaiLite-Medium.ttf'));
       await font.load();
       final title = FontLoader('ZhiMangXing')
-        ..addFont(
-          rootBundle.load('assets/fonts/ZhiMangXing-PickerSubset.ttf'),
-        );
+        ..addFont(rootBundle.load('assets/fonts/ZhiMangXing-PickerSubset.ttf'));
       await title.load();
     });
     final key = GlobalKey();
