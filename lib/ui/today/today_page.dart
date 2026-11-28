@@ -132,10 +132,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         loadCarbLoadFloor: (date) async =>
             (await repo.planCovering(date))?.carbCyclePlan?.highDayCarbPerKg,
         calorieStandardSince: profile.calorieStandardSince,
-        cutSegments: ref.read(cutCultivationStateProvider).segments,
+        cutSegments: ref.read(petLedgerProvider).segments,
         strategyChangeDays: strategyChangeDays(plans, today: today),
         markUntil: DateTime(today.year + 1, today.month, today.day),
-        cultivationMarkers: profile.goal == FitnessGoal.cut,
+        petMarkers: profile.goal == FitnessGoal.cut,
         goalPeriods: ref.read(goalPeriodsProvider),
         onMarkerSaved: (date) => repo.syncPastCarbLoadTarget(date),
         bookedGoalSwitch: switch (ref.read(pendingGoalSwitchProvider)) {

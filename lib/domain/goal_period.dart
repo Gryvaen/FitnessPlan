@@ -1,5 +1,5 @@
 import 'calendar_day.dart';
-import 'cut_cultivation.dart';
+import 'pet_ledger.dart';
 import 'models.dart';
 
 /// One stretch on a single profile goal (减脂 / 维持 / 增肌), drawn on the
@@ -99,7 +99,7 @@ List<GoalPeriod> switchGoalPeriods(
 /// day when known. Gaps between rounds were maintenance or bulk — which one
 /// is unknown, so they stay unbracketed.
 List<GoalPeriod> backfillGoalPeriods(
-  List<CutCultivationSegment> segments,
+  List<PetFeedSegment> segments,
   UserProfile? profile,
 ) {
   final out = [
@@ -131,7 +131,7 @@ List<GoalPeriod> backfillGoalPeriods(
   return out;
 }
 
-/// Folds recorded [goal] stretches into a cultivation ledger's [segments]
+/// Folds recorded [goal] stretches into a pet / maintain ledger's [segments]
 /// (the ledger predates [GoalPeriod]s, so older stretches may be missing):
 ///
 /// - a closed stretch that overlaps no ledger segment is added as a closed
@@ -140,27 +140,24 @@ List<GoalPeriod> backfillGoalPeriods(
 /// - overlapping stretches are skipped: the ledger wins, nothing counts twice;
 /// - the open stretch moves the ledger's open segment back to its start, but
 ///   never before the day after an earlier closed segment.
-({
-  List<CutCultivationSegment> segments,
-  List<CutCultivationSegment> addedClosed,
-})
+({List<PetFeedSegment> segments, List<PetFeedSegment> addedClosed})
 mergeGoalPeriodsIntoSegments(
-  List<CutCultivationSegment> segments,
+  List<PetFeedSegment> segments,
   List<GoalPeriod> periods,
   FitnessGoal goal,
 ) {
   final far = DateTime(9999);
-  bool overlaps(DateTime start, DateTime end, CutCultivationSegment s) =>
+  bool overlaps(DateTime start, DateTime end, PetFeedSegment s) =>
       !CalendarDay.dayOnly(start).isAfter(CalendarDay.dayOnly(s.end ?? far)) &&
       !CalendarDay.dayOnly(s.start).isAfter(CalendarDay.dayOnly(end));
 
   final out = [...segments];
-  final added = <CutCultivationSegment>[];
+  final added = <PetFeedSegment>[];
   for (final p in periods) {
     final end = p.end;
     if (p.goal != goal || end == null || end.isBefore(p.start)) continue;
     if (out.any((s) => overlaps(p.start, end, s))) continue;
-    final seg = CutCultivationSegment(
+    final seg = PetFeedSegment(
       start: CalendarDay.dayOnly(p.start),
       end: CalendarDay.dayOnly(end),
     );
@@ -183,7 +180,7 @@ mergeGoalPeriodsIntoSegments(
       if (start.isBefore(floor)) start = floor;
     }
     if (start.isBefore(current)) {
-      out[openIndex] = CutCultivationSegment(start: start);
+      out[openIndex] = PetFeedSegment(start: start);
       out.sort((a, b) => a.start.compareTo(b.start));
     }
   }
@@ -192,9 +189,11 @@ mergeGoalPeriodsIntoSegments(
 
 /// Folds recorded 减脂 stretches into the cut ledger (once). `addedClosed`
 /// lists the new closed segments; the caller banks their kcal into
-/// [CutCultivationState.frozenKcal]. See [mergeGoalPeriodsIntoSegments].
-({CutCultivationState state, List<CutCultivationSegment> addedClosed})
-importCutGoalPeriods(CutCultivationState ledger, List<GoalPeriod> periods) {
+/// [PetLedgerState.frozenKcal]. See [mergeGoalPeriodsIntoSegments].
+({PetLedgerState state, List<PetFeedSegment> addedClosed}) importCutGoalPeriods(
+  PetLedgerState ledger,
+  List<GoalPeriod> periods,
+) {
   if (ledger.goalPeriodsImported) return (state: ledger, addedClosed: const []);
   final merged = mergeGoalPeriodsIntoSegments(
     ledger.segments,

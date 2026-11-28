@@ -747,7 +747,7 @@ class WorkoutRepository {
 
   /// Combined [daySnapshot] for a whole set of days in one subscription —
   /// used where a screen would otherwise watch [watchDayWorkout] once per
-  /// day (e.g. the cultivation history screen's rolling window of up to 14
+  /// day (e.g. the pet feeding log's rolling window of up to 14
   /// days). One shared set of table-level watches replaces N independent
   /// ones, and one push recomputes every requested day together instead of
   /// N separate `StreamController`s each firing their own push loop for the

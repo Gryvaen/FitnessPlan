@@ -4,7 +4,7 @@ import '../data/repositories/data_backup_repository.dart';
 import '../data/repositories/goal_history_repository.dart';
 import '../data/repositories/goal_schedule_repository.dart';
 import 'core_providers.dart';
-import 'cultivation_providers.dart';
+import 'pet_providers.dart';
 import 'meal_providers.dart';
 import 'goal_history_providers.dart';
 import 'goal_schedule_providers.dart';
@@ -59,7 +59,8 @@ Future<void> clearUserData(ProviderReader read) async {
 /// cut rounds.
 void reloadPrefsBackedState(ProviderReader read) {
   read(profileProvider.notifier).reload();
-  read(cutCultivationStateProvider.notifier).reload();
+  read(petLedgerProvider.notifier).reload();
+  read(maintainLedgerProvider.notifier).reload();
   read(pendingGoalSwitchProvider.notifier).reload();
   read(goalPeriodsProvider.notifier).reload();
 }

@@ -108,7 +108,7 @@ void main() {
     final from = daysAgo(2); // booked for 2 days ago, app opened only now
     final plan = await cutPlanSince(daysAgo(6));
     await container
-        .read(cutCultivationStateProvider.notifier)
+        .read(petLedgerProvider.notifier)
         .ensureOpenForCut(preferredStart: daysAgo(6));
     await book(from);
 
@@ -126,7 +126,7 @@ void main() {
     expect(stopped.endedOn, from);
 
     // The cut round ran through the day before the booked day.
-    final ledger = container.read(cutCultivationStateProvider);
+    final ledger = container.read(petLedgerProvider);
     expect(ledger.openSegment, isNull);
     expect(ledger.segments.last.end, CalendarDay.addDays(from, -1));
 
@@ -247,14 +247,14 @@ void main() {
     expect(container.read(pendingGoalSwitchProvider), isNull);
   });
 
-  test('goal switches work while the cultivation history is watched', () async {
+  test('goal switches work while the pet feeding log is watched', () async {
     // Riverpod (debug) rejects a notifier invalidating a provider that
     // depends on it; the history watches the profile, so the switch must
-    // not invalidate it while something (e.g. the 修行 page) listens.
+    // not invalidate it while something (e.g. the feeding log) listens.
     await setUpWith(FitnessGoal.cut);
-    final sub = container.listen(cultivationHistoryProvider, (_, _) {});
+    final sub = container.listen(petHistoryProvider, (_, _) {});
     addTearDown(sub.close);
-    await container.read(cultivationHistoryProvider.future);
+    await container.read(petHistoryProvider.future);
     Future<void> switchTo(FitnessGoal goal) {
       final p = container.read(profileProvider)!;
       return container

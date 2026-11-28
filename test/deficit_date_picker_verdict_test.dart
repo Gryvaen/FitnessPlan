@@ -2,7 +2,7 @@ import 'package:diet/data/db.dart';
 import 'package:diet/data/repositories/day_marker_repository.dart';
 import 'package:diet/data/repositories/meal_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/diet_plan.dart';
 import 'package:diet/domain/goal_period.dart';
 import 'package:diet/domain/models.dart';
@@ -55,7 +55,7 @@ void main() {
 
   Future<Color?> pumpAndReadCellColor(
     WidgetTester tester, {
-    required List<CutCultivationSegment> segments,
+    required List<PetFeedSegment> segments,
     bool legacy = false,
     double intake = 1500,
     String? reason,
@@ -134,9 +134,7 @@ void main() {
   bool isRed(Color? c) => c != null && c.withValues(alpha: 1) == _badRed;
 
   group('maintain days use the ±10% band', () {
-    final round = [
-      CutCultivationSegment(start: CalendarDay.addDays(today, -10)),
-    ];
+    final round = [PetFeedSegment(start: CalendarDay.addDays(today, -10))];
 
     testWidgets('eating far too little is a miss', (tester) async {
       final color = await pumpAndReadCellColor(
@@ -182,9 +180,7 @@ void main() {
         // A round keeps the day past the new-standard cut-off, as above.
         final color = await pumpAndReadCellColor(
           tester,
-          segments: [
-            CutCultivationSegment(start: CalendarDay.addDays(today, -10)),
-          ],
+          segments: [PetFeedSegment(start: CalendarDay.addDays(today, -10))],
           intake: intake,
           reason: 'bulk',
         );
@@ -209,7 +205,7 @@ void main() {
       await pumpAndReadCellColor(
         tester,
         segments: [
-          CutCultivationSegment(
+          PetFeedSegment(
             start: CalendarDay.addDays(day, -6),
             end: CalendarDay.addDays(day, -1),
           ),
@@ -412,7 +408,7 @@ void main() {
     ) async {
       await pumpAndReadCellColor(
         tester,
-        segments: [CutCultivationSegment(start: day)],
+        segments: [PetFeedSegment(start: day)],
       );
       expect(startBracket(day), findsNothing);
       expect(endBracket(day), findsNothing);
@@ -424,7 +420,7 @@ void main() {
       'later standard change', (tester) async {
     final color = await pumpAndReadCellColor(
       tester,
-      segments: [CutCultivationSegment(start: CalendarDay.addDays(today, -10))],
+      segments: [PetFeedSegment(start: CalendarDay.addDays(today, -10))],
     );
     expect(isGreen(color), isTrue);
     expect(find.text('Cut round'), findsOneWidget);
@@ -445,7 +441,7 @@ void main() {
     final color = await pumpAndReadCellColor(
       tester,
       segments: [
-        CutCultivationSegment(
+        PetFeedSegment(
           start: CalendarDay.addDays(today, -20),
           end: CalendarDay.addDays(today, -15),
         ),
@@ -465,7 +461,7 @@ void main() {
       ),
       GoalPeriod(goal: FitnessGoal.cut, start: standardSince),
     ];
-    final laterRound = [CutCultivationSegment(start: standardSince)];
+    final laterRound = [PetFeedSegment(start: standardSince)];
 
     testWidgets('keeps its band verdict inside the recorded stretch', (
       tester,
@@ -505,7 +501,7 @@ void main() {
   ) async {
     final color = await pumpAndReadCellColor(
       tester,
-      segments: [CutCultivationSegment(start: CalendarDay.addDays(today, -10))],
+      segments: [PetFeedSegment(start: CalendarDay.addDays(today, -10))],
       legacy: true,
     );
     expect(isGreen(color), isFalse);

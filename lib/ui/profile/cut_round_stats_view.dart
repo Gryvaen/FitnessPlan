@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/repositories/workout_repository.dart';
-import '../../domain/cut_cultivation.dart';
+import '../../domain/pet_ledger.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
 import '../ink/ink_icon.dart';
@@ -13,7 +13,7 @@ import '../widgets/folded_notes.dart';
 import '../widgets/form_options.dart'
     as gym
     show FormOptions, GymWeightUnit, formatKg;
-import 'cultivation_labels.dart';
+import '../pet/goal_theme.dart';
 
 const _tabular = [FontFeature.tabularFigures()];
 
@@ -26,7 +26,7 @@ const _numberColumnWidth = 64.0;
 class CutRoundStatsView extends ConsumerWidget {
   const CutRoundStatsView({super.key, required this.segment});
 
-  final CutCultivationSegment segment;
+  final PetFeedSegment segment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,9 +58,7 @@ class CutRoundStatsView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.cultivationHistorySegmentCurrent(
-                AppDates.md(segment.start, locale),
-              ),
+              l10n.petHistorySegmentCurrent(AppDates.md(segment.start, locale)),
               style: theme.textTheme.subsectionTitle,
             ),
             const SizedBox(height: 4),

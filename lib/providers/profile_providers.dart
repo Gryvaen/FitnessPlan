@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/calendar_day.dart';
 import '../domain/models.dart';
 import 'core_providers.dart';
-import 'cultivation_providers.dart';
+import '../data/repositories/pet_memory.dart';
+import 'pet_providers.dart';
 import 'goal_history_providers.dart';
 import 'goal_schedule_providers.dart';
 
@@ -44,11 +45,7 @@ class ProfileNotifier extends Notifier<UserProfile?> {
         : CalendarDay.dayOnly(effectiveFrom);
     final lastOldDay = from == null ? null : CalendarDay.addDays(from, -1);
     final openKcal = leavingCut && existing != null
-        ? await openCultivationKcalBeforeGoalSwitch(
-            ref,
-            existing,
-            through: lastOldDay,
-          )
+        ? await openPetKcalBeforeGoalSwitch(ref, existing, through: lastOldDay)
         : null;
     final leavingMaintain =
         oldGoal == FitnessGoal.maintain && goal != FitnessGoal.maintain;
@@ -85,7 +82,7 @@ class ProfileNotifier extends Notifier<UserProfile?> {
           .stopActivePlan(reason: 'goalChanged:${goal.name}', endOn: from);
       if (restamp != null) await markStandardChanged(restamp);
     }
-    await _syncCultivationForGoalSwitch(
+    await _syncLedgersForGoalSwitch(
       from: oldGoal,
       to: goal,
       openKcal: openKcal,
@@ -107,10 +104,10 @@ class ProfileNotifier extends Notifier<UserProfile?> {
     return state ?? profile;
   }
 
-  /// Freeze cut cultivation when leaving cut; open a new stretch when
+  /// Freeze the pet ledger when leaving cut; open a new stretch when
   /// entering cut so progress continues from the banked total. The maintain
   /// ledger (balanced days) follows the same freeze/open rules.
-  Future<void> _syncCultivationForGoalSwitch({
+  Future<void> _syncLedgersForGoalSwitch({
     required FitnessGoal? from,
     required FitnessGoal to,
     double? openKcal,
@@ -122,7 +119,7 @@ class ProfileNotifier extends Notifier<UserProfile?> {
     // rebuild on their own; invalidating them from here would be circular
     // (CircularDependencyError while e.g. the profile hero card keeps them
     // alive).
-    final maintain = ref.read(maintainCultivationStateProvider.notifier);
+    final maintain = ref.read(maintainLedgerProvider.notifier);
     if (from == FitnessGoal.maintain) {
       await maintain.freezeLeavingMaintain(
         openBalancedDays ?? 0,
@@ -137,7 +134,7 @@ class ProfileNotifier extends Notifier<UserProfile?> {
       );
     }
 
-    final ledger = ref.read(cutCultivationStateProvider.notifier);
+    final ledger = ref.read(petLedgerProvider.notifier);
 
     if (from == FitnessGoal.cut && to != FitnessGoal.cut) {
       await ledger.freezeLeavingCut(openKcal ?? 0, endDay: frozenEndDay);
@@ -175,8 +172,11 @@ class ProfileNotifier extends Notifier<UserProfile?> {
 
   Future<void> clear() async {
     await ref.read(profileRepositoryProvider).clear();
-    await ref.read(cultivationRepositoryProvider).clear();
-    ref.read(cutCultivationStateProvider.notifier).reload();
+    await ref.read(petLedgerRepositoryProvider).clear();
+    await ref.read(maintainLedgerRepositoryProvider).clear();
+    await PetMemory(ref.read(sharedPreferencesProvider)).clear();
+    ref.read(petLedgerProvider.notifier).reload();
+    ref.read(maintainLedgerProvider.notifier).reload();
     state = null;
   }
 }

@@ -1606,7 +1606,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noCarbCycleForDayHint => '该日期未应用碳循环策略。';
 
   @override
-  String get deductCultivationKcalLabel => '扣减修行';
+  String get deductPetKcalLabel => '扣减口粮';
 
   @override
   String deductionSummary(String amount) {
@@ -1614,7 +1614,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get noDeductionSummary => '不扣减修行';
+  String get noDeductionSummary => '不扣减口粮';
 
   @override
   String get deductionAmountLabel => '扣减数值';
@@ -2285,7 +2285,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get switchGoalLeaveCut => '本轮减脂结算结束，修为保留。';
+  String get switchGoalLeaveCut => '本轮减脂结算结束，卡卡的成长保留。';
 
   @override
   String get switchGoalStopStrategy => '减脂策略停用。';
@@ -3110,108 +3110,83 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cultivationPageTitle => '境界修行';
+  String get petPageTitle => '卡卡';
 
   @override
-  String get cultivationHeroLabel => '我的境界';
+  String get petHeroLabel => '我的卡卡';
 
   @override
-  String get cultivationLockedTitle => '境界修行尚未开启';
+  String get petLockedTitle => '卡卡还没来';
 
   @override
-  String get cultivationLockedBody =>
-      '修为体系仅在「减脂」目标下计入——每减少 7,700 kcal 热量缺口，都会化作你的道行。去设置减脂目标，开启你的修仙之旅。';
+  String get petLockedBody =>
+      '卡卡只在「减脂」目标下长大——每攒下 7,700 kcal 热量缺口，就是喂给它约 1 kg 的口粮。去设置减脂目标，把它领回家吧。';
 
   @override
-  String get cultivationLockedCta => '设置减脂目标';
+  String get petLockedCta => '设置减脂目标';
 
   @override
-  String get cultivationMaxCaption => '已至化神 · 圆满境';
+  String get petMaxCaption => '火尾 · 满级';
 
   @override
-  String cultivationMaxSubcaption(String kg) {
-    return '已减 $kg kg 及以上 · 最高境界';
+  String petMaxSubcaption(String kg) {
+    return '已减 $kg kg · 卡卡已经长大了';
   }
 
   @override
-  String cultivationNextLayerCaption(String kcal) {
-    return '距下一层还差 $kcal kcal';
-  }
-
-  @override
-  String cultivationNextRealmCaption(String kcal, String realm) {
-    return '距$realm还差 $kcal kcal';
-  }
-
-  @override
-  String cultivationLostCaption(String kg) {
+  String petLostCaption(String kg) {
     return '已减 $kg kg';
   }
 
   @override
-  String cultivationStepsContribution(String kcal) {
+  String petStepsContribution(String kcal) {
     return '步数贡献 $kcal kcal';
   }
 
   @override
-  String cultivationDietContribution(String kcal) {
+  String petDietContribution(String kcal) {
     return '饮食 $kcal kcal';
   }
 
   @override
-  String cultivationCheatPenalty(String kcal) {
+  String petCheatPenalty(String kcal) {
     return '放纵默认 $kcal kcal';
   }
 
   @override
-  String cultivationLayerBadge(String realm, String layer) {
+  String get petSideHistory => '喂养记录';
+
+  @override
+  String get petSideGuide => '成长图鉴';
+
+  @override
+  String get petSideSettings => '目标设置';
+
+  @override
+  String petGoalLockedTitle(String goal) {
+    return '「$goal」玩法尚未开启';
+  }
+
+  @override
+  String petGoalLockedBody(String goal, String activeGoal) {
+    return '当前你的目标是「$activeGoal」，「$goal」玩法只对选择「$goal」目标的用户开放。';
+  }
+
+  @override
+  String get petGoalLockedCta => '前往设置';
+
+  @override
+  String petComingSoonTitle(String goal) {
+    return '「$goal」玩法打磨中';
+  }
+
+  @override
+  String get petComingSoonBody => '这个目标专属的玩法还在设计中，敬请期待。';
+
+  @override
+  String mindLayerBadge(String realm, String layer) {
     return '$realm · $layer层';
   }
-
-  @override
-  String get cultivationRealmQiRefining => '练气期';
-
-  @override
-  String get cultivationRealmFoundation => '筑基期';
-
-  @override
-  String get cultivationRealmCoreFormation => '结丹期';
-
-  @override
-  String get cultivationRealmNascentSoul => '元婴期';
-
-  @override
-  String get cultivationRealmDivineTransformation => '化神期';
-
-  @override
-  String get cultivationSideHistory => '修行记录';
-
-  @override
-  String get cultivationSideRealmGuide => '境界体系';
-
-  @override
-  String get cultivationSideSettings => '境界设置';
-
-  @override
-  String cultivationGoalLockedTitle(String goal) {
-    return '「$goal」境界修行尚未开启';
-  }
-
-  @override
-  String cultivationGoalLockedBody(String goal, String activeGoal) {
-    return '当前你的目标是「$activeGoal」，「$goal」境界修行只对选择「$goal」目标的用户开放。';
-  }
-
-  @override
-  String get cultivationGoalLockedCta => '前往设置';
-
-  @override
-  String cultivationComingSoonTitle(String goal) {
-    return '「$goal」境界修行打磨中';
-  }
-
-  @override
-  String get cultivationComingSoonBody => '这条修行之路专属的境界体系还在设计中，敬请期待。';
 
   @override
   String get mindRealmRestless => '心浮';
@@ -3313,92 +3288,76 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cultivationPickerTitle => '境界抉择';
+  String get petPickerTitle => '选择目标';
 
   @override
-  String get cultivationPickerActiveBadge => '已开启';
+  String get petPickerActiveBadge => '已开启';
 
   @override
-  String get cultivationPickerLockedBadge => '未开启';
+  String get petPickerLockedBadge => '未开启';
 
   @override
-  String get cultivationPickerTaglineMaintain => '心境如水，日日如常';
+  String get petPickerTaglineMaintain => '心境如水，日日如常';
 
   @override
-  String get cultivationPickerTaglineCut => '凡人起步，一步一修行';
+  String get petPickerTaglineCut => '一口一口，把卡卡喂大';
 
   @override
-  String get cultivationPickerTaglineBulk => '锻己筑体，突破自我';
+  String get petPickerTaglineBulk => '锻己筑体，突破自我';
 
   @override
-  String get realmGuideTitle => '境界体系';
+  String get petGuideTitle => '成长图鉴';
 
   @override
-  String get realmGuideIntro =>
-      '进度只按下方 kcal 来源实时累计：每 7,700 kcal ≈ 1 kg 道行。累计达到各境界门槛即可突破；每个大境界再分 9 层小境界。';
+  String get petGuideIntro =>
+      '卡卡只吃下方来源的 kcal：每喂 7,700 kcal ≈ 1 kg。累计 1,000 kcal 破壳；之后每个时期 9 级，攒够门槛就长成下一个时期，到 40 kg 长成火尾。';
 
   @override
-  String realmGuideRangeLine(String floor, String ceil, String kcal) {
-    return '$floor – $ceil kg · 每层 $kcal kcal';
+  String petGuideRangeLine(String floor, String ceil, String kcal) {
+    return '$floor–$ceil kg · 每级 $kcal kcal';
   }
 
   @override
-  String realmGuideMaxRangeLine(String floor) {
-    return '≥ $floor kg · 圆满无需再突破';
+  String petGuideMaxRangeLine(String floor) {
+    return '≥ $floor kg · 满级';
   }
 
   @override
-  String realmGuideNextThresh(String realm, String kg) {
-    return '→ $realm ${kg}kg';
-  }
+  String get petGuideTagCurrent => '现在';
 
   @override
-  String get realmGuideTagDone => '已突破';
+  String get petGuideFootnoteTitle => 'kcal 来源：';
 
   @override
-  String realmGuideTagCurrent(String layer) {
-    return '当前 · $layer层';
-  }
-
-  @override
-  String get realmGuideTagLocked => '未解锁';
-
-  @override
-  String get realmGuideTagLockedMax => '未解锁 · 最高境界';
-
-  @override
-  String get realmGuideFootnoteTitle => 'kcal 来源：';
-
-  @override
-  String get realmGuideFootnoteBody =>
+  String get petGuideFootnoteBody =>
       '普通日期：步数 × 0.04 kcal/步；饮食需记录至少两类餐次且有当日 TDEE，贡献 = TDEE − 摄入，否则为 0。放纵日和休息日可按日期独立选择是否计入步数和饮食。放纵日计入饮食时替代固定扣减；不计饮食时可自定义固定扣减或不扣减。';
 
   @override
-  String get realmGuideFootnoteNote => '该玩法当前仅对选择「减脂」策略的用户开放。';
+  String get petGuideFootnoteNote => '该玩法当前仅对选择「减脂」策略的用户开放。';
 
   @override
-  String get cultivationHistoryTitle => '修行记录';
+  String get petHistoryTitle => '喂养记录';
 
   @override
-  String get cultivationHistoryEmpty => '还没有修行记录';
+  String get petHistoryEmpty => '还没有喂养记录';
 
   @override
-  String get cultivationHistoryTodayLabel => '今天';
+  String get petHistoryTodayLabel => '今天';
 
   @override
-  String get cultivationHistoryStepsLabel => '步数贡献';
+  String get petHistoryStepsLabel => '步数贡献';
 
   @override
-  String get cultivationHistoryDietLabel => '饮食';
+  String get petHistoryDietLabel => '饮食';
 
   @override
-  String get cultivationHistoryTotalLabel => '合计';
+  String get petHistoryTotalLabel => '合计';
 
   @override
-  String get cultivationHistoryWorkoutLabel => '训练';
+  String get petHistoryWorkoutLabel => '训练';
 
   @override
-  String cultivationHistoryWorkoutProgress(String done, String total) {
+  String petHistoryWorkoutProgress(String done, String total) {
     return '$done/$total';
   }
 
@@ -3446,7 +3405,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cultivationSideStats => '本轮统计';
+  String get petSideStats => '本轮统计';
 
   @override
   String get cutRoundRulesTitle => '统计说明';
@@ -3459,7 +3418,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cutRoundRule2 =>
-      '步数：每天实际记录的步数直接相加，不受放纵日、休息日「步数不计入修为」开关的影响。日均 = 累计 ÷ 本轮天数。';
+      '步数：每天实际记录的步数直接相加，不受放纵日、休息日「步数不计入口粮」开关的影响。日均 = 累计 ÷ 本轮天数。';
 
   @override
   String get cutRoundRule3 => '训练天数：当天有任一动作打勾或记了组，就算练过一天。';
@@ -3578,17 +3537,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cutRoundNoPlanWorkouts => '暂无计划训练';
 
   @override
-  String cultivationHistorySegmentCurrent(String start) {
+  String petHistorySegmentCurrent(String start) {
     return '本轮减脂 · 自 $start';
   }
 
   @override
-  String cultivationHistorySegmentPast(String start, String end) {
+  String petHistorySegmentPast(String start, String end) {
     return '减脂 · $start – $end';
   }
 
   @override
-  String get cultivationHistorySegmentEmpty => '该时段暂无明细';
+  String get petHistorySegmentEmpty => '该时段暂无明细';
 
   @override
   String get editTrainingRecord => '编辑训练记录';
@@ -3631,10 +3590,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get stepsCountTowardCultivationLabel => '步数计入修行';
+  String get stepsCountTowardPetLabel => '步数计入口粮';
 
   @override
-  String get dietCountTowardCultivationLabel => '饮食热量计入修行';
+  String get dietCountTowardPetLabel => '饮食热量计入口粮';
 
   @override
   String get stepsCountedSummary => '计入步数';
@@ -3735,4 +3694,94 @@ class AppLocalizationsZh extends AppLocalizations {
   String presetSavedSkippedTemporary(int count) {
     return '套餐已保存，已跳过 $count 项临时食物';
   }
+
+  @override
+  String petNextLevelCaption(String kcal, String level) {
+    return '再喂 $kcal kcal 升到 Lv.$level';
+  }
+
+  @override
+  String petNextStageCaption(String kcal, String stage) {
+    return '再喂 $kcal kcal 长成$stage';
+  }
+
+  @override
+  String petHatchCaption(String kcal) {
+    return '再喂 $kcal kcal 孵化';
+  }
+
+  @override
+  String petLevelBadge(String stage, String level) {
+    return '$stage · Lv.$level';
+  }
+
+  @override
+  String get petStageEgg => '蛋';
+
+  @override
+  String get petStageBaby => '团子';
+
+  @override
+  String get petStageChild => '奶狐';
+
+  @override
+  String get petStageTeen => '野崽';
+
+  @override
+  String get petStageYouth => '疾风';
+
+  @override
+  String get petStageAdult => '火尾';
+
+  @override
+  String petGuideHatchLine(String kcal) {
+    return '累计 $kcal kcal 破壳';
+  }
+
+  @override
+  String petGuideLevelKg(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get petPackAskTitle => '是否下载动画包？';
+
+  @override
+  String get petPackAskLater => '以后再说';
+
+  @override
+  String get petPackAskDownload => '下载';
+
+  @override
+  String petPackDownload(String mb) {
+    return '下载动画（$mb MB）';
+  }
+
+  @override
+  String petPackDownloading(String percent) {
+    return '正在下载动画 $percent%';
+  }
+
+  @override
+  String get petPackRetry => '动画没下完，点一下重试';
+
+  @override
+  String get petPackMenuTitle => '卡卡的动画';
+
+  @override
+  String petPackMenuMissing(String mb) {
+    return '未下载 · 约 $mb MB';
+  }
+
+  @override
+  String get petPackMenuReady => '已下载 · 点一下可删除';
+
+  @override
+  String get petPackMenuNone => '当前时期暂无动画';
+
+  @override
+  String get petPackDeleteTitle => '删除已下载的动画？';
+
+  @override
+  String get petPackDeleteBody => '卡卡会改为显示静态形象，以后随时可以重新下载。';
 }

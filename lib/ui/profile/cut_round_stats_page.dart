@@ -7,7 +7,7 @@ import '../ink/ink_icon.dart';
 import '../theme/sport_chrome.dart';
 import 'cut_round_stats_view.dart';
 
-/// 境界修行 → 「本轮统计」: totals of the cut round in progress.
+/// 卡卡 → 「本轮统计」: totals of the cut round in progress.
 class CutRoundStatsPage extends ConsumerWidget {
   const CutRoundStatsPage({super.key});
 
@@ -16,7 +16,7 @@ class CutRoundStatsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final round = ref.watch(currentCutRoundProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.cultivationSideStats)),
+      appBar: AppBar(title: Text(l10n.petSideStats)),
       body: round == null
           ? SportEmptyState(
               title: l10n.cutRoundNone,

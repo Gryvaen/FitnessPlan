@@ -1643,7 +1643,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCarbCycleForDayHint => 'No carb cycle applies on this day.';
 
   @override
-  String get deductCultivationKcalLabel => 'Deduct cultivation';
+  String get deductPetKcalLabel => 'Deduct from food';
 
   @override
   String deductionSummary(String amount) {
@@ -1651,7 +1651,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noDeductionSummary => 'No cultivation deduction';
+  String get noDeductionSummary => 'No food deduction';
 
   @override
   String get deductionAmountLabel => 'Deduction';
@@ -2333,7 +2333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchGoalLeaveCut =>
-      'This cut round is settled and closed; cultivation progress is kept.';
+      'This cut round is settled and closed; Kaka keeps growing from here next time.';
 
   @override
   String get switchGoalStopStrategy => 'The fat-loss strategy stops.';
@@ -3184,109 +3184,84 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cultivationPageTitle => 'Cultivation';
+  String get petPageTitle => 'Kaka';
 
   @override
-  String get cultivationHeroLabel => 'My Realm';
+  String get petHeroLabel => 'My Kaka';
 
   @override
-  String get cultivationLockedTitle => 'Cultivation not yet unlocked';
+  String get petLockedTitle => 'Kaka hasn\'t arrived yet';
 
   @override
-  String get cultivationLockedBody =>
-      'Cultivation only tracks progress under the \"Cut\" goal — every 7,700 kcal deficit becomes a step on your path. Switch to a cut goal to begin.';
+  String get petLockedBody =>
+      'Kaka only grows under the \"Cut\" goal — every 7,700 kcal deficit feeds it about 1 kg worth of food. Switch to a cut goal to bring it home.';
 
   @override
-  String get cultivationLockedCta => 'Switch to cut goal';
+  String get petLockedCta => 'Switch to cut goal';
 
   @override
-  String get cultivationMaxCaption => 'Divine Transformation · Perfected';
+  String get petMaxCaption => 'Blaze · Max level';
 
   @override
-  String cultivationMaxSubcaption(String kg) {
-    return '$kg kg lost or more · highest realm';
+  String petMaxSubcaption(String kg) {
+    return '$kg kg lost · Kaka is all grown up';
   }
 
   @override
-  String cultivationNextLayerCaption(String kcal) {
-    return '$kcal kcal to the next layer';
-  }
-
-  @override
-  String cultivationNextRealmCaption(String kcal, String realm) {
-    return '$kcal kcal to $realm';
-  }
-
-  @override
-  String cultivationLostCaption(String kg) {
+  String petLostCaption(String kg) {
     return '$kg kg lost';
   }
 
   @override
-  String cultivationStepsContribution(String kcal) {
+  String petStepsContribution(String kcal) {
     return 'Steps $kcal kcal';
   }
 
   @override
-  String cultivationDietContribution(String kcal) {
+  String petDietContribution(String kcal) {
     return 'Diet $kcal kcal';
   }
 
   @override
-  String cultivationCheatPenalty(String kcal) {
+  String petCheatPenalty(String kcal) {
     return 'Cheat day default $kcal kcal';
   }
 
   @override
-  String cultivationLayerBadge(String realm, String layer) {
+  String get petSideHistory => 'Feeding log';
+
+  @override
+  String get petSideGuide => 'Growth guide';
+
+  @override
+  String get petSideSettings => 'Goal settings';
+
+  @override
+  String petGoalLockedTitle(String goal) {
+    return '$goal mode not yet unlocked';
+  }
+
+  @override
+  String petGoalLockedBody(String goal, String activeGoal) {
+    return 'Your current goal is \"$activeGoal\" — $goal mode only opens for users on the \"$goal\" goal.';
+  }
+
+  @override
+  String get petGoalLockedCta => 'Go to settings';
+
+  @override
+  String petComingSoonTitle(String goal) {
+    return '$goal mode is being crafted';
+  }
+
+  @override
+  String get petComingSoonBody =>
+      'This goal\'s own mode is still being designed — check back soon.';
+
+  @override
+  String mindLayerBadge(String realm, String layer) {
     return '$realm · Layer $layer';
   }
-
-  @override
-  String get cultivationRealmQiRefining => 'Qi Refining';
-
-  @override
-  String get cultivationRealmFoundation => 'Foundation';
-
-  @override
-  String get cultivationRealmCoreFormation => 'Core Formation';
-
-  @override
-  String get cultivationRealmNascentSoul => 'Nascent Soul';
-
-  @override
-  String get cultivationRealmDivineTransformation => 'Divine Transformation';
-
-  @override
-  String get cultivationSideHistory => 'History';
-
-  @override
-  String get cultivationSideRealmGuide => 'Realm guide';
-
-  @override
-  String get cultivationSideSettings => 'Settings';
-
-  @override
-  String cultivationGoalLockedTitle(String goal) {
-    return '$goal cultivation not yet unlocked';
-  }
-
-  @override
-  String cultivationGoalLockedBody(String goal, String activeGoal) {
-    return 'Your current goal is \"$activeGoal\" — $goal cultivation only opens for users on the \"$goal\" goal.';
-  }
-
-  @override
-  String get cultivationGoalLockedCta => 'Go to settings';
-
-  @override
-  String cultivationComingSoonTitle(String goal) {
-    return '$goal cultivation is being crafted';
-  }
-
-  @override
-  String get cultivationComingSoonBody =>
-      'This path\'s own realm system is still being designed — check back soon.';
 
   @override
   String get mindRealmRestless => 'Restless Mind';
@@ -3390,94 +3365,77 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cultivationPickerTitle => 'Choose a realm';
+  String get petPickerTitle => 'Choose a goal';
 
   @override
-  String get cultivationPickerActiveBadge => 'Active';
+  String get petPickerActiveBadge => 'Active';
 
   @override
-  String get cultivationPickerLockedBadge => 'Locked';
+  String get petPickerLockedBadge => 'Locked';
 
   @override
-  String get cultivationPickerTaglineMaintain => 'A calm mind, day after day';
+  String get petPickerTaglineMaintain => 'A calm mind, day after day';
 
   @override
-  String get cultivationPickerTaglineCut =>
-      'Even a mortal\'s first step is cultivation';
+  String get petPickerTaglineCut => 'Bite by bite, raise Kaka';
 
   @override
-  String get cultivationPickerTaglineBulk => 'Forge the body, surpass the self';
+  String get petPickerTaglineBulk => 'Forge the body, surpass the self';
 
   @override
-  String get realmGuideTitle => 'Realm system';
+  String get petGuideTitle => 'Growth guide';
 
   @override
-  String get realmGuideIntro =>
-      'Progress accrues only from the kcal sources below, in real time: every 7,700 kcal ≈ 1 kg of cultivation. Reach each realm\'s threshold to break through — each realm is further divided into 9 layers.';
+  String get petGuideIntro =>
+      'Kaka only eats kcal from the sources below: every 7,700 kcal ≈ 1 kg. It hatches at 1,000 kcal; each stage then has 9 levels, and reaching the threshold grows it into the next stage — Blaze at 40 kg.';
 
   @override
-  String realmGuideRangeLine(String floor, String ceil, String kcal) {
-    return '$floor–$ceil kg · $kcal kcal per layer';
+  String petGuideRangeLine(String floor, String ceil, String kcal) {
+    return '$floor–$ceil kg · $kcal kcal per level';
   }
 
   @override
-  String realmGuideMaxRangeLine(String floor) {
-    return '≥ $floor kg · Fulfilled — no further breakthrough';
+  String petGuideMaxRangeLine(String floor) {
+    return '≥ $floor kg · Max level';
   }
 
   @override
-  String realmGuideNextThresh(String realm, String kg) {
-    return '→ $realm ${kg}kg';
-  }
+  String get petGuideTagCurrent => 'Now';
 
   @override
-  String get realmGuideTagDone => 'Passed';
+  String get petGuideFootnoteTitle => 'kcal sources:';
 
   @override
-  String realmGuideTagCurrent(String layer) {
-    return 'Current · Layer $layer';
-  }
-
-  @override
-  String get realmGuideTagLocked => 'Locked';
-
-  @override
-  String get realmGuideTagLockedMax => 'Locked · Highest realm';
-
-  @override
-  String get realmGuideFootnoteTitle => 'kcal sources:';
-
-  @override
-  String get realmGuideFootnoteBody =>
+  String get petGuideFootnoteBody =>
       'Regular days: steps × 0.04 kcal/step. Diet contributes TDEE − intake when at least two meal types and a daily TDEE are available; otherwise it contributes 0. Cheat and rest days have independent daily switches for steps and diet. On cheat days, diet replaces the fixed deduction; with diet off, a custom fixed deduction or no deduction can be chosen.';
 
   @override
-  String get realmGuideFootnoteNote =>
+  String get petGuideFootnoteNote =>
       'This feature is currently only available to users on the \"Cut\" goal.';
 
   @override
-  String get cultivationHistoryTitle => 'Cultivation log';
+  String get petHistoryTitle => 'Feeding log';
 
   @override
-  String get cultivationHistoryEmpty => 'No records yet';
+  String get petHistoryEmpty => 'No feeding yet';
 
   @override
-  String get cultivationHistoryTodayLabel => 'Today';
+  String get petHistoryTodayLabel => 'Today';
 
   @override
-  String get cultivationHistoryStepsLabel => 'Steps';
+  String get petHistoryStepsLabel => 'Steps';
 
   @override
-  String get cultivationHistoryDietLabel => 'Diet';
+  String get petHistoryDietLabel => 'Diet';
 
   @override
-  String get cultivationHistoryTotalLabel => 'Total';
+  String get petHistoryTotalLabel => 'Total';
 
   @override
-  String get cultivationHistoryWorkoutLabel => 'Training';
+  String get petHistoryWorkoutLabel => 'Training';
 
   @override
-  String cultivationHistoryWorkoutProgress(String done, String total) {
+  String petHistoryWorkoutProgress(String done, String total) {
     return '$done/$total';
   }
 
@@ -3525,7 +3483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cultivationSideStats => 'Cut stats';
+  String get petSideStats => 'Cut stats';
 
   @override
   String get cutRoundRulesTitle => 'How it\'s counted';
@@ -3661,17 +3619,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cutRoundNoPlanWorkouts => 'No plan workouts yet';
 
   @override
-  String cultivationHistorySegmentCurrent(String start) {
+  String petHistorySegmentCurrent(String start) {
     return 'Current cut · since $start';
   }
 
   @override
-  String cultivationHistorySegmentPast(String start, String end) {
+  String petHistorySegmentPast(String start, String end) {
     return 'Cut · $start – $end';
   }
 
   @override
-  String get cultivationHistorySegmentEmpty => 'No details in this stretch';
+  String get petHistorySegmentEmpty => 'No details in this stretch';
 
   @override
   String get editTrainingRecord => 'Edit training record';
@@ -3714,12 +3672,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stepsCountTowardCultivationLabel =>
-      'Count steps toward cultivation';
+  String get stepsCountTowardPetLabel => 'Count steps as Kaka\'s food';
 
   @override
-  String get dietCountTowardCultivationLabel =>
-      'Count diet calories toward cultivation';
+  String get dietCountTowardPetLabel => 'Count diet calories as Kaka\'s food';
 
   @override
   String get stepsCountedSummary => 'Steps counted';
@@ -3821,4 +3777,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String presetSavedSkippedTemporary(int count) {
     return 'Preset saved; skipped $count one-time items';
   }
+
+  @override
+  String petNextLevelCaption(String kcal, String level) {
+    return '$kcal kcal more to Lv.$level';
+  }
+
+  @override
+  String petNextStageCaption(String kcal, String stage) {
+    return '$kcal kcal more to grow into $stage';
+  }
+
+  @override
+  String petHatchCaption(String kcal) {
+    return '$kcal kcal more to hatch';
+  }
+
+  @override
+  String petLevelBadge(String stage, String level) {
+    return '$stage · Lv.$level';
+  }
+
+  @override
+  String get petStageEgg => 'Egg';
+
+  @override
+  String get petStageBaby => 'Pup';
+
+  @override
+  String get petStageChild => 'Kit';
+
+  @override
+  String get petStageTeen => 'Scamp';
+
+  @override
+  String get petStageYouth => 'Gale';
+
+  @override
+  String get petStageAdult => 'Blaze';
+
+  @override
+  String petGuideHatchLine(String kcal) {
+    return 'Hatches at $kcal kcal';
+  }
+
+  @override
+  String petGuideLevelKg(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get petPackAskTitle => 'Download the animation pack?';
+
+  @override
+  String get petPackAskLater => 'Not now';
+
+  @override
+  String get petPackAskDownload => 'Download';
+
+  @override
+  String petPackDownload(String mb) {
+    return 'Download animations ($mb MB)';
+  }
+
+  @override
+  String petPackDownloading(String percent) {
+    return 'Downloading animations $percent%';
+  }
+
+  @override
+  String get petPackRetry => 'Download didn\'t finish — tap to retry';
+
+  @override
+  String get petPackMenuTitle => 'Kaka\'s animations';
+
+  @override
+  String petPackMenuMissing(String mb) {
+    return 'Not downloaded · about $mb MB';
+  }
+
+  @override
+  String get petPackMenuReady => 'Downloaded · tap to delete';
+
+  @override
+  String get petPackMenuNone => 'No animations for this stage yet';
+
+  @override
+  String get petPackDeleteTitle => 'Delete downloaded animations?';
+
+  @override
+  String get petPackDeleteBody =>
+      'Kaka will show as a still picture; you can download them again any time.';
 }

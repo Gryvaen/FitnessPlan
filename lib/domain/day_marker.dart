@@ -27,7 +27,7 @@ enum DayMarkerType {
   }
 }
 
-/// Persisted cultivation and carb-cycle choices for one calendar day.
+/// Persisted pet-feeding and carb-cycle choices for one calendar day.
 class DayMarkerSettings {
   const DayMarkerSettings({
     required this.type,

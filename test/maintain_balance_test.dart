@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:diet/data/repositories/cultivation_repository.dart';
+import 'package:diet/data/repositories/pet_ledger_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/maintain_balance.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -151,17 +151,14 @@ void main() {
   });
 
   test('state json round-trips', () {
-    final state = MaintainCultivationState(
+    final state = MaintainLedgerState(
       frozenBalancedDays: 12,
       segments: [
-        CutCultivationSegment(
-          start: day,
-          end: day.add(const Duration(days: 3)),
-        ),
-        CutCultivationSegment(start: day.add(const Duration(days: 5))),
+        PetFeedSegment(start: day, end: day.add(const Duration(days: 3))),
+        PetFeedSegment(start: day.add(const Duration(days: 5))),
       ],
     );
-    final back = MaintainCultivationState.fromJson(state.toJson());
+    final back = MaintainLedgerState.fromJson(state.toJson());
     expect(back.frozenBalancedDays, 12);
     expect(back.segments, hasLength(2));
     expect(back.openSegment?.start, day.add(const Duration(days: 5)));
@@ -169,7 +166,7 @@ void main() {
 
   test('repository freezes and reopens without sharing a day', () async {
     SharedPreferences.setMockInitialValues({});
-    final repo = MaintainCultivationRepository(
+    final repo = MaintainLedgerRepository(
       await SharedPreferences.getInstance(),
     );
     final today = CalendarDay.todayLocal();

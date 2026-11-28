@@ -1,7 +1,7 @@
 import 'package:diet/data/db.dart';
-import 'package:diet/data/repositories/cultivation_repository.dart';
+import 'package:diet/data/repositories/pet_ledger_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/providers/app_providers.dart';
 import 'package:diet/ui/ink/ink_icon.dart';
@@ -41,8 +41,8 @@ Future<void> _pump(WidgetTester tester, AppDatabase db) async {
 }
 
 void main() {
-  test('cultivation statistics use their dedicated ink glyph', () {
-    expect(InkGlyph.cultivationStats.assetName, 'cultivation-stats');
+  test('pet statistics use their dedicated ink glyph', () {
+    expect(InkGlyph.petStats.assetName, 'pet-stats');
   });
 
   late AppDatabase db;
@@ -53,11 +53,9 @@ void main() {
   testWidgets('shows the cut round in progress', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final today = CalendarDay.todayLocal();
-    await CultivationRepository(await SharedPreferences.getInstance()).save(
-      CutCultivationState(
-        segments: [
-          CutCultivationSegment(start: CalendarDay.addDays(today, -2)),
-        ],
+    await PetLedgerRepository(await SharedPreferences.getInstance()).save(
+      PetLedgerState(
+        segments: [PetFeedSegment(start: CalendarDay.addDays(today, -2))],
       ),
     );
     await _pump(tester, db);

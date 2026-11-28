@@ -4,7 +4,7 @@ import 'package:diet/data/db.dart';
 import 'package:diet/data/repositories/goal_history_repository.dart';
 import 'package:diet/data/repositories/goal_schedule_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/goal_period.dart';
 import 'package:diet/domain/models.dart';
 import 'package:diet/providers/app_providers.dart';
@@ -95,8 +95,8 @@ void main() {
   group('backfillGoalPeriods', () {
     test('every cut round becomes a cut stretch; gaps stay empty', () {
       final out = backfillGoalPeriods([
-        CutCultivationSegment(start: day(-60), end: day(-40)),
-        CutCultivationSegment(start: day(-20)),
+        PetFeedSegment(start: day(-60), end: day(-40)),
+        PetFeedSegment(start: day(-20)),
       ], _profile(FitnessGoal.cut));
       expect(out, hasLength(2));
       expect(out.every((p) => p.goal == FitnessGoal.cut), isTrue);
@@ -106,7 +106,7 @@ void main() {
 
     test('after the last round the current goal runs from its switch day', () {
       final out = backfillGoalPeriods([
-        CutCultivationSegment(start: day(-30), end: day(-5)),
+        PetFeedSegment(start: day(-30), end: day(-5)),
       ], _profile(FitnessGoal.maintain, since: day(-5)));
       expect(out.map((p) => p.goal), [FitnessGoal.cut, FitnessGoal.maintain]);
       // The switch day belongs to the new goal.
@@ -117,7 +117,7 @@ void main() {
 
     test('a booked switch (round closed the day before) keeps the round', () {
       final out = backfillGoalPeriods([
-        CutCultivationSegment(start: day(-30), end: day(-6)),
+        PetFeedSegment(start: day(-30), end: day(-6)),
       ], _profile(FitnessGoal.bulk, since: day(-5)));
       expect(out[0].end, day(-6));
       expect(out[1].goal, FitnessGoal.bulk);
@@ -258,18 +258,18 @@ void main() {
         since: CalendarDay.addDays(today, -10),
       );
       await container
-          .read(cultivationRepositoryProvider)
+          .read(petLedgerRepositoryProvider)
           .save(
-            CutCultivationState(
+            PetLedgerState(
               segments: [
-                CutCultivationSegment(
+                PetFeedSegment(
                   start: CalendarDay.addDays(today, -40),
                   end: CalendarDay.addDays(today, -10),
                 ),
               ],
             ),
           );
-      container.read(cutCultivationStateProvider.notifier).reload();
+      container.read(petLedgerProvider.notifier).reload();
       await saveGoal(FitnessGoal.cut);
       final periods = container.read(goalPeriodsProvider);
       expect(periods.map((p) => p.goal), [
@@ -285,13 +285,13 @@ void main() {
     test('without a stored record the rounds are backfilled once', () async {
       await setUpWith(FitnessGoal.maintain, since: day(-5));
       await container
-          .read(cultivationRepositoryProvider)
+          .read(petLedgerRepositoryProvider)
           .save(
-            CutCultivationState(
-              segments: [CutCultivationSegment(start: day(-30), end: day(-5))],
+            PetLedgerState(
+              segments: [PetFeedSegment(start: day(-30), end: day(-5))],
             ),
           );
-      container.read(cutCultivationStateProvider.notifier).reload();
+      container.read(petLedgerProvider.notifier).reload();
       final periods = container.read(goalPeriodsProvider);
       expect(periods.map((p) => p.goal), [
         FitnessGoal.cut,

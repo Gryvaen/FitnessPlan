@@ -11,10 +11,9 @@ import '../../data/repositories/data_backup_repository.dart';
 import '../../data/repositories/app_update_repository.dart';
 import '../../data/services/permission_gate.dart';
 import '../../domain/calorie_calculator.dart';
-import '../../domain/cultivation.dart';
 import '../../domain/models.dart';
 import '../../domain/maintain_balance.dart';
-import '../../domain/spirit_pet.dart';
+import '../../domain/pet.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
 import '../ink/ink_icon.dart';
@@ -23,9 +22,12 @@ import '../strategy/strategy_labels.dart';
 import '../theme/app_theme.dart';
 import '../theme/sport_chrome.dart';
 import '../widgets/calorie_breakdown.dart';
-import 'balance_scale.dart';
-import 'pet/spirit_pet.dart';
-import 'cultivation_labels.dart';
+import '../pet/balance_scale.dart';
+import '../../data/pet/pet_clips.dart';
+import '../../data/repositories/pet_memory.dart';
+import '../pet/goal_theme.dart';
+import '../pet/pet_labels.dart';
+import '../pet/pet_view.dart';
 import 'update_available_dialog.dart';
 
 /// Me header action tints — distinct from menu-row macro colors.
@@ -252,10 +254,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ref.invalidate(themeProvider);
       ref.invalidate(localeProvider);
       ref.invalidate(remindersProvider);
-      // Profile, 境界 ledger, booked goal switch and goal stretches all live
+      // Profile, pet / maintain ledgers, booked goal switch and goal stretches all live
       // in prefs; drop the pre-import copies.
       reloadPrefsBackedState(ref.read);
-      ref.invalidate(cultivationHistoryProvider);
+      ref.invalidate(petHistoryProvider);
       await ref.read(remindersProvider.notifier).syncSchedule();
 
       if (!mounted) return;
@@ -264,7 +266,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       // Rejected before the live database was closed; nothing to recover.
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l10n.importBackupTooNew)));
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('backup import failed: $e\n$st');
       // DB may already be closed; force a fresh connection so the app recovers.
       ref.invalidate(databaseProvider);
       if (!mounted) return;
@@ -509,7 +512,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ],
                   ),
                 ),
-                const CultivationHeroCard(),
+                const PetHeroCard(),
                 const SizedBox(height: AppSpacing.section),
                 SportListTile(
                   contentPadding: EdgeInsets.zero,
@@ -552,6 +555,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   color: AppColors.fat,
                   onTap: () => context.push('/profile/tools'),
                 ),
+                const _PetPackRow(),
                 SportListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: InkIcon(
@@ -731,50 +735,48 @@ class _AboutSheet extends StatelessWidget {
   }
 }
 
-/// Entry into the cultivation-realm mini-game. Shows live realm/layer
-/// progress once the user is eligible ([cultivationEligibleProvider]);
-/// otherwise a generic invite that still routes to the locked explainer.
-class CultivationHeroCard extends ConsumerWidget {
-  const CultivationHeroCard({super.key});
+/// Entry into the goal mini-game: the cut pet Kaka (stage/level) once the
+/// user is eligible ([petEligibleProvider]), the maintain balance + mind
+/// realm, otherwise a generic invite that routes to the locked explainer.
+class PetHeroCard extends ConsumerWidget {
+  const PetHeroCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final v = AppThemeVisuals.of(context);
     final l10n = context.l10n;
-    final eligible = ref.watch(cultivationEligibleProvider);
-    final progress = eligible ? ref.watch(cultivationProgressProvider) : null;
+    final eligible = ref.watch(petEligibleProvider);
+    final growth = eligible ? ref.watch(petGrowthProvider) : null;
     final maintaining = !eligible && ref.watch(maintainEligibleProvider);
     if (maintaining) ref.watch(maintainHistoryProvider);
     final mind = maintaining ? ref.watch(mindProgressProvider) : null;
     final balance = maintaining ? ref.watch(maintainBalanceProvider) : null;
-    final accent =
-        mind?.realm.textColor ?? progress?.realm.textColor ?? v.accent;
+    final accent = mind?.realm.textColor ?? growth?.stage.textColor ?? v.accent;
 
     final title = mind != null
-        ? l10n.cultivationLayerBadge(mind.realm.label(l10n), '${mind.layer}')
-        : progress == null
-        ? l10n.cultivationLockedTitle
-        : l10n.cultivationLayerBadge(
-            progress.realm.label(l10n),
-            '${progress.layer}',
-          );
-    final layer = mind?.layer ?? progress?.layer;
-    final layerProgress = mind?.layerProgress ?? progress?.layerProgress;
-    final isMax = mind?.isMax ?? progress?.isMax ?? false;
+        ? l10n.mindLayerBadge(mind.realm.label(l10n), '${mind.layer}')
+        : growth == null
+        ? l10n.petLockedTitle
+        : petTitle(l10n, growth);
+    final layer =
+        mind?.layer ??
+        (growth != null && growth.stage.hasLevels ? growth.stageLevel : null);
+    final layerProgress = mind?.layerProgress ?? growth?.levelProgress;
+    final isMax = mind?.isMax ?? growth?.isMax ?? false;
 
     return Semantics(
       button: true,
-      label: '${l10n.cultivationHeroLabel}，$title',
+      label: '${l10n.petHeroLabel}，$title',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => context.push('/profile/cultivation'),
+        onTap: () => context.push('/profile/pet'),
         child: SizedBox(
-          key: const ValueKey('cultivation-ink-card'),
+          key: const ValueKey('pet-ink-card'),
           height: 138,
           width: double.infinity,
           child: CustomPaint(
-            painter: _RealmCardPainter(
+            painter: _GoalCardPainter(
               paper: v.card,
               ink: theme.colorScheme.onSurface,
               accent: accent,
@@ -788,12 +790,12 @@ class CultivationHeroCard extends ConsumerWidget {
                   bottom: 7,
                   width: 112,
                   child: ClipPath(
-                    clipper: const _RealmArtClipper(),
+                    clipper: const _GoalArtClipper(),
                     child: balance != null
-                        ? _BalanceRealmArt(balance: balance)
-                        : progress == null
-                        ? _LockedRealmArt(accent: accent)
-                        : _PetRealmArt(progress: progress),
+                        ? _BalanceArt(balance: balance)
+                        : growth == null
+                        ? _LockedArt(accent: accent)
+                        : _PetArt(growth: growth),
                   ),
                 ),
                 Positioned(
@@ -820,7 +822,7 @@ class CultivationHeroCard extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              l10n.cultivationHeroLabel,
+                              l10n.petHeroLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelMedium?.copyWith(
@@ -829,7 +831,7 @@ class CultivationHeroCard extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const InkSeal('境', size: 23),
+                          InkSeal(maintaining ? '境' : '卡', size: 23),
                         ],
                       ),
                       const SizedBox(height: 7),
@@ -845,10 +847,11 @@ class CultivationHeroCard extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      if (layer == null || layerProgress == null)
-                        _LockedRealmHint(color: accent)
+                      if (layerProgress == null)
+                        _LockedHint(color: accent)
                       else ...[
-                        _RealmLayerMarks(layer: layer, color: accent),
+                        if (layer != null)
+                          _LevelMarks(layer: layer, color: accent),
                         if (!isMax) ...[
                           const SizedBox(height: 8),
                           InkBrushProgressBar(
@@ -870,8 +873,8 @@ class CultivationHeroCard extends ConsumerWidget {
   }
 }
 
-class _LockedRealmArt extends StatelessWidget {
-  const _LockedRealmArt({required this.accent});
+class _LockedArt extends StatelessWidget {
+  const _LockedArt({required this.accent});
 
   final Color accent;
 
@@ -888,20 +891,19 @@ class _LockedRealmArt extends StatelessWidget {
   );
 }
 
-/// 减脂目标的卡面：宣纸底 + 卡卡缩略图（按当前成长阶段裁切放大，只有
-/// 呼吸、眨眼与静态特效）。固定用纸色底，深色模式下墨色也看得清。
-class _PetRealmArt extends StatelessWidget {
-  const _PetRealmArt({required this.progress});
+/// 减脂目标的卡面：宣纸底 + 卡卡这一级的静态图（裁到卡卡本身放大）。
+/// 固定用纸色底，深色模式下墨色也看得清。
+class _PetArt extends StatelessWidget {
+  const _PetArt({required this.growth});
 
-  final CultivationProgress progress;
+  final PetGrowth growth;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: kPetPaperColor,
-    child: SpiritPet(
-      key: const ValueKey('cultivation-pet-thumb'),
-      growth: PetGrowth.fromProgress(progress),
-      mood: PetMood.normal,
+    child: PetView(
+      key: const ValueKey('pet-thumb'),
+      growth: growth,
       mode: PetViewMode.card,
     ),
   );
@@ -909,8 +911,8 @@ class _PetRealmArt extends StatelessWidget {
 
 /// 维持目标的卡面：宣纸底 + 水墨天秤缩略图（随本次维持累计盈亏倾斜）。
 /// 固定用纸色底，深色模式下墨色部件也看得清。
-class _BalanceRealmArt extends StatelessWidget {
-  const _BalanceRealmArt({required this.balance});
+class _BalanceArt extends StatelessWidget {
+  const _BalanceArt({required this.balance});
 
   final MaintainBalance balance;
 
@@ -920,7 +922,7 @@ class _BalanceRealmArt extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.fromLTRB(8, 10, 14, 8),
       child: BalanceScale(
-        key: const ValueKey('cultivation-balance-thumb'),
+        key: const ValueKey('pet-balance-thumb'),
         tiltRadians: balance.tiltRadians,
         leftShare: balance.leftShare,
         rightShare: balance.rightShare,
@@ -930,8 +932,8 @@ class _BalanceRealmArt extends StatelessWidget {
   );
 }
 
-class _LockedRealmHint extends StatelessWidget {
-  const _LockedRealmHint({required this.color});
+class _LockedHint extends StatelessWidget {
+  const _LockedHint({required this.color});
 
   final Color color;
 
@@ -945,15 +947,15 @@ class _LockedRealmHint extends StatelessWidget {
   );
 }
 
-class _RealmLayerMarks extends StatelessWidget {
-  const _RealmLayerMarks({required this.layer, required this.color});
+class _LevelMarks extends StatelessWidget {
+  const _LevelMarks({required this.layer, required this.color});
 
   final int layer;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Row(
-    key: const ValueKey('cultivation-layer-marks'),
+    key: const ValueKey('pet-layer-marks'),
     children: [
       for (var i = 1; i <= 9; i++) ...[
         if (i > 1) const SizedBox(width: 5),
@@ -970,8 +972,8 @@ class _RealmLayerMarks extends StatelessWidget {
   );
 }
 
-class _RealmCardPainter extends CustomPainter {
-  const _RealmCardPainter({
+class _GoalCardPainter extends CustomPainter {
+  const _GoalCardPainter({
     required this.paper,
     required this.ink,
     required this.accent,
@@ -1031,15 +1033,15 @@ class _RealmCardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RealmCardPainter oldDelegate) =>
+  bool shouldRepaint(_GoalCardPainter oldDelegate) =>
       paper != oldDelegate.paper ||
       ink != oldDelegate.ink ||
       accent != oldDelegate.accent ||
       dark != oldDelegate.dark;
 }
 
-class _RealmArtClipper extends CustomClipper<Path> {
-  const _RealmArtClipper();
+class _GoalArtClipper extends CustomClipper<Path> {
+  const _GoalArtClipper();
 
   @override
   Path getClip(Size size) => Path()
@@ -1062,7 +1064,7 @@ class _RealmArtClipper extends CustomClipper<Path> {
     ..close();
 
   @override
-  bool shouldReclip(_RealmArtClipper oldClipper) => false;
+  bool shouldReclip(_GoalArtClipper oldClipper) => false;
 }
 
 class _InkFadePainter extends CustomPainter {
@@ -1153,6 +1155,69 @@ class _LayerMarkPainter extends CustomPainter {
 }
 
 /// A profile menu row: tinted icon badge + title + subtitle + chevron.
+/// 「卡卡的动画」：减脂用户在这里下载 / 删除当前时期的动画包。
+class _PetPackRow extends ConsumerWidget {
+  const _PetPackRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(petEligibleProvider)) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final growth = ref.watch(petGrowthProvider);
+    // 蛋孵出来就是团子：蛋的时候问的是团子的动画。
+    final stage = growth.isEgg ? PetStage.baby : growth.stage;
+    final total = petPackBytes(stage);
+    final missing = ref.watch(petPackMissingBytesProvider(stage)).value;
+    final download = ref.watch(petPackDownloadProvider);
+
+    final subtitle = download.running
+        ? l10n.petPackDownloading('${(download.progress * 100).round()}')
+        : total == 0
+        ? l10n.petPackMenuNone
+        : (missing ?? total) > 0
+        ? l10n.petPackMenuMissing(formatMegabytes(missing ?? total))
+        : l10n.petPackMenuReady;
+
+    Future<void> onTap() async {
+      if (download.running || total == 0) return;
+      final memory = PetMemory(ref.read(sharedPreferencesProvider));
+      if ((missing ?? total) > 0) {
+        await memory.setPackConsent(PetPackConsent.accepted);
+        await ref.read(petPackDownloadProvider.notifier).start([stage]);
+        return;
+      }
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.petPackDeleteTitle),
+          content: Text(l10n.petPackDeleteBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.delete),
+            ),
+          ],
+        ),
+      );
+      if (yes != true) return;
+      await memory.setPackConsent(PetPackConsent.declined);
+      await ref.read(petPackDownloadProvider.notifier).deleteAll();
+    }
+
+    return _MenuRow(
+      glyph: InkGlyph.download,
+      title: l10n.petPackMenuTitle,
+      subtitle: subtitle,
+      color: const Color(0xFFC0662B),
+      onTap: onTap,
+    );
+  }
+}
+
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
     required this.glyph,

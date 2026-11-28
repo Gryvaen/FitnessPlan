@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/goal_period.dart';
 
 /// SharedPreferences-backed record of the profile's goal stretches, for the
-/// deficit calendar's brackets. Display only: cultivation keeps its own cut
+/// deficit calendar's brackets. Display only: the pet ledger keeps its own cut
 /// rounds.
 class GoalHistoryRepository {
   GoalHistoryRepository(this._prefs);

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,6 +135,8 @@ class DataBackupRepository {
     'oem_background_ack',
     'reminder_missed_warned_until',
     'step_service_user_choice_set',
+    // 动画包下在这台手机上：换手机恢复备份后要重新询问。
+    'pet_pack_consent',
   };
 
   String _stamp() {
@@ -207,6 +209,8 @@ class DataBackupRepository {
     final docs = await getApplicationDocumentsDirectory();
     final dbPath = p.join(docs.path, dbFileName);
     final staging = File('$dbPath.importing');
+    // Left behind by an earlier import that died part-way.
+    if (await staging.exists()) await staging.delete();
     await staging.writeAsBytes(dbBytes, flush: true);
     try {
       _checkIntegrity(staging.path);
@@ -215,7 +219,14 @@ class DataBackupRepository {
       rethrow;
     }
 
-    await _db.close();
+    // The connection is replaced either way: a close that fails (e.g. the
+    // background isolate already gone) must not abort the import and leave
+    // the staged copy behind.
+    try {
+      await _db.close();
+    } catch (e) {
+      debugPrint('backup import: closing the old database failed: $e');
+    }
 
     const sides = ['', '-wal', '-shm', '-journal'];
     final moved = <String>[];

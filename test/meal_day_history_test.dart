@@ -96,11 +96,11 @@ void main() {
     );
   });
 
-  test('cultivationDietContribution = TDEE − intake', () {
-    expect(cultivationDietContribution(tdee: 2400, intakeCalories: 2000), 400);
+  test('petDietContribution = TDEE − intake', () {
+    expect(petDietContribution(tdee: 2400, intakeCalories: 2000), 400);
     // Between target and TDEE still shrinks with intake (no buffered floor).
-    expect(cultivationDietContribution(tdee: 2400, intakeCalories: 2200), 200);
-    expect(cultivationDietContribution(tdee: 2400, intakeCalories: 2600), -200);
+    expect(petDietContribution(tdee: 2400, intakeCalories: 2200), 200);
+    expect(petDietContribution(tdee: 2400, intakeCalories: 2600), -200);
   });
 
   test('with zero planned deficit, actualDailyDeficit is remaining only', () {

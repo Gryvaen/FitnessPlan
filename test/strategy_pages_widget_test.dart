@@ -17,7 +17,7 @@ import 'package:diet/ui/strategy/strategy_fold_section.dart';
 import 'package:diet/ui/strategy/strategy_picker_page.dart';
 import 'package:diet/ui/strategy/strategy_target_card.dart';
 import 'package:diet/ui/strategy/taper_review_page.dart';
-import 'package:diet/ui/profile/cultivation_page.dart';
+import 'package:diet/ui/pet/pet_home_page.dart';
 import 'package:diet/ui/profile/profile_edit_page.dart';
 import 'package:diet/ui/widgets/calorie_breakdown.dart';
 import 'package:diet/ui/widgets/form_options.dart';
@@ -114,8 +114,8 @@ Widget _app(String initialLocation, {AppThemeId themeId = AppThemeId.fresh}) {
         routes: [
           GoRoute(path: 'edit', builder: (_, _) => const ProfileEditPage()),
           GoRoute(
-            path: 'cultivation/goal/:goal',
-            builder: (_, state) => CultivationGoalScreen(
+            path: 'pet/goal/:goal',
+            builder: (_, state) => GoalHomeScreen(
               goal: FitnessGoal.values.byName(state.pathParameters['goal']!),
             ),
           ),
@@ -1176,10 +1176,10 @@ void main() {
     );
   });
 
-  testWidgets('leaving cut banks the open cultivation segment', (tester) async {
+  testWidgets('leaving cut banks the open pet-feeding segment', (tester) async {
     final today = CalendarDay.todayLocal();
     await _container
-        .read(cutCultivationStateProvider.notifier)
+        .read(petLedgerProvider.notifier)
         .ensureOpenForCut(preferredStart: today);
     await _container
         .read(dayMarkerRepositoryProvider)
@@ -1199,7 +1199,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(_container.read(profileProvider)?.goal, FitnessGoal.maintain);
-    final ledger = _container.read(cutCultivationStateProvider);
+    final ledger = _container.read(petLedgerProvider);
     expect(ledger.openSegment, isNull);
     expect(ledger.frozenKcal, -500);
   });
@@ -2092,11 +2092,9 @@ void main() {
     _expectNoLayoutErrors(tester);
   });
 
-  testWidgets('another goal\'s cultivation page switches to it directly', (
-    tester,
-  ) async {
-    await _pump(tester, '/profile/cultivation/goal/maintain');
-    final cta = find.byKey(const ValueKey('cultivationLockedCta'));
+  testWidgets('another goal\'s page switches to it directly', (tester) async {
+    await _pump(tester, '/profile/pet/goal/maintain');
+    final cta = find.byKey(const ValueKey('petLockedCta'));
     expect(
       find.descendant(of: cta, matching: find.text('Switch to Maintain')),
       findsOneWidget,
@@ -2108,36 +2106,37 @@ void main() {
     expect(_container.read(profileProvider)!.goal, FitnessGoal.maintain);
   });
 
-  testWidgets('switching to maintain from cultivation uses the default rates', (
-    tester,
-  ) async {
-    _container.dispose();
-    await _db.close();
-    await _setUp(
-      profile: _profile().copyWith(
-        maintainProteinPerKg: 1.6,
-        maintainFatPerKg: 0.7,
-      ),
-    );
-    await _pump(tester, '/profile/cultivation/goal/maintain');
-    await tester.tap(find.byKey(const ValueKey('cultivationLockedCta')));
-    await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
-    await _settle(tester);
-    final profile = _container.read(profileProvider)!;
-    expect(profile.goal, FitnessGoal.maintain);
-    expect(profile.maintainProteinPerKg, MaintainProtein.defaultPerKg);
-    expect(profile.maintainFatPerKg, MaintainFat.defaultPerKg);
-  });
+  testWidgets(
+    'switching to maintain from the goal page uses the default rates',
+    (tester) async {
+      _container.dispose();
+      await _db.close();
+      await _setUp(
+        profile: _profile().copyWith(
+          maintainProteinPerKg: 1.6,
+          maintainFatPerKg: 0.7,
+        ),
+      );
+      await _pump(tester, '/profile/pet/goal/maintain');
+      await tester.tap(find.byKey(const ValueKey('petLockedCta')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+      await _settle(tester);
+      final profile = _container.read(profileProvider)!;
+      expect(profile.goal, FitnessGoal.maintain);
+      expect(profile.maintainProteinPerKg, MaintainProtein.defaultPerKg);
+      expect(profile.maintainFatPerKg, MaintainFat.defaultPerKg);
+    },
+  );
 
-  testWidgets('switching to cut from cultivation applies 均衡缺口 today', (
+  testWidgets('switching to cut from the goal page applies 均衡缺口 today', (
     tester,
   ) async {
     _container.dispose();
     await _db.close();
     await _setUp(profile: _profile(goal: FitnessGoal.maintain));
-    await _pump(tester, '/profile/cultivation/goal/cut');
-    await tester.tap(find.byKey(const ValueKey('cultivationLockedCta')));
+    await _pump(tester, '/profile/pet/goal/cut');
+    await tester.tap(find.byKey(const ValueKey('petLockedCta')));
     await _settle(tester);
     // The dialog names the strategy it will apply.
     expect(find.textContaining('Balanced deficit'), findsOneWidget);

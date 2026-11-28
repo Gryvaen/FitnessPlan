@@ -38,12 +38,8 @@ const kMaxPlausibleDailySteps = 100000;
 /// OPPO / ColorOS), also reads the OEM / hardware step counter and keeps the
 /// larger of the two values for today.
 class StepsSyncService {
-  StepsSyncService(
-    this._repo, {
-    Health? health,
-    this._stepSensor,
-    this._prefs,
-  }) : _health = health ?? Health();
+  StepsSyncService(this._repo, {Health? health, this._stepSensor, this._prefs})
+    : _health = health ?? Health();
 
   final StepRepository _repo;
   final Health _health;

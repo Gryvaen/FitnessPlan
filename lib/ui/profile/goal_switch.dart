@@ -125,7 +125,7 @@ DietStrategyPlanDraft defaultCutDraft(UserProfile profile, DateTime from) {
   );
 }
 
-/// Confirm + switch, for the cultivation pages' "switch to X" action. The
+/// Confirm + switch, for the goal pages' "switch to X" action. The
 /// switch takes effect today and picks the goal's default nutrition target
 /// by itself: cut applies 均衡缺口 at its defaults ([defaultCutDraft]),
 /// 维持 resets to 均衡维持's default rates, 增肌 has no strategy. Only when

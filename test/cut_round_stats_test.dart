@@ -4,7 +4,7 @@ import 'package:diet/data/repositories/step_repository.dart';
 import 'package:diet/data/repositories/weight_repository.dart';
 import 'package:diet/data/repositories/workout_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/cut_round_stats.dart';
 import 'package:diet/domain/day_marker.dart';
 import 'package:diet/domain/diet_plan.dart';
@@ -372,9 +372,7 @@ void main() {
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CutRoundStatsView(
-                segment: CutCultivationSegment(start: _ago(3)),
-              ),
+              body: CutRoundStatsView(segment: PetFeedSegment(start: _ago(3))),
             ),
           ),
         ),
@@ -443,9 +441,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: CutRoundStatsView(
-              segment: CutCultivationSegment(start: _ago(3)),
-            ),
+            body: CutRoundStatsView(segment: PetFeedSegment(start: _ago(3))),
           ),
         ),
       ),
@@ -543,9 +539,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: CutRoundStatsView(
-              segment: CutCultivationSegment(start: _ago(3)),
-            ),
+            body: CutRoundStatsView(segment: PetFeedSegment(start: _ago(3))),
           ),
         ),
       ),

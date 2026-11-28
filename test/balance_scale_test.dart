@@ -1,5 +1,5 @@
 import 'package:diet/domain/maintain_balance.dart';
-import 'package:diet/ui/profile/balance_scale.dart';
+import 'package:diet/ui/pet/balance_scale.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

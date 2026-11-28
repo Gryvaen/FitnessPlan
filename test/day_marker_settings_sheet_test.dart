@@ -3,7 +3,7 @@ import 'package:diet/data/repositories/day_marker_repository.dart';
 import 'package:diet/data/repositories/diet_strategy_repository.dart';
 import 'package:diet/data/repositories/meal_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/day_marker.dart';
 import 'package:diet/domain/diet_strategy.dart';
 import 'package:diet/domain/goal_period.dart';
@@ -156,58 +156,65 @@ void main() {
     });
   }
 
-  testWidgets('outside fat loss the sheet leaves out the 修为 settings', (
-    tester,
-  ) async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
-    final today = CalendarDay.todayLocal();
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showDeficitDatePicker(
-                context: context,
-                initialDate: today,
-                firstDate: today,
-                lastDate: today,
-                plannedDeficit: 0,
-                mealRepository: MealRepository(db),
-                markerRepository: DayMarkerRepository(db),
-                loadTargets: (_, _) async => {},
-                loadStrategyForDay: (_) async => null,
-                cultivationMarkers: false,
+  testWidgets(
+    'outside fat loss the sheet leaves out the pet-feeding settings',
+    (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final today = CalendarDay.todayLocal();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDeficitDatePicker(
+                  context: context,
+                  initialDate: today,
+                  firstDate: today,
+                  lastDate: today,
+                  plannedDeficit: 0,
+                  mealRepository: MealRepository(db),
+                  markerRepository: DayMarkerRepository(db),
+                  loadTargets: (_, _) async => {},
+                  loadStrategyForDay: (_) async => null,
+                  petMarkers: false,
+                ),
+                child: const Text('Open calendar'),
               ),
-              child: const Text('Open calendar'),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Open calendar'));
-    await tester.pumpAndSettle();
-    await _longPressDay(tester, today);
-    await tester.pumpAndSettle();
+      );
+      await tester.tap(find.text('Open calendar'));
+      await tester.pumpAndSettle();
+      await _longPressDay(tester, today);
+      await tester.pumpAndSettle();
 
-    // 维持/增肌 days only get the 放纵日, with nothing to unfold.
-    expect(find.byKey(const ValueKey('marker-option-restDay')), findsNothing);
-    expect(find.byKey(const ValueKey('marker-option-carbLoad')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('marker-option-cheatMeal')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('marker-steps-cheatMeal')), findsNothing);
-    expect(find.byKey(const ValueKey('marker-diet-cheatMeal')), findsNothing);
-    expect(find.byKey(const ValueKey('marker-deduction-row')), findsNothing);
-    expect(find.textContaining('Steps count'), findsNothing);
-  });
+      // 维持/增肌 days only get the 放纵日, with nothing to unfold.
+      expect(find.byKey(const ValueKey('marker-option-restDay')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('marker-option-carbLoad')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('marker-option-cheatMeal')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('marker-steps-cheatMeal')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('marker-diet-cheatMeal')), findsNothing);
+      expect(find.byKey(const ValueKey('marker-deduction-row')), findsNothing);
+      expect(find.textContaining('Steps count'), findsNothing);
+    },
+  );
 
   testWidgets('a leftover rest day on a 维持 day can become a cheat day', (
     tester,
@@ -222,7 +229,7 @@ void main() {
       db,
       day: today,
       firstDate: today,
-      cultivationMarkers: false,
+      petMarkers: false,
     );
     expect(find.byKey(const ValueKey('marker-option-restDay')), findsNothing);
     expect(
@@ -236,27 +243,31 @@ void main() {
     expect((await repo.settingsForDay(today))!.type, DayMarkerType.cheatMeal);
   });
 
-  testWidgets('a past cut day keeps its 修为 settings after leaving cut', (
-    tester,
-  ) async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
-    final today = CalendarDay.todayLocal();
-    final yesterday = CalendarDay.addDays(today, -1);
-    // The cut round ended yesterday; the profile is on 维持 now.
-    await _openSheetFor(
-      tester,
-      db,
-      day: yesterday,
-      firstDate: yesterday,
-      cultivationMarkers: false,
-      cutSegments: [CutCultivationSegment(start: yesterday, end: yesterday)],
-    );
-    await tester.tap(find.byKey(const ValueKey('marker-option-restDay')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('marker-steps-restDay')), findsOneWidget);
-    expect(find.byKey(const ValueKey('marker-diet-restDay')), findsOneWidget);
-  });
+  testWidgets(
+    'a past cut day keeps its pet-feeding settings after leaving cut',
+    (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final today = CalendarDay.todayLocal();
+      final yesterday = CalendarDay.addDays(today, -1);
+      // The cut round ended yesterday; the profile is on 维持 now.
+      await _openSheetFor(
+        tester,
+        db,
+        day: yesterday,
+        firstDate: yesterday,
+        petMarkers: false,
+        cutSegments: [PetFeedSegment(start: yesterday, end: yesterday)],
+      );
+      await tester.tap(find.byKey(const ValueKey('marker-option-restDay')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('marker-steps-restDay')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('marker-diet-restDay')), findsOneWidget);
+    },
+  );
 
   testWidgets('the day of a switch to 维持 only offers the cheat day', (
     tester,
@@ -266,19 +277,19 @@ void main() {
     final today = CalendarDay.todayLocal();
     final yesterday = CalendarDay.addDays(today, -1);
     final weekAgo = CalendarDay.addDays(today, -7);
-    // Switched today: the goal stretches give today to 维持 while the 修为
+    // Switched today: the goal stretches give today to 维持 while the pet-feeding
     // round still ends on it.
     final goalPeriods = [
       GoalPeriod(goal: FitnessGoal.cut, start: weekAgo, end: yesterday),
       GoalPeriod(goal: FitnessGoal.maintain, start: today),
     ];
-    final cutSegments = [CutCultivationSegment(start: weekAgo, end: today)];
+    final cutSegments = [PetFeedSegment(start: weekAgo, end: today)];
     await _openSheetFor(
       tester,
       db,
       day: today,
       firstDate: weekAgo,
-      cultivationMarkers: false,
+      petMarkers: false,
       cutSegments: cutSegments,
       goalPeriods: goalPeriods,
     );
@@ -295,7 +306,7 @@ void main() {
       db,
       day: yesterday,
       firstDate: weekAgo,
-      cultivationMarkers: false,
+      petMarkers: false,
       cutSegments: cutSegments,
       goalPeriods: goalPeriods,
     );
@@ -352,7 +363,7 @@ void main() {
       db,
       day: today,
       firstDate: today,
-      cutSegments: [CutCultivationSegment(start: tomorrow)],
+      cutSegments: [PetFeedSegment(start: tomorrow)],
     );
     expect(find.byKey(const ValueKey('marker-option-restDay')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('marker-option-cheatMeal')));
@@ -427,7 +438,7 @@ void main() {
     expect(find.text('Rest day'), findsOneWidget);
     expect(find.text('Cheat day'), findsOneWidget);
     expect(find.text('Delay carb cycle by one day'), findsNothing);
-    expect(find.text('Deduct cultivation'), findsNothing);
+    expect(find.text('Deduct from food'), findsNothing);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton).last).onPressed,
       isNull,
@@ -440,7 +451,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delay carb cycle by one day'), findsOneWidget);
     expect(find.textContaining('Diet contributes TDEE'), findsNothing);
-    expect(find.text('Deduct cultivation'), findsNothing);
+    expect(find.text('Deduct from food'), findsNothing);
     await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
     expect((await repo.settingsForDay(today))!.pauseCarbCycle, isFalse);
@@ -506,7 +517,7 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), '650');
     await tester.pump();
-    await tester.tap(find.text('Deduct cultivation'));
+    await tester.tap(find.text('Deduct from food'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.byType(FilledButton).last);
@@ -517,11 +528,11 @@ void main() {
 
     await _longPressDay(tester, today);
     await tester.pumpAndSettle();
-    expect(find.textContaining('No cultivation deduction'), findsOneWidget);
+    expect(find.textContaining('No food deduction'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('marker-option-cheatMeal')));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
-    await tester.tap(find.text('Deduct cultivation'));
+    await tester.tap(find.text('Deduct from food'));
     await tester.pumpAndSettle();
     expect(find.text('650'), findsOneWidget);
     await tester.tap(dietToggle);
@@ -1008,8 +1019,8 @@ Future<void> _openSheetFor(
   required DateTime day,
   required DateTime firstDate,
   DietStrategyKind? strategy,
-  bool cultivationMarkers = true,
-  List<CutCultivationSegment> cutSegments = const [],
+  bool petMarkers = true,
+  List<PetFeedSegment> cutSegments = const [],
   List<GoalPeriod> goalPeriods = const [],
   ({FitnessGoal goal, DateTime from})? bookedGoalSwitch,
   DateTime? lastDate,
@@ -1037,7 +1048,7 @@ Future<void> _openSheetFor(
               markerRepository: DayMarkerRepository(db),
               loadTargets: (_, _) async => {},
               loadStrategyForDay: (_) async => strategy,
-              cultivationMarkers: cultivationMarkers,
+              petMarkers: petMarkers,
               cutSegments: cutSegments,
               goalPeriods: goalPeriods,
               bookedGoalSwitch: bookedGoalSwitch,

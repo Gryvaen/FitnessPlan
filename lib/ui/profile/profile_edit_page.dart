@@ -12,8 +12,8 @@ import '../widgets/form_options.dart';
 class ProfileEditPage extends ConsumerStatefulWidget {
   const ProfileEditPage({super.key, this.unlockGoal});
 
-  /// 从境界「尚未开启」页进来时携带的目标名（[FitnessGoal.name]）。
-  /// 非空则预选该目标，保存成功后 [go] 到境界主页并清掉中间栈。
+  /// 从玩法「尚未开启」页进来时携带的目标名（[FitnessGoal.name]）。
+  /// 非空则预选该目标，保存成功后 [go] 到玩法主页并清掉中间栈。
   final String? unlockGoal;
 
   @override
@@ -37,7 +37,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   bool _ready = false;
   bool _saving = false;
   bool _dirty = false;
-  bool _returnToCultivation = false;
+  bool _returnToPet = false;
 
   @override
   void initState() {
@@ -63,7 +63,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
         final match = FitnessGoal.values.where((g) => g.name == unlockName);
         if (match.isNotEmpty) {
           final unlock = match.first;
-          _returnToCultivation = true;
+          _returnToPet = true;
           if (_goal != unlock) {
             _goal = unlock;
             _dirty = true;
@@ -113,10 +113,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   }
 
   void _leaveAfterSave() {
-    if (_returnToCultivation) {
-      // 清掉 画轴 → 锁定页 → 编辑 中间栈，直接落在当前目标的境界主页；
-      // 境界页返回键已 go('/profile')，再到 Me。
-      context.go('/profile/cultivation');
+    if (_returnToPet) {
+      // 清掉 画轴 → 锁定页 → 编辑 中间栈，直接落在当前目标的玩法主页；
+      // 玩法页返回键已 go('/profile')，再到 Me。
+      context.go('/profile/pet');
     } else {
       context.pop();
     }
@@ -212,8 +212,8 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
         if (didPop) return;
         final allow = await _confirmDiscard();
         if (!allow || !context.mounted) return;
-        // 若用户在丢弃确认里选了「保存」，且来自境界解锁流，应跳到境界页。
-        if (_returnToCultivation && !_dirty) {
+        // 若用户在丢弃确认里选了「保存」，且来自玩法解锁流，应跳到玩法页。
+        if (_returnToPet && !_dirty) {
           _leaveAfterSave();
         } else {
           context.pop();

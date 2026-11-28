@@ -3123,11 +3123,11 @@ abstract class AppLocalizations {
   /// **'No carb cycle applies on this day.'**
   String get noCarbCycleForDayHint;
 
-  /// No description provided for @deductCultivationKcalLabel.
+  /// No description provided for @deductPetKcalLabel.
   ///
   /// In en, this message translates to:
-  /// **'Deduct cultivation'**
-  String get deductCultivationKcalLabel;
+  /// **'Deduct from food'**
+  String get deductPetKcalLabel;
 
   /// No description provided for @deductionSummary.
   ///
@@ -3138,7 +3138,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDeductionSummary.
   ///
   /// In en, this message translates to:
-  /// **'No cultivation deduction'**
+  /// **'No food deduction'**
   String get noDeductionSummary;
 
   /// No description provided for @deductionAmountLabel.
@@ -4128,7 +4128,7 @@ abstract class AppLocalizations {
   /// No description provided for @switchGoalLeaveCut.
   ///
   /// In en, this message translates to:
-  /// **'This cut round is settled and closed; cultivation progress is kept.'**
+  /// **'This cut round is settled and closed; Kaka keeps growing from here next time.'**
   String get switchGoalLeaveCut;
 
   /// No description provided for @switchGoalStopStrategy.
@@ -5529,167 +5529,125 @@ abstract class AppLocalizations {
   /// **'Add {meal}'**
   String addMealNamed(String meal);
 
-  /// No description provided for @cultivationPageTitle.
+  /// No description provided for @petPageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cultivation'**
-  String get cultivationPageTitle;
+  /// **'Kaka'**
+  String get petPageTitle;
 
-  /// No description provided for @cultivationHeroLabel.
+  /// No description provided for @petHeroLabel.
   ///
   /// In en, this message translates to:
-  /// **'My Realm'**
-  String get cultivationHeroLabel;
+  /// **'My Kaka'**
+  String get petHeroLabel;
 
-  /// No description provided for @cultivationLockedTitle.
+  /// No description provided for @petLockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cultivation not yet unlocked'**
-  String get cultivationLockedTitle;
+  /// **'Kaka hasn\'t arrived yet'**
+  String get petLockedTitle;
 
-  /// No description provided for @cultivationLockedBody.
+  /// No description provided for @petLockedBody.
   ///
   /// In en, this message translates to:
-  /// **'Cultivation only tracks progress under the \"Cut\" goal — every 7,700 kcal deficit becomes a step on your path. Switch to a cut goal to begin.'**
-  String get cultivationLockedBody;
+  /// **'Kaka only grows under the \"Cut\" goal — every 7,700 kcal deficit feeds it about 1 kg worth of food. Switch to a cut goal to bring it home.'**
+  String get petLockedBody;
 
-  /// No description provided for @cultivationLockedCta.
+  /// No description provided for @petLockedCta.
   ///
   /// In en, this message translates to:
   /// **'Switch to cut goal'**
-  String get cultivationLockedCta;
+  String get petLockedCta;
 
-  /// No description provided for @cultivationMaxCaption.
+  /// No description provided for @petMaxCaption.
   ///
   /// In en, this message translates to:
-  /// **'Divine Transformation · Perfected'**
-  String get cultivationMaxCaption;
+  /// **'Blaze · Max level'**
+  String get petMaxCaption;
 
-  /// No description provided for @cultivationMaxSubcaption.
+  /// No description provided for @petMaxSubcaption.
   ///
   /// In en, this message translates to:
-  /// **'{kg} kg lost or more · highest realm'**
-  String cultivationMaxSubcaption(String kg);
+  /// **'{kg} kg lost · Kaka is all grown up'**
+  String petMaxSubcaption(String kg);
 
-  /// No description provided for @cultivationNextLayerCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal to the next layer'**
-  String cultivationNextLayerCaption(String kcal);
-
-  /// No description provided for @cultivationNextRealmCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal to {realm}'**
-  String cultivationNextRealmCaption(String kcal, String realm);
-
-  /// No description provided for @cultivationLostCaption.
+  /// No description provided for @petLostCaption.
   ///
   /// In en, this message translates to:
   /// **'{kg} kg lost'**
-  String cultivationLostCaption(String kg);
+  String petLostCaption(String kg);
 
-  /// No description provided for @cultivationStepsContribution.
+  /// No description provided for @petStepsContribution.
   ///
   /// In en, this message translates to:
   /// **'Steps {kcal} kcal'**
-  String cultivationStepsContribution(String kcal);
+  String petStepsContribution(String kcal);
 
-  /// No description provided for @cultivationDietContribution.
+  /// No description provided for @petDietContribution.
   ///
   /// In en, this message translates to:
   /// **'Diet {kcal} kcal'**
-  String cultivationDietContribution(String kcal);
+  String petDietContribution(String kcal);
 
-  /// No description provided for @cultivationCheatPenalty.
+  /// No description provided for @petCheatPenalty.
   ///
   /// In en, this message translates to:
   /// **'Cheat day default {kcal} kcal'**
-  String cultivationCheatPenalty(String kcal);
+  String petCheatPenalty(String kcal);
 
-  /// No description provided for @cultivationLayerBadge.
+  /// No description provided for @petSideHistory.
   ///
   /// In en, this message translates to:
-  /// **'{realm} · Layer {layer}'**
-  String cultivationLayerBadge(String realm, String layer);
+  /// **'Feeding log'**
+  String get petSideHistory;
 
-  /// No description provided for @cultivationRealmQiRefining.
+  /// No description provided for @petSideGuide.
   ///
   /// In en, this message translates to:
-  /// **'Qi Refining'**
-  String get cultivationRealmQiRefining;
+  /// **'Growth guide'**
+  String get petSideGuide;
 
-  /// No description provided for @cultivationRealmFoundation.
+  /// No description provided for @petSideSettings.
   ///
   /// In en, this message translates to:
-  /// **'Foundation'**
-  String get cultivationRealmFoundation;
+  /// **'Goal settings'**
+  String get petSideSettings;
 
-  /// No description provided for @cultivationRealmCoreFormation.
+  /// No description provided for @petGoalLockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Core Formation'**
-  String get cultivationRealmCoreFormation;
+  /// **'{goal} mode not yet unlocked'**
+  String petGoalLockedTitle(String goal);
 
-  /// No description provided for @cultivationRealmNascentSoul.
+  /// No description provided for @petGoalLockedBody.
   ///
   /// In en, this message translates to:
-  /// **'Nascent Soul'**
-  String get cultivationRealmNascentSoul;
+  /// **'Your current goal is \"{activeGoal}\" — {goal} mode only opens for users on the \"{goal}\" goal.'**
+  String petGoalLockedBody(String goal, String activeGoal);
 
-  /// No description provided for @cultivationRealmDivineTransformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Divine Transformation'**
-  String get cultivationRealmDivineTransformation;
-
-  /// No description provided for @cultivationSideHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get cultivationSideHistory;
-
-  /// No description provided for @cultivationSideRealmGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Realm guide'**
-  String get cultivationSideRealmGuide;
-
-  /// No description provided for @cultivationSideSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get cultivationSideSettings;
-
-  /// No description provided for @cultivationGoalLockedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{goal} cultivation not yet unlocked'**
-  String cultivationGoalLockedTitle(String goal);
-
-  /// No description provided for @cultivationGoalLockedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your current goal is \"{activeGoal}\" — {goal} cultivation only opens for users on the \"{goal}\" goal.'**
-  String cultivationGoalLockedBody(String goal, String activeGoal);
-
-  /// No description provided for @cultivationGoalLockedCta.
+  /// No description provided for @petGoalLockedCta.
   ///
   /// In en, this message translates to:
   /// **'Go to settings'**
-  String get cultivationGoalLockedCta;
+  String get petGoalLockedCta;
 
-  /// No description provided for @cultivationComingSoonTitle.
+  /// No description provided for @petComingSoonTitle.
   ///
   /// In en, this message translates to:
-  /// **'{goal} cultivation is being crafted'**
-  String cultivationComingSoonTitle(String goal);
+  /// **'{goal} mode is being crafted'**
+  String petComingSoonTitle(String goal);
 
-  /// No description provided for @cultivationComingSoonBody.
+  /// No description provided for @petComingSoonBody.
   ///
   /// In en, this message translates to:
-  /// **'This path\'s own realm system is still being designed — check back soon.'**
-  String get cultivationComingSoonBody;
+  /// **'This goal\'s own mode is still being designed — check back soon.'**
+  String get petComingSoonBody;
+
+  /// No description provided for @mindLayerBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{realm} · Layer {layer}'**
+  String mindLayerBadge(String realm, String layer);
 
   /// No description provided for @mindRealmRestless.
   ///
@@ -5847,161 +5805,137 @@ abstract class AppLocalizations {
   /// **'{days}+ balanced days'**
   String maintainGuideTierDays(String days);
 
-  /// No description provided for @cultivationPickerTitle.
+  /// No description provided for @petPickerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a realm'**
-  String get cultivationPickerTitle;
+  /// **'Choose a goal'**
+  String get petPickerTitle;
 
-  /// No description provided for @cultivationPickerActiveBadge.
+  /// No description provided for @petPickerActiveBadge.
   ///
   /// In en, this message translates to:
   /// **'Active'**
-  String get cultivationPickerActiveBadge;
+  String get petPickerActiveBadge;
 
-  /// No description provided for @cultivationPickerLockedBadge.
+  /// No description provided for @petPickerLockedBadge.
   ///
   /// In en, this message translates to:
   /// **'Locked'**
-  String get cultivationPickerLockedBadge;
+  String get petPickerLockedBadge;
 
-  /// No description provided for @cultivationPickerTaglineMaintain.
+  /// No description provided for @petPickerTaglineMaintain.
   ///
   /// In en, this message translates to:
   /// **'A calm mind, day after day'**
-  String get cultivationPickerTaglineMaintain;
+  String get petPickerTaglineMaintain;
 
-  /// No description provided for @cultivationPickerTaglineCut.
+  /// No description provided for @petPickerTaglineCut.
   ///
   /// In en, this message translates to:
-  /// **'Even a mortal\'s first step is cultivation'**
-  String get cultivationPickerTaglineCut;
+  /// **'Bite by bite, raise Kaka'**
+  String get petPickerTaglineCut;
 
-  /// No description provided for @cultivationPickerTaglineBulk.
+  /// No description provided for @petPickerTaglineBulk.
   ///
   /// In en, this message translates to:
   /// **'Forge the body, surpass the self'**
-  String get cultivationPickerTaglineBulk;
+  String get petPickerTaglineBulk;
 
-  /// No description provided for @realmGuideTitle.
+  /// No description provided for @petGuideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Realm system'**
-  String get realmGuideTitle;
+  /// **'Growth guide'**
+  String get petGuideTitle;
 
-  /// No description provided for @realmGuideIntro.
+  /// No description provided for @petGuideIntro.
   ///
   /// In en, this message translates to:
-  /// **'Progress accrues only from the kcal sources below, in real time: every 7,700 kcal ≈ 1 kg of cultivation. Reach each realm\'s threshold to break through — each realm is further divided into 9 layers.'**
-  String get realmGuideIntro;
+  /// **'Kaka only eats kcal from the sources below: every 7,700 kcal ≈ 1 kg. It hatches at 1,000 kcal; each stage then has 9 levels, and reaching the threshold grows it into the next stage — Blaze at 40 kg.'**
+  String get petGuideIntro;
 
-  /// No description provided for @realmGuideRangeLine.
+  /// No description provided for @petGuideRangeLine.
   ///
   /// In en, this message translates to:
-  /// **'{floor}–{ceil} kg · {kcal} kcal per layer'**
-  String realmGuideRangeLine(String floor, String ceil, String kcal);
+  /// **'{floor}–{ceil} kg · {kcal} kcal per level'**
+  String petGuideRangeLine(String floor, String ceil, String kcal);
 
-  /// No description provided for @realmGuideMaxRangeLine.
+  /// No description provided for @petGuideMaxRangeLine.
   ///
   /// In en, this message translates to:
-  /// **'≥ {floor} kg · Fulfilled — no further breakthrough'**
-  String realmGuideMaxRangeLine(String floor);
+  /// **'≥ {floor} kg · Max level'**
+  String petGuideMaxRangeLine(String floor);
 
-  /// No description provided for @realmGuideNextThresh.
+  /// No description provided for @petGuideTagCurrent.
   ///
   /// In en, this message translates to:
-  /// **'→ {realm} {kg}kg'**
-  String realmGuideNextThresh(String realm, String kg);
+  /// **'Now'**
+  String get petGuideTagCurrent;
 
-  /// No description provided for @realmGuideTagDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Passed'**
-  String get realmGuideTagDone;
-
-  /// No description provided for @realmGuideTagCurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'Current · Layer {layer}'**
-  String realmGuideTagCurrent(String layer);
-
-  /// No description provided for @realmGuideTagLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked'**
-  String get realmGuideTagLocked;
-
-  /// No description provided for @realmGuideTagLockedMax.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked · Highest realm'**
-  String get realmGuideTagLockedMax;
-
-  /// No description provided for @realmGuideFootnoteTitle.
+  /// No description provided for @petGuideFootnoteTitle.
   ///
   /// In en, this message translates to:
   /// **'kcal sources:'**
-  String get realmGuideFootnoteTitle;
+  String get petGuideFootnoteTitle;
 
-  /// No description provided for @realmGuideFootnoteBody.
+  /// No description provided for @petGuideFootnoteBody.
   ///
   /// In en, this message translates to:
   /// **'Regular days: steps × 0.04 kcal/step. Diet contributes TDEE − intake when at least two meal types and a daily TDEE are available; otherwise it contributes 0. Cheat and rest days have independent daily switches for steps and diet. On cheat days, diet replaces the fixed deduction; with diet off, a custom fixed deduction or no deduction can be chosen.'**
-  String get realmGuideFootnoteBody;
+  String get petGuideFootnoteBody;
 
-  /// No description provided for @realmGuideFootnoteNote.
+  /// No description provided for @petGuideFootnoteNote.
   ///
   /// In en, this message translates to:
   /// **'This feature is currently only available to users on the \"Cut\" goal.'**
-  String get realmGuideFootnoteNote;
+  String get petGuideFootnoteNote;
 
-  /// No description provided for @cultivationHistoryTitle.
+  /// No description provided for @petHistoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cultivation log'**
-  String get cultivationHistoryTitle;
+  /// **'Feeding log'**
+  String get petHistoryTitle;
 
-  /// No description provided for @cultivationHistoryEmpty.
+  /// No description provided for @petHistoryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No records yet'**
-  String get cultivationHistoryEmpty;
+  /// **'No feeding yet'**
+  String get petHistoryEmpty;
 
-  /// No description provided for @cultivationHistoryTodayLabel.
+  /// No description provided for @petHistoryTodayLabel.
   ///
   /// In en, this message translates to:
   /// **'Today'**
-  String get cultivationHistoryTodayLabel;
+  String get petHistoryTodayLabel;
 
-  /// No description provided for @cultivationHistoryStepsLabel.
+  /// No description provided for @petHistoryStepsLabel.
   ///
   /// In en, this message translates to:
   /// **'Steps'**
-  String get cultivationHistoryStepsLabel;
+  String get petHistoryStepsLabel;
 
-  /// No description provided for @cultivationHistoryDietLabel.
+  /// No description provided for @petHistoryDietLabel.
   ///
   /// In en, this message translates to:
   /// **'Diet'**
-  String get cultivationHistoryDietLabel;
+  String get petHistoryDietLabel;
 
-  /// No description provided for @cultivationHistoryTotalLabel.
+  /// No description provided for @petHistoryTotalLabel.
   ///
   /// In en, this message translates to:
   /// **'Total'**
-  String get cultivationHistoryTotalLabel;
+  String get petHistoryTotalLabel;
 
-  /// No description provided for @cultivationHistoryWorkoutLabel.
+  /// No description provided for @petHistoryWorkoutLabel.
   ///
   /// In en, this message translates to:
   /// **'Training'**
-  String get cultivationHistoryWorkoutLabel;
+  String get petHistoryWorkoutLabel;
 
-  /// No description provided for @cultivationHistoryWorkoutProgress.
+  /// No description provided for @petHistoryWorkoutProgress.
   ///
   /// In en, this message translates to:
   /// **'{done}/{total}'**
-  String cultivationHistoryWorkoutProgress(String done, String total);
+  String petHistoryWorkoutProgress(String done, String total);
 
   /// No description provided for @cutRoundDayN.
   ///
@@ -6081,11 +6015,11 @@ abstract class AppLocalizations {
   /// **'{delta} kg vs start'**
   String cutRoundWeightDelta(String delta);
 
-  /// No description provided for @cultivationSideStats.
+  /// No description provided for @petSideStats.
   ///
   /// In en, this message translates to:
   /// **'Cut stats'**
-  String get cultivationSideStats;
+  String get petSideStats;
 
   /// No description provided for @cutRoundRulesTitle.
   ///
@@ -6303,23 +6237,23 @@ abstract class AppLocalizations {
   /// **'No plan workouts yet'**
   String get cutRoundNoPlanWorkouts;
 
-  /// No description provided for @cultivationHistorySegmentCurrent.
+  /// No description provided for @petHistorySegmentCurrent.
   ///
   /// In en, this message translates to:
   /// **'Current cut · since {start}'**
-  String cultivationHistorySegmentCurrent(String start);
+  String petHistorySegmentCurrent(String start);
 
-  /// No description provided for @cultivationHistorySegmentPast.
+  /// No description provided for @petHistorySegmentPast.
   ///
   /// In en, this message translates to:
   /// **'Cut · {start} – {end}'**
-  String cultivationHistorySegmentPast(String start, String end);
+  String petHistorySegmentPast(String start, String end);
 
-  /// No description provided for @cultivationHistorySegmentEmpty.
+  /// No description provided for @petHistorySegmentEmpty.
   ///
   /// In en, this message translates to:
   /// **'No details in this stretch'**
-  String get cultivationHistorySegmentEmpty;
+  String get petHistorySegmentEmpty;
 
   /// No description provided for @editTrainingRecord.
   ///
@@ -6393,17 +6327,17 @@ abstract class AppLocalizations {
   /// **'/ {sets} sets'**
   String trainingSetDenominator(int sets);
 
-  /// No description provided for @stepsCountTowardCultivationLabel.
+  /// No description provided for @stepsCountTowardPetLabel.
   ///
   /// In en, this message translates to:
-  /// **'Count steps toward cultivation'**
-  String get stepsCountTowardCultivationLabel;
+  /// **'Count steps as Kaka\'s food'**
+  String get stepsCountTowardPetLabel;
 
-  /// No description provided for @dietCountTowardCultivationLabel.
+  /// No description provided for @dietCountTowardPetLabel.
   ///
   /// In en, this message translates to:
-  /// **'Count diet calories toward cultivation'**
-  String get dietCountTowardCultivationLabel;
+  /// **'Count diet calories as Kaka\'s food'**
+  String get dietCountTowardPetLabel;
 
   /// No description provided for @stepsCountedSummary.
   ///
@@ -6584,6 +6518,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preset saved; skipped {count} one-time items'**
   String presetSavedSkippedTemporary(int count);
+
+  /// No description provided for @petNextLevelCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal more to Lv.{level}'**
+  String petNextLevelCaption(String kcal, String level);
+
+  /// No description provided for @petNextStageCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal more to grow into {stage}'**
+  String petNextStageCaption(String kcal, String stage);
+
+  /// No description provided for @petHatchCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal more to hatch'**
+  String petHatchCaption(String kcal);
+
+  /// No description provided for @petLevelBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{stage} · Lv.{level}'**
+  String petLevelBadge(String stage, String level);
+
+  /// No description provided for @petStageEgg.
+  ///
+  /// In en, this message translates to:
+  /// **'Egg'**
+  String get petStageEgg;
+
+  /// No description provided for @petStageBaby.
+  ///
+  /// In en, this message translates to:
+  /// **'Pup'**
+  String get petStageBaby;
+
+  /// No description provided for @petStageChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit'**
+  String get petStageChild;
+
+  /// No description provided for @petStageTeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Scamp'**
+  String get petStageTeen;
+
+  /// No description provided for @petStageYouth.
+  ///
+  /// In en, this message translates to:
+  /// **'Gale'**
+  String get petStageYouth;
+
+  /// No description provided for @petStageAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'Blaze'**
+  String get petStageAdult;
+
+  /// No description provided for @petGuideHatchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatches at {kcal} kcal'**
+  String petGuideHatchLine(String kcal);
+
+  /// No description provided for @petGuideLevelKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String petGuideLevelKg(String kg);
+
+  /// No description provided for @petPackAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the animation pack?'**
+  String get petPackAskTitle;
+
+  /// No description provided for @petPackAskLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get petPackAskLater;
+
+  /// No description provided for @petPackAskDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get petPackAskDownload;
+
+  /// No description provided for @petPackDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download animations ({mb} MB)'**
+  String petPackDownload(String mb);
+
+  /// No description provided for @petPackDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading animations {percent}%'**
+  String petPackDownloading(String percent);
+
+  /// No description provided for @petPackRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Download didn\'t finish — tap to retry'**
+  String get petPackRetry;
+
+  /// No description provided for @petPackMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaka\'s animations'**
+  String get petPackMenuTitle;
+
+  /// No description provided for @petPackMenuMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded · about {mb} MB'**
+  String petPackMenuMissing(String mb);
+
+  /// No description provided for @petPackMenuReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded · tap to delete'**
+  String get petPackMenuReady;
+
+  /// No description provided for @petPackMenuNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No animations for this stage yet'**
+  String get petPackMenuNone;
+
+  /// No description provided for @petPackDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete downloaded animations?'**
+  String get petPackDeleteTitle;
+
+  /// No description provided for @petPackDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaka will show as a still picture; you can download them again any time.'**
+  String get petPackDeleteBody;
 }
 
 class _AppLocalizationsDelegate

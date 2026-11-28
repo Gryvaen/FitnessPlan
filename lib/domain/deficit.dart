@@ -8,8 +8,8 @@ double actualDailyDeficit({
   required double intakeCalories,
 }) => plannedDeficit + (targetCalories - intakeCalories);
 
-/// 修仙境界饮食贡献：TDEE − 当日摄入（可正可负）。
-double cultivationDietContribution({
+/// 卡卡的饮食口粮：TDEE − 当日摄入（可正可负）。
+double petDietContribution({
   required double tdee,
   required double intakeCalories,
 }) => tdee - intakeCalories;

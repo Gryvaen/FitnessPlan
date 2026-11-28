@@ -97,11 +97,9 @@ class StepRepository {
 
   /// Every logged step day (newest first). Gaps are not zero-filled.
   Future<List<StepDay>> allLoggedDays() async {
-    final rows =
-        await (_db.select(_db.stepLogs)..orderBy([
-              (t) => OrderingTerm.desc(t.date),
-            ]))
-            .get();
+    final rows = await (_db.select(
+      _db.stepLogs,
+    )..orderBy([(t) => OrderingTerm.desc(t.date)])).get();
     return [
       for (final row in rows)
         StepDay(date: _dayStart(row.date), steps: row.steps),
@@ -109,10 +107,7 @@ class StepRepository {
   }
 
   Stream<List<StepDay>> watchAllLoggedDays() {
-    return _db
-        .select(_db.stepLogs)
-        .watch()
-        .asyncMap((_) => allLoggedDays());
+    return _db.select(_db.stepLogs).watch().asyncMap((_) => allLoggedDays());
   }
 
   /// Active step days only (steps > 0), newest first.

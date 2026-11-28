@@ -19,12 +19,12 @@ import 'ui/meals/meal_preset_detail_page.dart';
 import 'ui/meals/preset_food_add_page.dart';
 import 'ui/onboarding/onboarding_page.dart';
 import 'domain/models.dart';
-import 'ui/profile/cultivation_goal_picker_page.dart';
-import 'ui/profile/cultivation_history_page.dart';
-import 'ui/profile/cultivation_page.dart';
-import 'ui/profile/pet/pet_lab_page.dart';
+import 'ui/pet/goal_picker_page.dart';
+import 'ui/pet/pet_history_page.dart';
+import 'ui/pet/pet_home_page.dart';
+import 'ui/pet/pet_lab_page.dart';
 import 'ui/profile/cut_round_stats_page.dart';
-import 'ui/profile/realm_guide_page.dart';
+import 'ui/pet/pet_guide_page.dart';
 import 'ui/profile/profile_edit_page.dart';
 import 'ui/profile/profile_page.dart';
 import 'ui/records/note_edit_page.dart';
@@ -218,17 +218,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                   GoRoute(
-                    path: 'cultivation',
-                    builder: (context, state) => const CultivationPage(),
+                    path: 'pet',
+                    builder: (context, state) => const PetHomePage(),
                     routes: [
                       GoRoute(
-                        path: 'realm-guide',
-                        builder: (context, state) => const RealmGuidePage(),
+                        path: 'guide',
+                        builder: (context, state) => const PetGuidePage(),
                       ),
                       GoRoute(
                         path: 'history',
-                        builder: (context, state) =>
-                            const CultivationHistoryPage(),
+                        builder: (context, state) => const PetHistoryPage(),
                       ),
                       GoRoute(
                         path: 'stats',
@@ -241,17 +240,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'settings',
-                        builder: (context, state) =>
-                            const CultivationGoalPickerPage(),
+                        builder: (context, state) => const GoalPickerPage(),
                       ),
                       if (kDebugMode)
                         GoRoute(
-                          path: 'pet-lab',
+                          path: 'lab',
                           builder: (context, state) => const PetLabPage(),
                         ),
                       GoRoute(
                         path: 'goal/:goal',
-                        builder: (context, state) => CultivationGoalScreen(
+                        builder: (context, state) => GoalHomeScreen(
                           goal: FitnessGoal.values.byName(
                             state.pathParameters['goal']!,
                           ),

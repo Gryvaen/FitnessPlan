@@ -2,7 +2,7 @@ import 'package:diet/data/db.dart';
 import 'package:diet/data/repositories/day_marker_repository.dart';
 import 'package:diet/data/repositories/meal_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/ui/today/deficit_date_picker.dart';
 import 'package:drift/native.dart';
@@ -27,7 +27,7 @@ void main() {
   Future<void> pumpPicker(
     WidgetTester tester, {
     Set<DateTime> changes = const {},
-    List<CutCultivationSegment> segments = const [],
+    List<PetFeedSegment> segments = const [],
   }) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
@@ -101,7 +101,7 @@ void main() {
     await pumpPicker(
       tester,
       changes: {day},
-      segments: [CutCultivationSegment(start: day)],
+      segments: [PetFeedSegment(start: day)],
     );
     expect(_flagIn(day), findsOneWidget);
     expect(hasLeftBar(tester, day), isTrue);

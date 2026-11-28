@@ -4,7 +4,7 @@ import '../data/repositories/goal_history_repository.dart';
 import '../domain/goal_period.dart';
 import '../domain/models.dart';
 import 'core_providers.dart';
-import 'cultivation_providers.dart';
+import 'pet_providers.dart';
 import 'profile_providers.dart';
 
 final goalHistoryRepositoryProvider = Provider<GoalHistoryRepository>((ref) {
@@ -25,7 +25,7 @@ class GoalPeriodsNotifier extends Notifier<List<GoalPeriod>> {
       .read(goalHistoryRepositoryProvider)
       .load(
         backfill: () => backfillGoalPeriods(
-          ref.read(cutCultivationStateProvider).segments,
+          ref.read(petLedgerProvider).segments,
           ref.read(profileProvider),
         ),
       );

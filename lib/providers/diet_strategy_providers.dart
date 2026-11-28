@@ -68,7 +68,7 @@ final dietPlansProvider = StreamProvider<List<DietStrategyPlan>>((ref) {
 ///
 /// `autoDispose` (matching the sibling `mealsForDayProvider`/
 /// `dayWorkoutProvider` families) so browsing many days — Today's prev/next
-/// arrows go back a full year, and the cultivation history screen watches
+/// arrows go back a full year, and the pet feeding log watches
 /// 14 of these at once — doesn't pin a live DB stream subscription open per
 /// day ever viewed for the rest of the app's process lifetime.
 final dailyTargetProvider = StreamProvider.autoDispose

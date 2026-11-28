@@ -6,7 +6,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../data/repositories/day_marker_repository.dart';
 import '../../data/repositories/meal_repository.dart';
-import '../../domain/cut_cultivation.dart';
+import '../../domain/pet_ledger.dart';
 import '../../domain/day_marker.dart';
 import '../../domain/deficit.dart';
 import '../../domain/diet_plan.dart';
@@ -49,10 +49,10 @@ Future<DateTime?> showDeficitDatePicker({
   CarbLoadFloorLoader? loadCarbLoadFloor,
   DateTime? calorieStandardSince,
 
-  /// Cut rounds (修行时段). Inside a round every past day keeps its own
+  /// Cut rounds (卡卡的喂养时段). Inside a round every past day keeps its own
   /// green/red verdict even after a later standard change; outside, the
   /// [calorieStandardSince] cut-off still applies.
-  List<CutCultivationSegment> cutSegments = const [],
+  List<PetFeedSegment> cutSegments = const [],
 
   /// Days a strategy version took effect (see [strategyChangeDays]); each
   /// gets a corner flag, alongside the cut-round start line.
@@ -67,9 +67,9 @@ Future<DateTime?> showDeficitDatePicker({
   /// goal's colour. Empty falls back to the old start line.
   List<GoalPeriod> goalPeriods = const [],
 
-  /// Whether the marker sheet offers the 修为 settings (steps / diet count
-  /// toward cultivation, 放纵日 deduction). 修为 only accrues while cutting.
-  bool cultivationMarkers = true,
+  /// Whether the marker sheet offers the pet-feeding settings (steps / diet count
+  /// toward Kaka's food, 放纵日 deduction). Kaka only eats while cutting.
+  bool petMarkers = true,
 
   /// Runs after a day's marker is saved or cleared, before the month
   /// reloads — e.g. to rewrite a past day's frozen target for 冲碳日.
@@ -102,7 +102,7 @@ Future<DateTime?> showDeficitDatePicker({
       calorieStandardSince: since,
       cutSegments: [
         for (final s in cutSegments)
-          CutCultivationSegment(
+          PetFeedSegment(
             start: AppDates.dayOnly(s.start),
             end: s.end == null ? null : AppDates.dayOnly(s.end!),
           ),
@@ -113,7 +113,7 @@ Future<DateTime?> showDeficitDatePicker({
       markUntil: markUntil == null
           ? null
           : DateTime(markUntil.year, markUntil.month, markUntil.day),
-      cultivationMarkers: cultivationMarkers,
+      petMarkers: petMarkers,
       onMarkerSaved: onMarkerSaved,
       bookedGoalSwitch: bookedGoalSwitch == null
           ? null
@@ -148,7 +148,7 @@ class _DeficitDatePickerDialog extends StatefulWidget {
     this.cutSegments = const [],
     this.strategyChangeDays = const {},
     this.markUntil,
-    this.cultivationMarkers = true,
+    this.petMarkers = true,
     this.goalPeriods = const [],
     this.onMarkerSaved,
     this.bookedGoalSwitch,
@@ -166,10 +166,10 @@ class _DeficitDatePickerDialog extends StatefulWidget {
   final DayStrategyLoader loadStrategyForDay;
   final CarbLoadFloorLoader? loadCarbLoadFloor;
   final DateTime? calorieStandardSince;
-  final List<CutCultivationSegment> cutSegments;
+  final List<PetFeedSegment> cutSegments;
   final Set<DateTime> strategyChangeDays;
   final DateTime? markUntil;
-  final bool cultivationMarkers;
+  final bool petMarkers;
   final List<GoalPeriod> goalPeriods;
   final Future<void> Function(DateTime day)? onMarkerSaved;
   final ({FitnessGoal goal, DateTime from})? bookedGoalSwitch;
@@ -339,7 +339,7 @@ class _DeficitDatePickerDialogState extends State<_DeficitDatePickerDialog> {
 
   /// The goal [day] is on: a booked switch from its day on, else the goal
   /// stretch holding it (a switch day already belongs to the new goal, even
-  /// though the 修为 round still ends on it). Null when nothing records it.
+  /// though the cut round still ends on it). Null when nothing records it.
   FitnessGoal? _goalOn(DateTime day) {
     final booked = widget.bookedGoalSwitch;
     if (booked != null && !day.isBefore(booked.from)) return booked.goal;
@@ -350,14 +350,14 @@ class _DeficitDatePickerDialogState extends State<_DeficitDatePickerDialog> {
     final existing = await widget.markerRepository.settingsForDay(day);
     final strategy = await widget.loadStrategyForDay(day);
     // Markers follow the goal *that day* is on, as the calendar brackets
-    // show it. A cut day offers 休息日 and the 修为 settings, also after a
+    // show it. A cut day offers 休息日 and the pet-feeding settings, also after a
     // later switch to 维持/增肌; a 维持/增肌 day only offers 放纵日.
     final goal = _goalOn(day);
     final inCut = goal != null
         ? goal == FitnessGoal.cut
         : strategy == DietStrategyKind.carbCycle ||
               (widget.cutSegments.isEmpty
-                  ? widget.cultivationMarkers
+                  ? widget.petMarkers
                   : widget.cutSegments.any((s) => s.containsDay(day)));
     final carbCycle = inCut && strategy == DietStrategyKind.carbCycle;
     // Past cycle positions are frozen, so only today on can still delay.
@@ -381,7 +381,7 @@ class _DeficitDatePickerDialogState extends State<_DeficitDatePickerDialog> {
           StrategyRules.carbLoadCarbPerKgMax,
         ),
         offersRestDay: inCut,
-        showCultivation: inCut,
+        showPet: inCut,
       ),
     );
     if (!mounted || choice == null) return;
@@ -755,16 +755,16 @@ class _MarkerSettingsSheet extends StatefulWidget {
     required this.canCarbLoad,
     required this.carbLoadFloor,
     this.offersRestDay = true,
-    this.showCultivation = true,
+    this.showPet = true,
   });
 
   final DayMarkerSettings? existing;
 
-  /// Offer the 修为 settings; off outside fat loss, where 修为 doesn't run.
-  final bool showCultivation;
+  /// Offer the pet-feeding settings; off outside fat loss, where Kaka doesn't eat.
+  final bool showPet;
 
   /// Offer 休息日: a cut day. 维持/增肌 days only get 放纵日 — with no carb
-  /// cycle or 修为 a rest day would change nothing.
+  /// cycle or pet feeding a rest day would change nothing.
   final bool offersRestDay;
 
   /// The 碳循环顺延 switch: a carb-cycle day from today on.
@@ -868,9 +868,7 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
 
   /// Whether [type] has settings to unfold (none for a 维持/增肌 放纵日).
   bool _hasDetails(DayMarkerType type) =>
-      type == DayMarkerType.carbLoad ||
-      widget.showCultivation ||
-      widget.canPauseCycle;
+      type == DayMarkerType.carbLoad || widget.showPet || widget.canPauseCycle;
 
   void _select(DayMarkerType type) {
     if (_lockedByCarbLoad(type)) return;
@@ -1003,13 +1001,13 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
     return [
       if (type == DayMarkerType.carbLoad)
         l10n.carbLoadSummary(_carbPerKg.toStringAsFixed(1)),
-      if (widget.showCultivation)
+      if (widget.showPet)
         _stepsByType[type]!
             ? l10n.stepsCountedSummary
             : l10n.stepsExcludedSummary,
-      if (widget.showCultivation)
+      if (widget.showPet)
         _dietByType[type]! ? l10n.dietCountedSummary : l10n.dietExcludedSummary,
-      if (widget.showCultivation && type == DayMarkerType.cheatMeal)
+      if (widget.showPet && type == DayMarkerType.cheatMeal)
         _dietByType[type]!
             ? l10n.actualDietContributionHint
             : _deductKcal
@@ -1139,22 +1137,22 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
                           ),
                         ),
                       ],
-                      if (widget.showCultivation)
+                      if (widget.showPet)
                         SwitchListTile.adaptive(
                           key: ValueKey('marker-steps-${type.name}'),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
-                          title: Text(l10n.stepsCountTowardCultivationLabel),
+                          title: Text(l10n.stepsCountTowardPetLabel),
                           value: _stepsByType[type]!,
                           onChanged: (value) =>
                               setState(() => _stepsByType[type] = value),
                         ),
-                      if (widget.showCultivation)
+                      if (widget.showPet)
                         SwitchListTile.adaptive(
                           key: ValueKey('marker-diet-${type.name}'),
                           contentPadding: EdgeInsets.zero,
                           dense: true,
-                          title: Text(l10n.dietCountTowardCultivationLabel),
+                          title: Text(l10n.dietCountTowardPetLabel),
                           value: _dietByType[type]!,
                           onChanged: (value) {
                             _amountFocus.unfocus();
@@ -1174,7 +1172,7 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
                           onChanged: (value) =>
                               setState(() => _pauseByType[type] = value),
                         ),
-                      if (widget.showCultivation &&
+                      if (widget.showPet &&
                           type == DayMarkerType.cheatMeal &&
                           !_dietByType[type]!) ...[
                         Row(
@@ -1188,7 +1186,7 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
                                     vertical: 12,
                                   ),
                                   child: Text(
-                                    l10n.deductCultivationKcalLabel,
+                                    l10n.deductPetKcalLabel,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.rowTitle,
@@ -1198,7 +1196,7 @@ class _MarkerSettingsSheetState extends State<_MarkerSettingsSheet> {
                             ),
                             if (_deductKcal) _amountEditor(context, accent),
                             Semantics(
-                              label: l10n.deductCultivationKcalLabel,
+                              label: l10n.deductPetKcalLabel,
                               child: Switch.adaptive(
                                 value: _deductKcal,
                                 onChanged: _setDeduction,
@@ -1425,7 +1423,7 @@ class _DayCell extends StatelessWidget {
   final DateTime? calorieStandardSince;
 
   /// Cut rounds; a day inside one ignores the [calorieStandardSince] cut-off.
-  final List<CutCultivationSegment> cutSegments;
+  final List<PetFeedSegment> cutSegments;
 
   /// Inside a recorded goal stretch (减脂 / 维持 / 增肌): judged against its
   /// own snapshot, ignoring the [calorieStandardSince] cut-off, which a later

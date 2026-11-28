@@ -32,6 +32,7 @@ dependencies:
   open_filex: ^4.7.0
   share_plus: ^12.0.1
   file_picker: ^10.3.10
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -49,21 +50,47 @@ flutter:
   uses-material-design: true
   assets:
     - assets/food_seed.json
-    - assets/cultivation/realms/
-    - assets/cultivation/goals/
-    - assets/cultivation/maintain/
-    - assets/cultivation/pet/egg/
-    - assets/cultivation/pet/baby/
-    - assets/cultivation/pet/baby/fx/
-    - assets/cultivation/pet/child/
-    - assets/cultivation/pet/child/fx/
-    - assets/cultivation/pet/teen/
-    - assets/cultivation/pet/teen/fx/
-    - assets/cultivation/pet/youth/
-    - assets/cultivation/pet/youth/fx/
-    - assets/cultivation/pet/adult/
-    - assets/cultivation/pet/adult/fx/
-    - assets/cultivation/pet/shared/
+    - assets/goals/
+    - assets/maintain/
+    - assets/pet/
+    - assets/pet/egg/
+    - assets/pet/baby/lv01/
+    - assets/pet/baby/lv02/
+    - assets/pet/baby/lv03/
+    - assets/pet/baby/lv04/
+    - assets/pet/baby/lv05/
+    - assets/pet/baby/lv06/
+    - assets/pet/baby/lv07/
+    - assets/pet/baby/lv08/
+    - assets/pet/baby/lv09/
+    - assets/pet/child/lv01/
+    - assets/pet/child/lv02/
+    - assets/pet/child/lv03/
+    - assets/pet/child/lv04/
+    - assets/pet/child/lv05/
+    - assets/pet/child/lv06/
+    - assets/pet/child/lv07/
+    - assets/pet/child/lv08/
+    - assets/pet/child/lv09/
+    - assets/pet/teen/lv01/
+    - assets/pet/teen/lv02/
+    - assets/pet/teen/lv03/
+    - assets/pet/teen/lv04/
+    - assets/pet/teen/lv05/
+    - assets/pet/teen/lv06/
+    - assets/pet/teen/lv07/
+    - assets/pet/teen/lv08/
+    - assets/pet/teen/lv09/
+    - assets/pet/youth/lv01/
+    - assets/pet/youth/lv02/
+    - assets/pet/youth/lv03/
+    - assets/pet/youth/lv04/
+    - assets/pet/youth/lv05/
+    - assets/pet/youth/lv06/
+    - assets/pet/youth/lv07/
+    - assets/pet/youth/lv08/
+    - assets/pet/youth/lv09/
+    - assets/pet/adult/lv01/
     - assets/ink/
     - assets/ink/icons/light/
     - assets/ink/icons/dark/

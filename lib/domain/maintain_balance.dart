@@ -4,7 +4,7 @@
 ///   `net = 摄入 − (TDEE + 步数 kcal) + 放纵日自定盈余`；net < 0 时把
 ///   |net| 放进左盘（亏），net > 0 时放进右盘（盈）。横梁倾斜 = 右 − 左。
 /// - **心境**：单日 |net| 落在 [maintainBalanceThresholdKcal] 内即为一个
-///   「平衡日」。平衡日越多心境越高，每个心境再分 9 层（同减脂境界）。
+///   「平衡日」。平衡日越多心境越高，每个心境再分 [kMindLayers] 层。
 ///
 /// 只有「饮食被计入」（当日记录 ≥ 2 类餐次且有 TDEE、饮食开关开）或放纵日
 /// 采用自定盈余的日子才上秤；没记饮食的日子只有步数，算不出真实盈亏，不计入。
@@ -12,10 +12,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'cultivation.dart' show kCultivationLayers;
-import 'cut_cultivation.dart';
 import 'goal_period.dart';
+import 'pet_ledger.dart';
 import 'models.dart';
+
+/// 每个心境的层数。
+const int kMindLayers = 9;
 
 /// 平衡日阈值下限（kcal）。
 const double kMaintainBalancedMinKcal = 150;
@@ -70,7 +72,7 @@ enum MindRealm {
   /// 每层对应的平衡日数（可为小数）；最高心境为 null。
   double? get perLayerDays {
     final ceil = ceilDays;
-    return ceil == null ? null : (ceil - floorDays) / kCultivationLayers;
+    return ceil == null ? null : (ceil - floorDays) / kMindLayers;
   }
 }
 
@@ -110,7 +112,7 @@ MindProgress computeMindProgress(int rawBalancedDays) {
     return MindProgress(
       balancedDays: days,
       realm: realm,
-      layer: kCultivationLayers,
+      layer: kMindLayers,
       layerProgress: 1,
       daysToNextRealm: null,
     );
@@ -118,7 +120,7 @@ MindProgress computeMindProgress(int rawBalancedDays) {
 
   final perLayer = realm.perLayerDays!;
   final into = days - realm.floorDays;
-  final layer = ((into / perLayer).floor() + 1).clamp(1, kCultivationLayers);
+  final layer = ((into / perLayer).floor() + 1).clamp(1, kMindLayers);
   final layerStart = (layer - 1) * perLayer;
   final layerProgress = ((into - layerStart) / perLayer).clamp(0.0, 1.0);
 
@@ -140,7 +142,7 @@ class MaintainDayEntry {
     required this.estimated,
   });
 
-  /// 由当日修行记录换算；当日不上秤时返回 null。
+  /// 由当日步数 / 饮食记录换算；当日不上秤时返回 null。
   ///
   /// [totalKcal] 是减脂口径（正 = 亏空），这里取反成维持口径（正 = 盈余）。
   /// [dietCounted] 为饮食真正被计入；[cheatSurplusKcal] 为放纵日自定盈余
@@ -238,8 +240,8 @@ class MaintainBalance {
 }
 
 /// 维持玩法账本：已冻结的平衡日 + 维持时段（复用减脂的时段结构）。
-class MaintainCultivationState {
-  const MaintainCultivationState({
+class MaintainLedgerState {
+  const MaintainLedgerState({
     this.frozenBalancedDays = 0,
     this.segments = const [],
     this.goalPeriodsImported = false,
@@ -249,24 +251,24 @@ class MaintainCultivationState {
   final int frozenBalancedDays;
 
   /// 时间顺序（旧在前），最多一个未关闭。
-  final List<CutCultivationSegment> segments;
+  final List<PetFeedSegment> segments;
 
   /// 是否已把「目标时段」里过往的维持期导入过（只导入一次）。
   final bool goalPeriodsImported;
 
-  CutCultivationSegment? get openSegment {
+  PetFeedSegment? get openSegment {
     for (final s in segments) {
       if (s.isOpen) return s;
     }
     return null;
   }
 
-  MaintainCultivationState copyWith({
+  MaintainLedgerState copyWith({
     int? frozenBalancedDays,
-    List<CutCultivationSegment>? segments,
+    List<PetFeedSegment>? segments,
     bool? goalPeriodsImported,
   }) {
-    return MaintainCultivationState(
+    return MaintainLedgerState(
       frozenBalancedDays: frozenBalancedDays ?? this.frozenBalancedDays,
       segments: segments ?? this.segments,
       goalPeriodsImported: goalPeriodsImported ?? this.goalPeriodsImported,
@@ -279,19 +281,19 @@ class MaintainCultivationState {
     'goalPeriodsImported': goalPeriodsImported,
   };
 
-  factory MaintainCultivationState.fromJson(Map<String, dynamic> json) {
+  factory MaintainLedgerState.fromJson(Map<String, dynamic> json) {
     final raw = json['segments'];
-    final segments = <CutCultivationSegment>[];
+    final segments = <PetFeedSegment>[];
     if (raw is List) {
       for (final item in raw) {
         if (item is Map) {
           segments.add(
-            CutCultivationSegment.fromJson(Map<String, dynamic>.from(item)),
+            PetFeedSegment.fromJson(Map<String, dynamic>.from(item)),
           );
         }
       }
     }
-    return MaintainCultivationState(
+    return MaintainLedgerState(
       frozenBalancedDays: (json['frozenBalancedDays'] as num?)?.toInt() ?? 0,
       segments: segments,
       goalPeriodsImported: json['goalPeriodsImported'] == true,
@@ -301,11 +303,11 @@ class MaintainCultivationState {
 
 /// 把「目标时段」里记录的维持期并入维持账本（只做一次）。
 /// `addedClosed` 是新加入的已关闭时段，调用方要按冻结规则把它们的平衡日
-/// 计入 [MaintainCultivationState.frozenBalancedDays]。规则见
+/// 计入 [MaintainLedgerState.frozenBalancedDays]。规则见
 /// [mergeGoalPeriodsIntoSegments]。
-({MaintainCultivationState state, List<CutCultivationSegment> addedClosed})
+({MaintainLedgerState state, List<PetFeedSegment> addedClosed})
 importMaintainGoalPeriods(
-  MaintainCultivationState ledger,
+  MaintainLedgerState ledger,
   List<GoalPeriod> periods,
 ) {
   if (ledger.goalPeriodsImported) return (state: ledger, addedClosed: const []);

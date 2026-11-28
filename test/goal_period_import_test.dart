@@ -1,4 +1,4 @@
-import 'package:diet/domain/cut_cultivation.dart';
+import 'package:diet/domain/pet_ledger.dart';
 import 'package:diet/domain/goal_period.dart';
 import 'package:diet/domain/maintain_balance.dart';
 import 'package:diet/domain/models.dart';
@@ -10,7 +10,7 @@ void main() {
   group('mergeGoalPeriodsIntoSegments', () {
     test('adds closed stretches of the goal that overlap nothing', () {
       final r = mergeGoalPeriodsIntoSegments(
-        [CutCultivationSegment(start: d(20))],
+        [PetFeedSegment(start: d(20))],
         [
           GoalPeriod(goal: FitnessGoal.maintain, start: d(1), end: d(5)),
           GoalPeriod(goal: FitnessGoal.cut, start: d(6), end: d(9)),
@@ -29,7 +29,7 @@ void main() {
 
     test('overlapping stretches are skipped — the ledger wins', () {
       final r = mergeGoalPeriodsIntoSegments(
-        [CutCultivationSegment(start: d(3), end: d(8))],
+        [PetFeedSegment(start: d(3), end: d(8))],
         [GoalPeriod(goal: FitnessGoal.cut, start: d(1), end: d(5))],
         FitnessGoal.cut,
       );
@@ -40,7 +40,7 @@ void main() {
 
     test('open stretch moves the open segment back, not past a closed one', () {
       var r = mergeGoalPeriodsIntoSegments(
-        [CutCultivationSegment(start: d(20))],
+        [PetFeedSegment(start: d(20))],
         [GoalPeriod(goal: FitnessGoal.cut, start: d(12))],
         FitnessGoal.cut,
       );
@@ -48,10 +48,7 @@ void main() {
       expect(r.segments.single.isOpen, isTrue);
 
       r = mergeGoalPeriodsIntoSegments(
-        [
-          CutCultivationSegment(start: d(1), end: d(14)),
-          CutCultivationSegment(start: d(20)),
-        ],
+        [PetFeedSegment(start: d(1), end: d(14)), PetFeedSegment(start: d(20))],
         [GoalPeriod(goal: FitnessGoal.cut, start: d(10))],
         FitnessGoal.cut,
       );
@@ -60,7 +57,7 @@ void main() {
 
     test('an open stretch of another goal changes nothing', () {
       final r = mergeGoalPeriodsIntoSegments(
-        [CutCultivationSegment(start: d(20))],
+        [PetFeedSegment(start: d(20))],
         [GoalPeriod(goal: FitnessGoal.bulk, start: d(1))],
         FitnessGoal.cut,
       );
@@ -76,7 +73,7 @@ void main() {
 
   test('maintain import runs once and survives json', () {
     final first = importMaintainGoalPeriods(
-      const MaintainCultivationState(),
+      const MaintainLedgerState(),
       periods,
     );
     expect(first.addedClosed, hasLength(1));
@@ -84,27 +81,21 @@ void main() {
     final again = importMaintainGoalPeriods(first.state, periods);
     expect(again.addedClosed, isEmpty);
     expect(identical(again.state, first.state), isTrue);
-    final back = MaintainCultivationState.fromJson(first.state.toJson());
+    final back = MaintainLedgerState.fromJson(first.state.toJson());
     expect(back.goalPeriodsImported, isTrue);
-    expect(
-      MaintainCultivationState.fromJson(const {}).goalPeriodsImported,
-      isFalse,
-    );
+    expect(MaintainLedgerState.fromJson(const {}).goalPeriodsImported, isFalse);
   });
 
   test('cut import runs once and survives json', () {
-    final first = importCutGoalPeriods(const CutCultivationState(), periods);
+    final first = importCutGoalPeriods(const PetLedgerState(), periods);
     expect(first.addedClosed.single.start, d(6));
     expect(first.state.goalPeriodsImported, isTrue);
     final again = importCutGoalPeriods(first.state, periods);
     expect(again.addedClosed, isEmpty);
     expect(
-      CutCultivationState.fromJson(first.state.toJson()).goalPeriodsImported,
+      PetLedgerState.fromJson(first.state.toJson()).goalPeriodsImported,
       isTrue,
     );
-    expect(
-      CutCultivationState.fromJson(const {}).goalPeriodsImported,
-      isFalse,
-    );
+    expect(PetLedgerState.fromJson(const {}).goalPeriodsImported, isFalse);
   });
 }
