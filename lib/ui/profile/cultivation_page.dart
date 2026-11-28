@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,12 +11,16 @@ import '../theme/app_theme.dart';
 import '../../domain/cultivation.dart';
 import '../../domain/maintain_balance.dart';
 import '../../domain/models.dart';
+import '../../domain/spirit_pet.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
 import '../ink/ink_icon.dart';
 import 'balance_scale.dart';
 import 'cultivation_labels.dart';
 import 'goal_switch.dart';
+import 'pet/pet_memory.dart';
+import 'pet/pet_rig.dart' show petSharedAsset;
+import 'pet/spirit_pet.dart';
 
 part 'maintain_cultivation_home.dart';
 
@@ -61,6 +69,17 @@ class _CultivationHome extends ConsumerStatefulWidget {
 
 class _CultivationHomeState extends ConsumerState<_CultivationHome> {
   bool _collapsed = false;
+  final _petKey = GlobalKey<SpiritPetState>();
+  final _random = math.Random();
+  PetAction? _entryAction;
+  bool _showMeal = false;
+  Timer? _mealTimer;
+
+  @override
+  void dispose() {
+    _mealTimer?.cancel();
+    super.dispose();
+  }
 
   void _toggle() => setState(() => _collapsed = !_collapsed);
 
@@ -70,6 +89,48 @@ class _CultivationHomeState extends ConsumerState<_CultivationHome> {
     if (v < -150) setState(() => _collapsed = false);
   }
 
+  PetMemory? get _memory {
+    try {
+      return PetMemory(ref.read(sharedPreferencesProvider));
+    } catch (_) {
+      // Tests and previews without SharedPreferences: no memory, still plays.
+      return null;
+    }
+  }
+
+  /// 进门动作只选一次：当天第一次进来且有热量可吃 → 进食，否则随机。
+  PetAction _chooseEntry(PetGrowth growth, PetMood mood, double todayKcal) {
+    final memory = _memory;
+    final now = DateTime.now();
+    final action = petEntryAction(
+      random: _random,
+      growth: growth,
+      mood: mood,
+      todayKcal: todayKcal,
+      fedToday: memory?.fedOn(now) ?? false,
+      last: memory?.lastAction,
+    );
+    memory?.remember(action, now);
+    if (action == PetAction.eat && !MediaQuery.disableAnimationsOf(context)) {
+      _showMeal = true;
+      _mealTimer = Timer(const Duration(milliseconds: 3200), () {
+        if (mounted) setState(() => _showMeal = false);
+      });
+    }
+    return action;
+  }
+
+  /// 戳一下：总会回弹，偶尔再接一个随机动作。
+  void _onPoke(PetGrowth growth, PetMood mood) {
+    final state = _petKey.currentState;
+    if (state == null || state.action != null) return;
+    if (_random.nextDouble() < 0.35) {
+      state.play(
+        pickPetAction(random: _random, stage: growth.stage, mood: mood),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -77,22 +138,30 @@ class _CultivationHomeState extends ConsumerState<_CultivationHome> {
     final stepsKcal = stepsToKcal(ref.watch(cultivationStepsTodayProvider));
     final dietKcal = ref.watch(cultivationDietKcalTodayProvider);
     final cheatPenaltyKcal = ref.watch(cultivationCheatPenaltyTodayProvider);
+    final todayKcal = stepsKcal + dietKcal + cheatPenaltyKcal;
+    final growth = PetGrowth.fromProgress(progress);
+    final mood = petMoodFor(
+      todayKcal: todayKcal,
+      cheatToday: cheatPenaltyKcal < 0,
+      hour: DateTime.now().hour,
+    );
+    final entry = _entryAction ??= _chooseEntry(growth, mood, todayKcal);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: Colors.black,
+      backgroundColor: kPetPaperColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: kPetInkColor,
         // 境界详情是从画轴选择流进入的，退出时直接回到 Me，
         // 不再返回画轴选择页和境界主页。
         leading: BackButton(onPressed: () => context.go('/profile')),
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.32),
+            color: Colors.white.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(l10n.cultivationPageTitle),
@@ -102,35 +171,23 @@ class _CultivationHomeState extends ConsumerState<_CultivationHome> {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            progress.realm.artAsset(
-              progress.layer,
-              animated: !MediaQuery.disableAnimationsOf(context),
-            ),
+            petSharedAsset('background.jpg'),
             fit: BoxFit.cover,
-            alignment: const Alignment(0, -0.4),
+            alignment: Alignment.topCenter,
           ),
-          // Scrim so the white back button / title stay legible over a
-          // light sky regardless of which realm's art is behind them.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: kToolbarHeight + MediaQuery.paddingOf(context).top + 56,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0, 0.6, 1],
-                  colors: [
-                    Colors.black.withValues(alpha: 0.55),
-                    Colors.black.withValues(alpha: 0.28),
-                    Colors.black.withValues(alpha: 0),
-                  ],
-                ),
-              ),
+          SpiritPet(
+            key: _petKey,
+            growth: growth,
+            mood: mood,
+            entryAction: entry,
+            footFraction: 0.6,
+            onPoke: () => _onPoke(growth, mood),
+          ),
+          if (_showMeal)
+            _MealToast(
+              key: const ValueKey('pet-meal-toast'),
+              text: '${formatSignedKcal(todayKcal)} kcal',
             ),
-          ),
           Positioned(
             // Clear the AppBar's own hit-test area (it still absorbs taps
             // across its full height while transparent) — anchor to the
@@ -163,6 +220,14 @@ class _CultivationHomeState extends ConsumerState<_CultivationHome> {
                   label: l10n.cultivationSideSettings,
                   onTap: () => context.push('/profile/cultivation/settings'),
                 ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: 12),
+                  _SideAction(
+                    glyph: InkGlyph.meditation,
+                    label: 'Pet lab',
+                    onTap: () => context.push('/profile/cultivation/pet-lab'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -184,6 +249,45 @@ class _CultivationHomeState extends ConsumerState<_CultivationHome> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 进食时从卡卡头顶升起、淡出的「+N kcal」。
+class _MealToast extends StatelessWidget {
+  const _MealToast({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: size.height * 0.22,
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 2600),
+          builder: (context, k, child) => Opacity(
+            opacity: k < 0.15 ? k / 0.15 : (k > 0.75 ? (1 - k) / 0.25 : 1),
+            child: Transform.translate(
+              offset: Offset(0, -28 * k),
+              child: child,
+            ),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.sectionTitle?.copyWith(
+              color: const Color(0xFFC0662B),
+              fontFamily: AppTheme.displayFontFamily,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -482,7 +586,8 @@ class _CultivationLockedView extends ConsumerWidget {
     final goal = targetGoal;
     final activeGoal = ref.watch(profileProvider)?.goal;
     final bgAsset =
-        goal?.cultivationBackgroundAsset ?? 'assets/cultivation/goals/locked_bg.jpg';
+        goal?.cultivationBackgroundAsset ??
+        'assets/cultivation/goals/locked_bg.jpg';
     final titleText = goal == null
         ? l10n.cultivationLockedTitle
         : l10n.cultivationGoalLockedTitle(goal.label(l10n));

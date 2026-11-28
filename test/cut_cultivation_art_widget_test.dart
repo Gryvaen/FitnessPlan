@@ -1,10 +1,12 @@
 import 'package:diet/domain/cultivation.dart';
 import 'package:diet/domain/models.dart';
+import 'package:diet/domain/spirit_pet.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/providers/app_providers.dart';
 import 'package:diet/ui/profile/cultivation_labels.dart';
 import 'package:diet/ui/profile/cultivation_page.dart';
 import 'package:diet/ui/profile/profile_page.dart';
+import 'package:diet/ui/profile/pet/spirit_pet.dart';
 import 'package:diet/ui/profile/realm_guide_page.dart';
 import 'package:diet/ui/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -97,20 +99,22 @@ void main() {
     expect(scenes, containsAll(kAnimatedRealmArt));
   });
 
-  testWidgets('hero and detail show the current realm art', (tester) async {
+  testWidgets('hero and detail show Kaka at the current growth', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    String expected(CultivationRealm realm, int layer) => realm
-        .artAsset(layer, animated: true)
-        .replaceFirst('assets/cultivation/realms/', '');
+    PetGrowth shownGrowth() =>
+        tester.widget<SpiritPet>(find.byType(SpiritPet)).growth;
 
+    // Nothing banked yet: still an egg, on the card and on the page.
     await tester.pumpWidget(_app(const Scaffold(body: CultivationHeroCard())));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(shownGrowth().stage, PetStage.egg);
     expect(
-      tester
-          .widget<Image>(_image(expected(CultivationRealm.qiRefining, 1)))
-          .fit,
-      BoxFit.cover,
+      tester.widget<SpiritPet>(find.byType(SpiritPet)).mode,
+      PetViewMode.card,
     );
 
     for (final page in [
@@ -119,35 +123,41 @@ void main() {
     ]) {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(_app(page, kgLost: 20));
-      expect(
-        tester
-            .widget<Image>(_image(expected(CultivationRealm.nascentSoul, 1)))
-            .fit,
-        BoxFit.cover,
-      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shownGrowth().stage, PetStage.youth);
+      expect(shownGrowth().level, 28);
     }
+    expect(
+      tester.widget<SpiritPet>(find.byType(SpiritPet)).mode,
+      PetViewMode.stage,
+    );
+    // Realm scene art is no longer drawn on the card or the page.
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName.startsWith(
+              'assets/cultivation/realms/',
+            ),
+      ),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('reduced motion and the guide use static realm art', (
+  testWidgets('reduced motion stills the pet; the guide keeps realm art', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      _app(const CultivationPage(), disableAnimations: true),
+      _app(const CultivationPage(), kgLost: 4, disableAnimations: true),
     );
-    expect(_image('lianqi_1.jpg'), findsOneWidget);
-    expect(_image('lianqi_1.webp'), findsNothing);
-
-    await tester.pumpWidget(
-      _app(
-        const Scaffold(body: CultivationHeroCard()),
-        disableAnimations: true,
-      ),
-    );
-    expect(_image('lianqi_1.jpg'), findsOneWidget);
-    expect(_image('lianqi_1.webp'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SpiritPet), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
 
     await tester.pumpWidget(_app(const RealmGuidePage()));
     expect(_image('lianqi_9.jpg'), findsOneWidget);

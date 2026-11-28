@@ -52,6 +52,18 @@ flutter:
     - assets/cultivation/realms/
     - assets/cultivation/goals/
     - assets/cultivation/maintain/
+    - assets/cultivation/pet/egg/
+    - assets/cultivation/pet/baby/
+    - assets/cultivation/pet/baby/fx/
+    - assets/cultivation/pet/child/
+    - assets/cultivation/pet/child/fx/
+    - assets/cultivation/pet/teen/
+    - assets/cultivation/pet/teen/fx/
+    - assets/cultivation/pet/youth/
+    - assets/cultivation/pet/youth/fx/
+    - assets/cultivation/pet/adult/
+    - assets/cultivation/pet/adult/fx/
+    - assets/cultivation/pet/shared/
     - assets/ink/
     - assets/ink/icons/light/
     - assets/ink/icons/dark/

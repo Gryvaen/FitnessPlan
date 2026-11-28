@@ -11,8 +11,10 @@ import '../../data/repositories/data_backup_repository.dart';
 import '../../data/repositories/app_update_repository.dart';
 import '../../data/services/permission_gate.dart';
 import '../../domain/calorie_calculator.dart';
+import '../../domain/cultivation.dart';
 import '../../domain/models.dart';
 import '../../domain/maintain_balance.dart';
+import '../../domain/spirit_pet.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
 import '../ink/ink_icon.dart';
@@ -22,6 +24,7 @@ import '../theme/app_theme.dart';
 import '../theme/sport_chrome.dart';
 import '../widgets/calorie_breakdown.dart';
 import 'balance_scale.dart';
+import 'pet/spirit_pet.dart';
 import 'cultivation_labels.dart';
 import 'update_available_dialog.dart';
 
@@ -790,22 +793,7 @@ class CultivationHeroCard extends ConsumerWidget {
                         ? _BalanceRealmArt(balance: balance)
                         : progress == null
                         ? _LockedRealmArt(accent: accent)
-                        : Image.asset(
-                            progress.realm.artAsset(
-                              progress.layer,
-                              animated: !MediaQuery.disableAnimationsOf(
-                                context,
-                              ),
-                            ),
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0, -0.42),
-                            color: theme.brightness == Brightness.dark
-                                ? Colors.black.withValues(alpha: .14)
-                                : null,
-                            colorBlendMode: theme.brightness == Brightness.dark
-                                ? BlendMode.darken
-                                : null,
-                          ),
+                        : _PetRealmArt(progress: progress),
                   ),
                 ),
                 Positioned(
@@ -896,6 +884,25 @@ class _LockedRealmArt extends StatelessWidget {
         size: 58,
         color: accent.withValues(alpha: .7),
       ),
+    ),
+  );
+}
+
+/// 减脂目标的卡面：宣纸底 + 卡卡缩略图（按当前成长阶段裁切放大，只有
+/// 呼吸、眨眼与静态特效）。固定用纸色底，深色模式下墨色也看得清。
+class _PetRealmArt extends StatelessWidget {
+  const _PetRealmArt({required this.progress});
+
+  final CultivationProgress progress;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: kPetPaperColor,
+    child: SpiritPet(
+      key: const ValueKey('cultivation-pet-thumb'),
+      growth: PetGrowth.fromProgress(progress),
+      mood: PetMood.normal,
+      mode: PetViewMode.card,
     ),
   );
 }

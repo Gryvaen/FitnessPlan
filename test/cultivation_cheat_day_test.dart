@@ -415,7 +415,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The pet idles forever (breathing), so the page never "settles".
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('放纵默认 -1,000 kcal'), findsOneWidget);
     expect(find.text('合计 -1,000 kcal'), findsNWidgets(2));
     expect(find.text('步数贡献 0 kcal'), findsOneWidget);
@@ -456,7 +457,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The pet idles forever (breathing), so the page never "settles".
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('放纵默认 -1,000 kcal'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

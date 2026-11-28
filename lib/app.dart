@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'domain/models.dart';
 import 'ui/profile/cultivation_goal_picker_page.dart';
 import 'ui/profile/cultivation_history_page.dart';
 import 'ui/profile/cultivation_page.dart';
+import 'ui/profile/pet/pet_lab_page.dart';
 import 'ui/profile/cut_round_stats_page.dart';
 import 'ui/profile/realm_guide_page.dart';
 import 'ui/profile/profile_edit_page.dart';
@@ -242,6 +244,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) =>
                             const CultivationGoalPickerPage(),
                       ),
+                      if (kDebugMode)
+                        GoRoute(
+                          path: 'pet-lab',
+                          builder: (context, state) => const PetLabPage(),
+                        ),
                       GoRoute(
                         path: 'goal/:goal',
                         builder: (context, state) => CultivationGoalScreen(
