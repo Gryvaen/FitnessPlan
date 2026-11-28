@@ -86,6 +86,10 @@ def bbox(a):
     return xs.min(), xs.max(), ys.min(), ys.max()
 
 
+def ink_area(a):
+    return int((a.min(axis=2) < INK).sum())
+
+
 # sheet kind -> (rows, cols, output prefix)
 SHEETS = {'keys': (4, 4, 'k'), 'acts': (3, 3, 'a'), 'idle': (2, 3, 'i')}
 
@@ -101,17 +105,23 @@ def main(stage, nn, kind='keys'):
         for c in range(cols)
     ]
 
-    # One scale for the whole sheet: the first idle cell matches the pose width.
+    # One scale for the whole sheet: the first cell matches the pose width.
     px0, px1, _, _ = bbox(pose)
     cx0, cx1, _, _ = bbox(cells[0])
     scale = (px1 - px0) / (cx1 - cx0)
 
+    # Idle sheets are small pose changes of the same body, so every cell is
+    # scaled to the pose's ink area instead: Codex tends to draw the second
+    # pose bigger, and the video would visibly grow and shrink between poses.
+    pose_area = ink_area(pose)
+
     dst = f'{OUT}/{stage}/lv{nn}/keys'
     os.makedirs(dst, exist_ok=True)
     for i, cell in enumerate(cells, 1):
+        k = (pose_area / ink_area(cell)) ** 0.5 if kind == 'idle' else scale
         x0, x1, y0, y1 = bbox(cell)
         img = Image.fromarray(cell).crop((x0, y0, x1 + 1, y1 + 1))
-        img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+        img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
         frame = Image.new('RGB', (SIZE, SIZE), 'white')
         frame.paste(img, (round(SIZE / 2 - img.width / 2), round(SIZE * GROUND - img.height)))
         frame.save(f'{dst}/{prefix}{i:02d}.png')
