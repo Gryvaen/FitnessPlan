@@ -100,6 +100,12 @@ flutter:
       fonts:
         - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
           weight: 500
+    # 画轴题字的行书：只裁出「维持减脂增肌」六个字（志莽行书，OFL，见
+    # assets/fonts/ZhiMangXing-OFL.txt）。要加字时用 fonttools 的 pyftsubset
+    # 从原字体重新裁。
+    - family: ZhiMangXing
+      fonts:
+        - asset: assets/fonts/ZhiMangXing-PickerSubset.ttf
     - family: NotoSansSC
       fonts:
         - asset: assets/fonts/NotoSansSC-Variable.ttf

@@ -5823,24 +5823,6 @@ abstract class AppLocalizations {
   /// **'Locked'**
   String get petPickerLockedBadge;
 
-  /// No description provided for @petPickerTaglineMaintain.
-  ///
-  /// In en, this message translates to:
-  /// **'A calm mind, day after day'**
-  String get petPickerTaglineMaintain;
-
-  /// No description provided for @petPickerTaglineCut.
-  ///
-  /// In en, this message translates to:
-  /// **'Bite by bite, raise Kaka'**
-  String get petPickerTaglineCut;
-
-  /// No description provided for @petPickerTaglineBulk.
-  ///
-  /// In en, this message translates to:
-  /// **'Forge the body, surpass the self'**
-  String get petPickerTaglineBulk;
-
   /// No description provided for @petGuideTitle.
   ///
   /// In en, this message translates to:

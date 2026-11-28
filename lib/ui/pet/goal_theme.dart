@@ -29,29 +29,20 @@ extension MindRealmL10n on MindRealm {
 const kBalanceDeficitColor = Color(0xFF2E6FA8);
 const kBalanceSurplusColor = Color(0xFFC0662B);
 
-/// 三大目标体系（减脂/增肌/维持）的画轴选择页与「尚未开启」占位页共用的
-/// 主题素材：每个目标一幅去底的画卷立绘（黑底抠图，画轴选择页用，见
-/// [scrollAsset]）+ 一张场景图（本目标专属的「尚未开启」/
-/// 「开发中」占位页背景）+ 一个强调色。减脂是宠物卡卡，维持是阴阳天秤 +
-/// 心境，增肌的玩法尚未设计。
+/// 三大目标（减脂/增肌/维持）各自的主题：一张场景图（本目标专属的
+/// 「尚未开启」/「开发中」占位页背景）+ 一个强调色。减脂是宠物卡卡，维持
+/// 是阴阳天秤 + 心境，增肌的玩法尚未设计。画轴选择页的画轴素材见
+/// goal_picker_page.dart。
 extension GoalTheme on FitnessGoal {
-  /// 去掉厅堂背景、只留画卷本体（含流苏玉坠，四边不规则）的立绘，黑底。
-  /// 画轴选择页直接铺在纯黑页面上，不做矩形裁切，让卷轴的真实轮廓露出来。
-  String get scrollAsset => switch (this) {
-    FitnessGoal.cut => 'assets/goals/goal_cut_scroll.png',
-    FitnessGoal.bulk => 'assets/goals/goal_bulk_scroll.png',
-    FitnessGoal.maintain => 'assets/goals/goal_maintain_scroll.png',
-  };
-
   String get backgroundAsset => switch (this) {
     FitnessGoal.cut => 'assets/goals/goal_cut_background.jpg',
     FitnessGoal.bulk => 'assets/goals/goal_bulk_background.jpg',
     FitnessGoal.maintain => 'assets/goals/goal_maintain_background.jpg',
   };
 
-  /// 减脂取画卷的松绿；增肌取器械房的冷灰蓝，维持取湖畔打坐的静谧青。
+  /// 减脂取卡卡尾火的朱砂；增肌取靛蓝，维持取湖水的静谧青。
   Color get accentColor => switch (this) {
-    FitnessGoal.cut => const Color(0xFF2F7A46),
+    FitnessGoal.cut => const Color(0xFFB5532A),
     FitnessGoal.bulk => const Color(0xFF3A4A63),
     FitnessGoal.maintain => const Color(0xFF2E7D74),
   };

@@ -3374,15 +3374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petPickerLockedBadge => 'Locked';
 
   @override
-  String get petPickerTaglineMaintain => 'A calm mind, day after day';
-
-  @override
-  String get petPickerTaglineCut => 'Bite by bite, raise Kaka';
-
-  @override
-  String get petPickerTaglineBulk => 'Forge the body, surpass the self';
-
-  @override
   String get petGuideTitle => 'Growth guide';
 
   @override

@@ -712,17 +712,17 @@ class _PetLockedView extends ConsumerWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: Colors.black,
+      backgroundColor: kPetPaperColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: kPetInkColor,
         leading: BackButton(onPressed: () => context.go('/profile')),
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.32),
+            color: Colors.white.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(goal?.label(l10n) ?? l10n.petPageTitle),
@@ -731,12 +731,7 @@ class _PetLockedView extends ConsumerWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            bgAsset,
-            fit: BoxFit.cover,
-            color: Colors.black.withValues(alpha: 0.15),
-            colorBlendMode: BlendMode.darken,
-          ),
+          Image.asset(bgAsset, fit: BoxFit.cover),
           Positioned(
             top: 0,
             left: 0,
@@ -748,10 +743,12 @@ class _PetLockedView extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: const [0, 0.6, 1],
+                  // 浅色宣纸背景上用纸色淡出，让返回键和标题在深色
+                  // 房梁（通用锁定页）上也看得清。
                   colors: [
-                    Colors.black.withValues(alpha: 0.55),
-                    Colors.black.withValues(alpha: 0.28),
-                    Colors.black.withValues(alpha: 0),
+                    kPetPaperColor.withValues(alpha: 0.75),
+                    kPetPaperColor.withValues(alpha: 0.35),
+                    kPetPaperColor.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -768,7 +765,10 @@ class _PetLockedView extends ConsumerWidget {
                     height: 84,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.65),
+                      color: Colors.white.withValues(alpha: 0.55),
+                      border: Border.all(
+                        color: kPetInkColor.withValues(alpha: 0.15),
+                      ),
                     ),
                     child: const InkIcon(
                       InkGlyph.lock,
@@ -781,7 +781,7 @@ class _PetLockedView extends ConsumerWidget {
                     titleText,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.sectionTitle?.copyWith(
-                      color: Colors.white,
+                      color: kPetInkColor,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -790,7 +790,7 @@ class _PetLockedView extends ConsumerWidget {
                     bodyText,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyText?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: kPetInkColor.withValues(alpha: 0.78),
                       height: 1.6,
                     ),
                   ),
@@ -835,17 +835,17 @@ class _ComingSoonHome extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: Colors.black,
+      backgroundColor: kPetPaperColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: kPetInkColor,
         leading: BackButton(onPressed: () => context.go('/profile')),
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.32),
+            color: Colors.white.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(goal.label(l10n)),
@@ -866,10 +866,12 @@ class _ComingSoonHome extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: const [0, 0.6, 1],
+                  // 浅色宣纸背景上用纸色淡出，让返回键和标题在深色
+                  // 房梁（通用锁定页）上也看得清。
                   colors: [
-                    Colors.black.withValues(alpha: 0.55),
-                    Colors.black.withValues(alpha: 0.28),
-                    Colors.black.withValues(alpha: 0),
+                    kPetPaperColor.withValues(alpha: 0.75),
+                    kPetPaperColor.withValues(alpha: 0.35),
+                    kPetPaperColor.withValues(alpha: 0),
                   ],
                 ),
               ),

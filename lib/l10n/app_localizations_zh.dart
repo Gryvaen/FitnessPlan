@@ -3297,15 +3297,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get petPickerLockedBadge => '未开启';
 
   @override
-  String get petPickerTaglineMaintain => '心境如水，日日如常';
-
-  @override
-  String get petPickerTaglineCut => '一口一口，把卡卡喂大';
-
-  @override
-  String get petPickerTaglineBulk => '锻己筑体，突破自我';
-
-  @override
   String get petGuideTitle => '成长图鉴';
 
   @override
