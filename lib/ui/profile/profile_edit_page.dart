@@ -124,11 +124,15 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
 
   Future<bool> _persist() async {
     setState(() => _saving = true);
+    // 先把要用的 provider 都取出来：保存档案可能触发路由重建，这个页面会
+    // 短暂处于 deactivated 状态，之后再用 ref 会抛
+    // 「Using ref when a widget is about to or has been unmounted」。
+    final profileNotifier = ref.read(profileProvider.notifier);
+    final waterGoal = ref.read(waterGoalProvider.notifier);
+    final strategyRepo = ref.read(dietStrategyRepositoryProvider);
+    final previous = ref.read(profileProvider);
     try {
-      final previous = ref.read(profileProvider);
-      final previousPlan = await ref
-          .read(dietStrategyRepositoryProvider)
-          .activePlan();
+      final previousPlan = await strategyRepo.activePlan();
       // 目标体重 is no longer editable here — carry the existing value
       // through as-is (dropping it if it's stopped making sense against a
       // new current weight), never invent or reset one.
@@ -140,21 +144,19 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
           ? preservedTarget
           : null;
 
-      final saved = await ref
-          .read(profileProvider.notifier)
-          .save(
-            sex: _sex,
-            age: _age,
-            heightCm: _heightCm.toDouble(),
-            weightKg: _weightKg,
-            activity: _activity,
-            goal: _goal,
-            targetWeightKg: target,
-          );
+      final saved = await profileNotifier.save(
+        sex: _sex,
+        age: _age,
+        heightCm: _heightCm.toDouble(),
+        weightKg: _weightKg,
+        activity: _activity,
+        goal: _goal,
+        targetWeightKg: target,
+      );
       if (_waterGoalMl == null) {
-        await ref.read(waterGoalProvider.notifier).clearGoal();
+        await waterGoal.clearGoal();
       } else {
-        await ref.read(waterGoalProvider.notifier).setGoal(_waterGoalMl!);
+        await waterGoal.setGoal(_waterGoalMl!);
       }
       if (!mounted) return false;
       final nutritionChanged =
