@@ -1,4 +1,6 @@
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter_riverpod/misc.dart'
+    show ProviderListenable, ProviderOrFamily;
 
 import '../data/repositories/data_backup_repository.dart';
 import '../data/repositories/goal_history_repository.dart';
@@ -8,8 +10,11 @@ import 'pet_providers.dart';
 import 'meal_providers.dart';
 import 'goal_history_providers.dart';
 import 'goal_schedule_providers.dart';
+import 'locale_providers.dart';
 import 'profile_providers.dart';
 import 'step_providers.dart';
+import 'theme_providers.dart';
+import 'workout_reminder_providers.dart';
 
 /// `ref.read` of a widget or a [ProviderContainer].
 typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
@@ -25,6 +30,7 @@ Future<void> clearUserData(ProviderReader read) async {
     await read(weightRepositoryProvider).clearAll();
     await read(workoutRepositoryProvider).clearAll();
     await read(noteRepositoryProvider).clearAll();
+    await read(experienceRepositoryProvider).clear();
     await read(foodRepositoryProvider).clearFavorites();
     await read(foodRepositoryProvider).clearHiddenRecentFoods();
     await read(mealPresetRepositoryProvider).clearAll();
@@ -50,6 +56,31 @@ Future<void> clearUserData(ProviderReader read) async {
   ]);
   await read(profileProvider.notifier).clear();
   reloadPrefsBackedState(read);
+}
+
+/// After a backup import replaced the database file and the prefs: open a
+/// fresh connection, drop every cached copy of the old data and reschedule
+/// reminders from the imported settings, so each screen shows the imported
+/// data right away instead of after a restart.
+Future<void> refreshAfterImport({
+  required ProviderReader read,
+  required void Function(ProviderOrFamily provider) invalidate,
+}) async {
+  invalidate(databaseProvider);
+  invalidate(themeProvider);
+  invalidate(localeProvider);
+  invalidate(remindersProvider);
+  // Profile, pet / maintain ledgers, booked goal switch and goal stretches all live in
+  // prefs; drop the pre-import copies.
+  reloadPrefsBackedState(read);
+  invalidate(petHistoryProvider);
+  // Best-effort, as when a reminder is edited: the data is already in place,
+  // and a platform without notifications must not report the import failed.
+  try {
+    await read(remindersProvider.notifier).syncSchedule();
+  } catch (e) {
+    debugPrint('reminder sync after import failed: $e');
+  }
 }
 
 /// After prefs were wiped (清空数据) or replaced wholesale (backup import):

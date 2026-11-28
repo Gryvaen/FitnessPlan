@@ -712,11 +712,16 @@ void main() {
       await _pump(tester, const TrainRecordsTab(initialTab: 2));
       expect(find.text('最近训练'), findsNothing);
 
-      // Two scopes are now available ("最近"/"全部", 13 days apart) — jump
-      // straight to "全部" via the scope chip, distinct from the top-level
-      // 计划/动作库/历史 tabs.
-      await tester.tap(find.widgetWithText(ChoiceChip, '全部'));
+      // The range toggle switches from 「最近」 to 「全部」.
+      expect(find.widgetWithText(ChoiceChip, '最近'), findsNothing);
+      expect(find.widgetWithText(ChoiceChip, '全部'), findsNothing);
+      expect(find.byTooltip('切换为「全部」'), findsOneWidget);
+      expect(find.text('最近步数'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('train-history-scope-toggle')),
+      );
       await tester.pumpAndSettle();
+      expect(find.byTooltip('切换为「最近」'), findsOneWidget);
 
       await tester.tap(find.text('全部步数'));
       await tester.pumpAndSettle();
@@ -741,6 +746,104 @@ void main() {
       );
     },
   );
+
+  testWidgets('history chart icon opens step charts that draw in', (
+    tester,
+  ) async {
+    final stepRepo = StepRepository(_db);
+    final today = CalendarDay.todayLocal();
+    await stepRepo.setStepsForDay(today, 8000);
+    await stepRepo.setStepsForDay(CalendarDay.addDays(today, -2), 6000);
+    final keepAlive = [
+      _container.listen(recentStepsProvider, (_, _) {}),
+      _container.listen(allStepsProvider, (_, _) {}),
+      _container.listen(workoutHistoryProvider, (_, _) {}),
+      _container.listen(allWorkoutHistoryProvider, (_, _) {}),
+    ];
+    addTearDown(() {
+      for (final s in keepAlive) {
+        s.close();
+      }
+    });
+    await _container.read(recentStepsProvider.future);
+    await _container.read(allStepsProvider.future);
+    await _container.read(workoutHistoryProvider.future);
+    await _container.read(allWorkoutHistoryProvider.future);
+
+    await _pump(tester, const TrainRecordsTab(initialTab: 2));
+    final toggle = find.byKey(const ValueKey('train-history-scope-toggle'));
+    expect(toggle, findsOneWidget);
+    expect(find.byTooltip('切换为「全部」'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('train-history-charts-open')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('train-charts-sheet')), findsOneWidget);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+
+    final sheet = find.byKey(const ValueKey('train-charts-sheet'));
+    expect(
+      find.descendant(
+        of: sheet,
+        matching: find.byKey(const ValueKey('train-steps-chart')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('最近步数')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('日均 7000 步')),
+      findsOneWidget,
+    );
+    // No training logged, so no plan chart.
+    expect(find.byKey(const ValueKey('train-plan-chart')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('切换为「最近」'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('train-history-charts-open')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: sheet, matching: find.text('全部步数')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('old steps keep both history ranges accessible', (tester) async {
+    final day = CalendarDay.addDays(CalendarDay.todayLocal(), -20);
+    await StepRepository(_db).setStepsForDay(day, 8000);
+    final subscriptions = [
+      _container.listen(recentStepsProvider, (_, _) {}),
+      _container.listen(allStepsProvider, (_, _) {}),
+      _container.listen(workoutHistoryProvider, (_, _) {}),
+      _container.listen(allWorkoutHistoryProvider, (_, _) {}),
+    ];
+    addTearDown(() {
+      for (final subscription in subscriptions) {
+        subscription.close();
+      }
+    });
+    await Future.wait([
+      _container.read(recentStepsProvider.future),
+      _container.read(allStepsProvider.future),
+      _container.read(workoutHistoryProvider.future),
+      _container.read(allWorkoutHistoryProvider.future),
+    ]);
+    await _pump(tester, const TrainRecordsTab(initialTab: 2));
+
+    final toggle = find.byKey(const ValueKey('train-history-scope-toggle'));
+    expect(find.text('最近 · 暂无记录'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('全部步数'), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('最近 · 暂无记录'), findsOneWidget);
+  });
 
   testWidgets(
     'cold deep-link straight to the history sub-tab is not bounced back to 计划 while streams resolve',

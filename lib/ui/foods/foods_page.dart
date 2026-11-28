@@ -9,12 +9,14 @@ import '../../providers/app_providers.dart';
 import '../shell/swipe_tab_view.dart';
 import '../ink/ink_icon.dart';
 import '../theme/app_theme.dart';
+import '../theme/macro_color.dart';
 import '../theme/sport_chrome.dart';
 import '../widgets/expanding_search.dart';
 import '../widgets/food_name_link.dart';
 import '../widgets/search_field_focus.dart';
 import 'food_category_art.dart';
 import 'food_history_tab.dart';
+import 'nutrient_reference_sheet.dart';
 
 final _foodQueryProvider = NotifierProvider<_QueryNotifier, String>(
   _QueryNotifier.new,
@@ -45,6 +47,8 @@ final _foodSearchProvider = FutureProvider.autoDispose<List<FoodItem>>((
 });
 
 enum _FoodsTab { recent, categories, history }
+
+const _foodHeaderIconSize = 42.0;
 
 class FoodsPage extends ConsumerStatefulWidget {
   const FoodsPage({super.key});
@@ -133,6 +137,55 @@ class _FoodsPageState extends ConsumerState<FoodsPage> {
     ];
   }
 
+  Widget _buildSearch(BuildContext context, bool searching) {
+    final l10n = context.l10n;
+    // Tapping anywhere else folds an open-but-empty box.
+    return TapRegion(
+      onTapOutside: (_) {
+        if (_hasQuery) return;
+        _searchFocus.unfocus();
+        _foldIdleSearch();
+      },
+      child: ExpandingSearch(
+        expanded: _searchOpen || searching,
+        openKey: const ValueKey('food-search-open'),
+        tooltip: l10n.searchFood,
+        onExpand: () => setState(() => _searchOpen = true),
+        child: UnfocusOnKeyboardHide(
+          focusNode: _searchFocus,
+          child: TextField(
+            key: const ValueKey('food-search'),
+            controller: _searchController,
+            focusNode: _searchFocus,
+            decoration: InputDecoration(
+              hintText: l10n.searchFood,
+              prefixIcon: SizedBox.square(
+                dimension: ExpandingSearch.collapsedWidth,
+                child: Center(
+                  child: InkIcon(
+                    InkGlyph.searchLens,
+                    size: _foodHeaderIconSize,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              suffixIcon: searching
+                  ? IconButton(
+                      icon: InkIcon(
+                        InkGlyph.close,
+                        color: foodUtilityIconColor(context),
+                      ),
+                      onPressed: _clearSearch,
+                    )
+                  : null,
+            ),
+            onChanged: _setQuery,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -145,10 +198,10 @@ class _FoodsPageState extends ConsumerState<FoodsPage> {
     final recentHistory = ref.watch(mealHistoryProvider);
     final allHistory = ref.watch(allMealHistoryProvider);
     final historyResolved = recentHistory.hasValue && allHistory.hasValue;
-    final showHistory = mealHistoryScopes(
+    final showHistory = hasMealHistory(
       recent: recentHistory.value ?? const [],
       all: allHistory.value ?? const [],
-    ).isNotEmpty;
+    );
     final routeWantsHistory = _routeWantsHistory();
     final visible = _visibleTabs(
       hasRecent: hasRecent,
@@ -218,44 +271,18 @@ class _FoodsPageState extends ConsumerState<FoodsPage> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.listPage,
               ),
-              // Tapping anywhere else folds an open-but-empty box.
-              child: TapRegion(
-                onTapOutside: (_) {
-                  if (_hasQuery) return;
-                  _searchFocus.unfocus();
-                  _foldIdleSearch();
-                },
-                child: ExpandingSearch(
-                  expanded: _searchOpen || searching,
-                  openKey: const ValueKey('food-search-open'),
-                  tooltip: l10n.searchFood,
-                  onExpand: () => setState(() => _searchOpen = true),
-                  child: UnfocusOnKeyboardHide(
-                    focusNode: _searchFocus,
-                    child: TextField(
-                      key: const ValueKey('food-search'),
-                      controller: _searchController,
-                      focusNode: _searchFocus,
-                      decoration: InputDecoration(
-                        hintText: l10n.searchFood,
-                        prefixIcon: InkIcon(
-                          InkGlyph.search,
-                          color: foodUtilityIconColor(context),
-                        ),
-                        suffixIcon: searching
-                            ? IconButton(
-                                icon: InkIcon(
-                                  InkGlyph.close,
-                                  color: foodUtilityIconColor(context),
-                                ),
-                                onPressed: _clearSearch,
-                              )
-                            : null,
-                      ),
-                      onChanged: _setQuery,
-                    ),
+              child: Stack(
+                children: [
+                  // 「每日营养参考」sits right of the resting search icon; the
+                  // box slides over it as it opens, so it fades out then.
+                  Positioned(
+                    left: ExpandingSearch.collapsedWidth,
+                    top: 0,
+                    bottom: 0,
+                    child: _NutrientRefButton(hidden: _searchOpen || searching),
                   ),
-                ),
+                  _buildSearch(context, searching),
+                ],
               ),
             ),
             if (!searching && visible.length > 1) ...[
@@ -300,8 +327,10 @@ class _FoodsPageState extends ConsumerState<FoodsPage> {
                               key: ValueKey(t),
                               child: switch (t) {
                                 _FoodsTab.recent => _FoodListView(
-                                  watch: (ref) =>
-                                      ref.watch(recentFoodsProvider),
+                                  // 按名字颜色排：红 → 蓝 → 黄，同色按时间。
+                                  watch: (ref) => ref
+                                      .watch(recentFoodsProvider)
+                                      .whenData(sortFoodsByDominantMacro),
                                   emptyGlyph: InkGlyph.loading,
                                   emptyTitle: l10n.noRecentFoods,
                                   openDetail: (context, foodId) =>
@@ -622,9 +651,9 @@ class _FoodSearchList extends ConsumerWidget {
               return SingleChildScrollView(
                 child: SportEmptyState(
                   iconWidget: InkIcon(
-                    InkGlyph.search,
+                    InkGlyph.searchLens,
                     size: 48,
-                    color: foodUtilityIconColor(context),
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   title: l10n.noFoodFound,
                   actionLabel: l10n.editKeywords,
@@ -647,5 +676,46 @@ class _FoodSearchList extends ConsumerWidget {
             );
           },
         );
+  }
+}
+
+/// The 「每日营养参考」 icon beside the resting search icon. Fades out (and
+/// stops taking taps or focus) while the search box is open over it.
+class _NutrientRefButton extends StatelessWidget {
+  const _NutrientRefButton({required this.hidden});
+
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return AnimatedOpacity(
+      opacity: hidden ? 0 : 1,
+      duration: still ? Duration.zero : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      child: IgnorePointer(
+        ignoring: hidden,
+        child: ExcludeFocus(
+          excluding: hidden,
+          child: Center(
+            child: IconButton(
+              key: const ValueKey('food-nutrient-ref'),
+              tooltip: context.l10n.nutrientRef,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(
+                width: ExpandingSearch.collapsedWidth,
+                height: ExpandingSearch.collapsedWidth,
+              ),
+              icon: InkIcon(
+                InkGlyph.dailyNutrition,
+                size: _foodHeaderIconSize,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              onPressed: () => showNutrientReferenceSheet(context),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
