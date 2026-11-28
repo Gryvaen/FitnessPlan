@@ -30,7 +30,7 @@ cd android && JAVA_HOME=~/development/jdk-21 ./gradlew :app:testDebugUnitTest
 ## 第一次运行
 
 ```bash
-git clone https://github.com/Gryvaen/FitnessPlan.git
+git clone https://github.com/obsexion/FitnessPlan.git
 cd FitnessPlan
 flutter pub get        # 同时会按 l10n.yaml 生成多语言代码
 flutter analyze

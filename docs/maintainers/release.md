@@ -3,8 +3,8 @@
 这份文档讲怎么发布新版本：一次性的准备工作、一键发版脚本、中途失败后怎么续上，以及 GitHub 和 Gitee 两边的特殊情况。发版前看。
 
 发布的内容是 Android APK，同时发到两个地方：
-- GitHub：`Gryvaen/FitnessPlan`（仓库的 `origin`）
-- Gitee：`Gryvaen/FitnessPlan`（给中国大陆用户的下载源）
+- GitHub：`obsexion/FitnessPlan`（仓库的 `origin`）
+- Gitee：`obsexionx/FitnessPlan`（给中国大陆用户的下载源）
 
 应用内更新会同时读取两边，见 [features.md](features.md#应用内更新)。
 
@@ -45,10 +45,23 @@
 | 保存说明 | 把说明复制到 `dist/release-notes-v2.6.2.md`。重跑时必须用完全相同的说明 |
 | 改版本 | `pubspec.yaml` 改成 `2.6.2+(N+1)`，提交 `chore(release): 发布 2.6.2`，打附注 tag `v2.6.2` |
 | 构建 | 运行 `tool/release/build_release_apk.sh`：分析、测试、构建四个 APK 和清单 |
-| 推送 | 把 `main` 和 tag 推到 GitHub 和 Gitee。Gitee 默认走 SSH（`git@gitee.com:Gryvaen/FitnessPlan.git`，用 `~/.ssh/config` 里为 gitee.com 配的专用密钥），因为 Gitee 拒绝用这个账号的令牌做 HTTPS 推送；设置 `RELEASE_GITEE_URL` 为 https 地址时，仍按旧方式通过 `GIT_ASKPASS` 传令牌，令牌不会出现在 URL 里 |
+| 推送 | 把 `main` 和 tag 推到 GitHub 和 Gitee。Gitee 默认走 SSH（`git@gitee.com:obsexionx/FitnessPlan.git`，用 `~/.ssh/config` 里为 gitee.com 配的专用密钥），因为 Gitee 拒绝用这个账号的令牌做 HTTPS 推送；设置 `RELEASE_GITEE_URL` 为 https 地址时，仍按旧方式通过 `GIT_ASKPASS` 传令牌，令牌不会出现在 URL 里 |
 | 发布 | 运行 `publish_release.py`，上传到两边并逐个校验 |
 
 **测试或构建失败时，什么都不会推送出去。**
+
+## 卡卡的动画包
+
+卡卡的动画不打进 APK，App 按需从 `kPetPackTag`（`lib/data/pet/pet_clips.dart`，目前是 `pet-assets-v1`）这个发布下载。动画有变化时：
+
+1. `python3 -I tool/pet_clips.py` 重新生成 `build/pet_packs/` 和清单 `pet_clip_manifest.dart`。
+2. 已发布的包内容不能改：动画变了就把 `kPetPackTag` 改成新的（如 `pet-assets-v2`），随 App 一起发版。
+3. **在发 App 之前**上传动画包，这样 GitHub 上标记为最新的仍是 App 的发布：
+   ```bash
+   GITHUB_TOKEN="$(gh auth token)" GITEE_TOKEN="$(<~/.config/fitnessplan/gitee_token)" \
+     python3 tool/release/publish_pet_packs.py
+   ```
+   脚本会先核对每个文件的哈希是否和清单一致，再上传并逐个校验；可以重复执行。
 
 ## 失败后怎么办
 
@@ -105,7 +118,7 @@ Gitee 上缺少通用包没有关系：清单里仍然列着它，应用不会�
 - 两边的 `main` 和 tag 都指向发布提交：
   ```bash
   git ls-remote origin refs/heads/main refs/tags/v2.6.2
-  git ls-remote https://gitee.com/Gryvaen/FitnessPlan.git refs/heads/main 'refs/tags/v2.6.2*'
+  git ls-remote https://gitee.com/obsexionx/FitnessPlan.git refs/heads/main 'refs/tags/v2.6.2*'
   ```
 - 在一台装着旧版本的手机上，到「我的 → 检查更新」，确认能看到新版本，并且能下载安装。
 - 保留好 `dist/symbols/`，以后要用它还原崩溃堆栈。

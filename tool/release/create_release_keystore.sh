@@ -41,7 +41,7 @@ cat >"$PROPS" <<EOF
 storePassword=$PASS
 keyPassword=$PASS
 keyAlias=$ALIAS
-storeFile=upload-keystore.jks
+storeFile=../upload-keystore.jks
 EOF
 
 chmod 600 "$PROPS" "$KEYSTORE"

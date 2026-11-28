@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Gryvaen/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/Gryvaen/FitnessPlan?include_prereleases&style=flat-square&color=0F6E6B" alt="Release"></a>
+  <a href="https://github.com/obsexion/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/obsexion/FitnessPlan?include_prereleases&style=flat-square&color=0F6E6B" alt="Release"></a>
   <img src="https://img.shields.io/badge/platform-Android-0F6E6B?style=flat-square&logo=android&logoColor=white" alt="Platform: Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Personal%20Free%20%2F%20Commercial%20Paid-0F6E6B?style=flat-square" alt="License"></a>
 </p>
@@ -113,7 +113,7 @@ Meals, weight, workouts, and preferences stay on the device. You can export a ba
 
 ## Download
 
-Download an APK from [GitHub Releases](https://github.com/Gryvaen/FitnessPlan/releases) or [Gitee Releases](https://gitee.com/Gryvaen/FitnessPlan/releases). Try Gitee when GitHub is unreachable. Most phones want `FitnessPlan-*-android-arm64-v8a.apk`.
+Download an APK from [GitHub Releases](https://github.com/obsexion/FitnessPlan/releases) or [Gitee Releases](https://gitee.com/obsexionx/FitnessPlan/releases). Try Gitee when GitHub is unreachable. Most phones want `FitnessPlan-*-android-arm64-v8a.apk`.
 
 If an older version cannot reach GitHub, install a version with dual-source updates manually. After that, the update dialog lets you choose Automatic, Gitee, or GitHub.
 

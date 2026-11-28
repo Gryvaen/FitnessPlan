@@ -21,8 +21,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-GITHUB_REPO="Gryvaen/FitnessPlan"
-GITEE_REPO="Gryvaen/FitnessPlan"
+GITHUB_REPO="obsexion/FitnessPlan"
+GITEE_REPO="obsexionx/FitnessPlan"
 BRANCH="main"
 # Overridable only to rehearse the flow against local bare repositories.
 GITHUB_REMOTE="${RELEASE_GITHUB_REMOTE:-origin}"

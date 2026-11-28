@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-const kGithubOwner = 'Gryvaen';
+const kGithubOwner = 'obsexion';
 const kGithubRepo = 'FitnessPlan';
 
 /// Native side of the update download: hands the APK URL to Android's
@@ -28,7 +28,7 @@ const kReleasePageSize = 5;
 
 const kOctetStream = 'application/octet-stream';
 
-const kGiteeRepo = 'Gryvaen/FitnessPlan';
+const kGiteeRepo = 'obsexionx/FitnessPlan';
 
 /// Gitee rejects release attachments over this size, so the publish script
 /// skips them there (tool/release/publish_release.py GITEE_MAX_ASSET_BYTES).

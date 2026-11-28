@@ -7,18 +7,18 @@
 
 <p>
   <strong>Your offline fitness & nutrition companion.</strong><br>
-  本地记录饮食、训练与身体数据。减脂时，把热量缺口变成修仙境界。
+  本地记录饮食、训练与身体数据。减脂时，把热量缺口喂给宠物卡卡。
 </p>
 
 <p>
-  <a href="https://github.com/Gryvaen/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/Gryvaen/FitnessPlan?include_prereleases&style=flat-square&color=0F6E6B" alt="Release"></a>
+  <a href="https://github.com/obsexion/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/obsexion/FitnessPlan?include_prereleases&style=flat-square&color=0F6E6B" alt="Release"></a>
   <img src="https://img.shields.io/badge/platform-Android-0F6E6B?style=flat-square&logo=android&logoColor=white" alt="Platform: Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Personal%20Free%20%2F%20Commercial%20Paid-0F6E6B?style=flat-square" alt="License"></a>
 </p>
 
 <p>
   <a href="#功能">功能</a> ·
-  <a href="#修仙境界">修仙境界</a> ·
+  <a href="#宠物卡卡">宠物卡卡</a> ·
   <a href="#下载安装">下载</a>
   &nbsp;|&nbsp;
   <b>中文</b> · <a href="./README_EN.md">English</a>
@@ -30,7 +30,7 @@
     <td align="center"><img src="./design/display/food.png" width="150" alt="食材分类"><br><sub><b>食材</b></sub></td>
     <td align="center"><img src="./design/display/exercise.png" width="150" alt="动作库"><br><sub><b>训练</b></sub></td>
     <td align="center"><img src="./design/display/body.png" width="150" alt="体重曲线"><br><sub><b>身体</b></sub></td>
-    <td align="center"><img src="./design/display/me.png" width="150" alt="我的：修仙境界、档案与工具"><br><sub><b>我的</b></sub></td>
+    <td align="center"><img src="./design/display/me.png" width="150" alt="我的：卡卡、档案与工具"><br><sub><b>我的</b></sub></td>
   </tr>
 </table>
 
@@ -61,37 +61,41 @@
       体重曲线、体脂百分比，以及最近几次体重几乎不动时的平台期提示。步数来自 Health Connect / HealthKit；安卓没有权限时，回退到手机传感器。
     </td>
     <td width="50%" valign="top">
-      <h3>☯️ 修仙</h3>
-      减脂时，累计的热量缺口会变成境界，而不只是一行越来越小的数字。
+      <h3>🦊 卡卡</h3>
+      减脂时，累计的热量缺口喂卡卡长大，而不只是一行越来越小的数字。维持时换成一架阴阳天秤，平衡的日子越多，心境越高。
     </td>
   </tr>
 </table>
 
-## 修仙境界
+## 宠物卡卡
 
 减脂不该只剩下表格。
 
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="./assets/cultivation/realms/lianqi_1.jpg" width="100" alt="练气"><br><b>练气</b></td>
+    <td align="center"><img src="./assets/pet/egg/still.png" width="80" alt="蛋"><br><b>蛋</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/zhuji_1.jpg" width="100" alt="筑基"><br><b>筑基</b></td>
+    <td align="center"><img src="./assets/pet/baby/lv01/still.png" width="80" alt="团子"><br><b>团子</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/jiedan_1.jpg" width="100" alt="结丹"><br><b>结丹</b></td>
+    <td align="center"><img src="./assets/pet/child/lv01/still.png" width="80" alt="奶狐"><br><b>奶狐</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/yuanying_1.jpg" width="100" alt="元婴"><br><b>元婴</b></td>
+    <td align="center"><img src="./assets/pet/teen/lv01/still.png" width="80" alt="野崽"><br><b>野崽</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/huashen.jpg" width="100" alt="化神"><br><b>化神</b></td>
+    <td align="center"><img src="./assets/pet/youth/lv01/still.png" width="80" alt="疾风"><br><b>疾风</b></td>
+    <td align="center">→</td>
+    <td align="center"><img src="./assets/pet/adult/lv01/still.png" width="80" alt="火尾"><br><b>火尾</b></td>
   </tr>
 </table>
 
 <b>7,700 kcal → 1 kg</b>
 </div>
 
-这套境界只在减脂目标下完整可用。增肌和维持能打开入口，里面仍是占位。
+减脂时，步数和饮食攒下的热量缺口就是卡卡的口粮。累计 1,000 kcal 破壳，之后团子、奶狐、野崽、疾风各 9 级，攒到 40 kg 长成火尾。
 
-日历中可标记放纵日或休息日；新标记正常计入步数和饮食修行贡献，放纵日可选择扣减 kcal。旧标记在重新编辑前保留原有修行规则。休息日可逐日选择是否延后碳循环。
+维持时换成一架阴阳天秤：从进入维持那天起按天结算，摄入减去 TDEE 和步数消耗，亏的放左盘，盈的放右盘。单日净值在 TDEE 的 ±10%（至少 150 kcal）以内算平衡日，平衡日越多，心境越高。增肌的玩法还在打磨中。
+
+日历中可标记放纵日或休息日；新标记正常计入步数和饮食，放纵日可选择扣减 kcal。旧标记在重新编辑前保留原有规则。休息日可逐日选择是否延后碳循环。
 
 > [!NOTE]
 > 均衡、碳水循环和碳水递减会按日给出目标。这些数字是给一般健康成年人的自助估算，不是临床处方。
@@ -113,14 +117,15 @@
 
 ## 下载安装
 
-从 [GitHub Releases](https://github.com/Gryvaen/FitnessPlan/releases) 或 [Gitee Releases](https://gitee.com/Gryvaen/FitnessPlan/releases) 下载 APK，大陆网络可优先尝试 Gitee。大多数真机用 `FitnessPlan-*-android-arm64-v8a.apk`。
+从 [GitHub Releases](https://github.com/obsexion/FitnessPlan/releases) 或 [Gitee Releases](https://gitee.com/obsexionx/FitnessPlan/releases) 下载 APK，大陆网络可优先尝试 Gitee。大多数真机用 `FitnessPlan-*-android-arm64-v8a.apk`。
 
 
 ## 路线图
 
-- [x] 减脂修仙：练气 → 筑基 → 结丹 → 元婴 → 化神
+- [x] 减脂养卡卡：蛋 → 团子 → 奶狐 → 野崽 → 疾风 → 火尾
+- [x] 维持：阴阳天秤与心境
 - [x] 本地饮食、训练、身体记录，以及 Android Release
-- [ ] 增肌、维持的境界玩法（入口在，内容仍是占位）
+- [ ] 增肌玩法（入口在，内容仍是占位）
 
 ## 赞助
 

@@ -57,7 +57,7 @@ def cleanup(platform, tag, keep=3):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tag', required=True)
-    parser.add_argument('--repo', default='Gryvaen/FitnessPlan')
+    parser.add_argument('--repo', default='obsexionx/FitnessPlan')
     parser.add_argument('--keep', type=int, default=3)
     args = parser.parse_args()
     token = os.environ.get('GITEE_TOKEN')
