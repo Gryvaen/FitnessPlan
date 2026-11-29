@@ -7,6 +7,7 @@ import '../data/repositories/goal_history_repository.dart';
 import '../data/repositories/goal_schedule_repository.dart';
 import 'core_providers.dart';
 import 'pet_providers.dart';
+import 'pet_sound_providers.dart';
 import 'meal_providers.dart';
 import 'goal_history_providers.dart';
 import 'goal_schedule_providers.dart';
@@ -53,6 +54,7 @@ Future<void> clearUserData(ProviderReader read) async {
     ).remove(DataBackupRepository.importedOnDayKey),
     read(sharedPreferencesProvider).remove(GoalScheduleRepository.key),
     read(sharedPreferencesProvider).remove(GoalHistoryRepository.key),
+    read(sharedPreferencesProvider).remove(PetSoundEnabled.key),
   ]);
   await read(profileProvider.notifier).clear();
   reloadPrefsBackedState(read);
@@ -93,5 +95,6 @@ void reloadPrefsBackedState(ProviderReader read) {
   read(petLedgerProvider.notifier).reload();
   read(maintainLedgerProvider.notifier).reload();
   read(pendingGoalSwitchProvider.notifier).reload();
+  read(petSoundEnabledProvider.notifier).reload();
   read(goalPeriodsProvider.notifier).reload();
 }

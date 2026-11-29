@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -15,6 +16,10 @@ abstract class PetClipSource {
   Map<PetClip, PetClipInfo> get clips;
 
   Future<Uint8List> load(PetClip clip);
+
+  /// 片段声音的位置：本地文件的绝对路径，或者包内素材（`assets/` 开头）；
+  /// 这一段没有声音时为 null。
+  String? audioPath(PetClip clip);
 }
 
 class _BundledClipSource implements PetClipSource {
@@ -30,6 +35,10 @@ class _BundledClipSource implements PetClipSource {
     final data = await rootBundle.load(petClipAsset(stage, level, clip));
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
+
+  // 安装包不带声音（动画都在下载包里）。
+  @override
+  String? audioPath(PetClip clip) => null;
 }
 
 class _FileClipSource implements PetClipSource {
@@ -44,6 +53,38 @@ class _FileClipSource implements PetClipSource {
   @override
   Future<Uint8List> load(PetClip clip) =>
       File('${dir.path}/${petPackFileName(stage, level, clip)}').readAsBytes();
+
+  @override
+  String? audioPath(PetClip clip) => clips[clip]?.audio == null
+      ? null
+      : '${dir.path}/${petPackAudioFileName(stage, level, clip)}';
+}
+
+/// debug / profile 版 APK 里直接带着的全部动画包（见
+/// android/app/build.gradle.kts 的 copyPetPacksDev）。
+const kPetDevPackDir = 'assets/pet_packs';
+
+class _DevPackSource implements PetClipSource {
+  _DevPackSource(this.bundle, this.stage, this.level, this.clips);
+
+  final AssetBundle bundle;
+  final PetStage stage;
+  final int level;
+  @override
+  final Map<PetClip, PetClipInfo> clips;
+
+  @override
+  Future<Uint8List> load(PetClip clip) async {
+    final data = await bundle.load(
+      '$kPetDevPackDir/${petPackFileName(stage, level, clip)}',
+    );
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  }
+
+  @override
+  String? audioPath(PetClip clip) => clips[clip]?.audio == null
+      ? null
+      : '$kPetDevPackDir/${petPackAudioFileName(stage, level, clip)}';
 }
 
 /// 动画包：安装包不带任何动画片段（只有静态图），各级片段要用户同意后，按
@@ -54,8 +95,10 @@ class PetPackRepository {
     this.client,
     Future<Directory> Function()? rootDir,
     List<Uri Function(String file)>? sources,
+    AssetBundle? devBundle,
   }) : _rootDir = rootDir ?? _defaultRoot,
-       _sources = sources ?? defaultSources;
+       _sources = sources ?? defaultSources,
+       _devBundle = devBundle ?? (kReleaseMode ? null : rootBundle);
 
   static Future<Directory> _defaultRoot() async =>
       Directory('${(await getApplicationSupportDirectory()).path}/pet');
@@ -79,6 +122,24 @@ class PetPackRepository {
   final Future<Directory> Function() _rootDir;
   final List<Uri Function(String file)> _sources;
 
+  final AssetBundle? _devBundle;
+  Future<bool>? _devBundled;
+
+  /// debug / profile 版是否带着动画包（看最小的一个文件在不在）。带着就
+  /// 直接从包里读，不下载、也不问。
+  Future<bool> _hasDevPacks() => _devBundled ??= () async {
+    final bundle = _devBundle;
+    final files = petPackFiles(PetStage.baby);
+    if (bundle == null || files.isEmpty) return false;
+    final probe = files.reduce((a, b) => a.bytes <= b.bytes ? a : b);
+    try {
+      final data = await bundle.load('$kPetDevPackDir/${probe.fileName}');
+      return data.lengthInBytes == probe.bytes;
+    } catch (_) {
+      return false;
+    }
+  }();
+
   /// 正在下载的时期（避免重复下载）。
   final _inFlight = <PetStage, Future<bool>>{};
 
@@ -86,14 +147,12 @@ class PetPackRepository {
     '${(await _rootDir()).path}/$kPetPackTag/${stage.folder}_$level',
   );
 
-  Future<File> _file(PetStage stage, int level, PetClip clip) async => File(
-    '${(await _levelDir(stage, level)).path}/'
-    '${petPackFileName(stage, level, clip)}',
-  );
+  Future<File> _file(PetPackFile f) async =>
+      File('${(await _levelDir(f.stage, f.level)).path}/${f.fileName}');
 
   Future<bool> _present(PetPackFile f) async {
-    final file = await _file(f.stage, f.level, f.clip);
-    return await file.exists() && await file.length() == f.info.bytes;
+    final file = await _file(f);
+    return await file.exists() && await file.length() == f.bytes;
   }
 
   /// 这一级能播放的片段来源；还没下载、或这一级没有动画时为 null。
@@ -103,21 +162,23 @@ class PetPackRepository {
     if (petClipsBundled(stage, level)) {
       return _BundledClipSource(stage, level, clips);
     }
-    for (final clip in clips.keys) {
-      if (!await _present(PetPackFile(stage, level, clip, clips[clip]!))) {
-        return null;
-      }
+    if (await _hasDevPacks()) {
+      return _DevPackSource(_devBundle!, stage, level, clips);
+    }
+    for (final f in petPackFiles(stage).where((f) => f.level == level)) {
+      if (!await _present(f)) return null;
     }
     return _FileClipSource(await _levelDir(stage, level), stage, level, clips);
   }
 
   /// 这个时期还差多少字节没下载（0 = 已经齐了，或者根本没有动画包）。
   Future<int> missingBytes(PetStage stage) async {
+    if (await _hasDevPacks()) return 0;
     final files = petPackFiles(stage);
     final present = await Future.wait(files.map(_present));
     var total = 0;
     for (var i = 0; i < files.length; i++) {
-      if (!present[i]) total += files[i].info.bytes;
+      if (!present[i]) total += files[i].bytes;
     }
     return total;
   }
@@ -140,26 +201,23 @@ class PetPackRepository {
     PetStage stage,
     void Function(int done, int total)? onProgress,
   ) async {
+    if (await _hasDevPacks()) return true;
     final files = petPackFiles(stage);
-    final total = files.fold<int>(0, (s, f) => s + f.info.bytes);
+    final total = files.fold<int>(0, (s, f) => s + f.bytes);
     var done = 0;
     final client = this.client ?? http.Client();
     try {
       for (final f in files) {
         if (!await _present(f)) {
-          final file = await _file(f.stage, f.level, f.clip);
+          final file = await _file(f);
           await file.parent.create(recursive: true);
-          final bytes = await _fetch(
-            client,
-            file.uri.pathSegments.last,
-            f.info,
-          );
+          final bytes = await _fetch(client, f);
           if (bytes == null) return false;
           final tmp = File('${file.path}.part');
           await tmp.writeAsBytes(bytes, flush: true);
           await tmp.rename(file.path);
         }
-        done += f.info.bytes;
+        done += f.bytes;
         onProgress?.call(done, total);
       }
       return true;
@@ -170,18 +228,14 @@ class PetPackRepository {
     }
   }
 
-  Future<Uint8List?> _fetch(
-    http.Client client,
-    String name,
-    PetClipInfo info,
-  ) async {
+  Future<Uint8List?> _fetch(http.Client client, PetPackFile f) async {
     for (final source in _sources) {
       try {
-        final res = await client.get(source(name)).timeout(timeout);
+        final res = await client.get(source(f.fileName)).timeout(timeout);
         if (res.statusCode != 200) continue;
         final bytes = res.bodyBytes;
-        if (bytes.length != info.bytes) continue;
-        if (sha256.convert(bytes).toString() != info.sha256) continue;
+        if (bytes.length != f.bytes) continue;
+        if (sha256.convert(bytes).toString() != f.sha256) continue;
         return bytes;
       } catch (_) {
         continue;

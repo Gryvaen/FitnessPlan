@@ -137,6 +137,8 @@ class DataBackupRepository {
     'step_service_user_choice_set',
     // 动画包下在这台手机上：换手机恢复备份后要重新询问。
     'pet_pack_consent',
+    // 开不开声音看这台手机的使用场合。
+    'pet_sound_enabled',
   };
 
   String _stamp() {

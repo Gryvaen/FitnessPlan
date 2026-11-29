@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/pet/pet_clips.dart';
 import '../../domain/pet.dart';
 import '../../providers/pet_providers.dart';
+import '../../providers/pet_sound_providers.dart';
 import 'pet_clip_player.dart';
 
 const kPetPaperColor = Color(0xFFF5EFE5);
@@ -76,7 +77,18 @@ class PetView extends ConsumerWidget {
                 source: source,
                 still: still,
                 entry: entry,
-                onClipStart: onClipStart,
+                onClipStart: (clip) {
+                  // 片段自己的声音（可灵原片里的）；没开声音时 PetSound
+                  // 什么都不做。
+                  final audio = source.audioPath(clip);
+                  if (audio != null) {
+                    final sound = ref.read(petSoundProvider);
+                    audio.startsWith('assets/')
+                        ? sound.asset(audio)
+                        : sound.file(audio);
+                  }
+                  onClipStart?.call(clip);
+                },
               ),
             );
     }

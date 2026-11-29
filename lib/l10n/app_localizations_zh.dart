@@ -4185,4 +4185,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get petPackRetry => '动画没下完，点一下重试';
+
+  @override
+  String get petSoundTurnOn => '打开动画音效';
+
+  @override
+  String get petSoundTurnOff => '关闭动画音效';
 }

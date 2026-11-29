@@ -116,6 +116,8 @@ enum InkGlyph {
   recordScope,
   recordCharts,
   experienceQuotes,
+  speaker,
+  speakerOff,
 }
 
 class InkIcon extends StatelessWidget {
@@ -226,6 +228,7 @@ extension InkGlyphAssetName on InkGlyph {
     InkGlyph.recordScope => 'record-scope',
     InkGlyph.recordCharts => 'record-charts',
     InkGlyph.experienceQuotes => 'experience-quotes',
+    InkGlyph.speakerOff => 'speaker-off',
     InkGlyph.expand => 'expand-more',
     InkGlyph.collapse => 'expand-less',
     _ => name,
@@ -669,7 +672,9 @@ class _InkIconPainter extends CustomPainter {
           InkGlyph.dailyNutrition ||
           InkGlyph.recordScope ||
           InkGlyph.recordCharts ||
-          InkGlyph.experienceQuotes:
+          InkGlyph.experienceQuotes ||
+          InkGlyph.speaker ||
+          InkGlyph.speakerOff:
         break;
       case InkGlyph.remove:
         break;

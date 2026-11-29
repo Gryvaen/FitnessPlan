@@ -14,6 +14,9 @@ class PetMemory {
   static const fedKey = 'pet_last_fed_day';
   static const actionKey = 'pet_last_action';
 
+  /// 上次进主页时卡卡的等级：再进来时等级更高就响一声「升级」。
+  static const heardLevelKey = 'pet_heard_level';
+
   /// 只属于这台手机（动画包下在这台手机上），不进备份，见
   /// DataBackupRepository.isDeviceLocalPrefKey。
   static const packConsentKey = 'pet_pack_consent';
@@ -43,6 +46,10 @@ class PetMemory {
     if (clip == PetClip.eat) await _prefs.setString(fedKey, _day(day));
   }
 
+  int? get heardLevel => _prefs.getInt(heardLevelKey);
+
+  Future<void> setHeardLevel(int level) => _prefs.setInt(heardLevelKey, level);
+
   /// 还没问过时为 null。
   PetPackConsent? get packConsent {
     final raw = _prefs.getString(packConsentKey);
@@ -59,5 +66,6 @@ class PetMemory {
   Future<void> clear() async {
     await _prefs.remove(fedKey);
     await _prefs.remove(actionKey);
+    await _prefs.remove(heardLevelKey);
   }
 }

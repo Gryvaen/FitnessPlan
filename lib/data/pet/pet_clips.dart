@@ -16,14 +16,22 @@ const kPetGroundFraction = 0.80;
 /// 时换一个新标签，旧版本 App 仍能下载旧标签。
 const kPetPackTag = 'pet-assets-v1';
 
-/// 一个片段：帧数、总时长、文件字节数与 sha256。
+/// 一个片段：帧数、总时长、文件字节数与 sha256；一次性片段还带着可灵原片
+/// 的声音（字节数, sha256）。
 class PetClipInfo {
-  const PetClipInfo(this.frames, this.ms, this.bytes, this.sha256);
+  const PetClipInfo(
+    this.frames,
+    this.ms,
+    this.bytes,
+    this.sha256, {
+    this.audio,
+  });
 
   final int frames;
   final int ms;
   final int bytes;
   final String sha256;
+  final (int, String)? audio;
 
   Duration get duration => Duration(milliseconds: ms);
 }
@@ -40,6 +48,9 @@ String petStillAsset(PetStage stage, int stageLevel) => switch (stage) {
 };
 
 const kPetEggGlowAsset = '$kPetAssetDir/egg/glow.png';
+
+/// 升级时的一声磬（tool/pet_clips.py 合成）。
+const kPetLevelUpSound = '$kPetAssetDir/level_up.m4a';
 
 /// 静态图里卡卡所占的区域（画布比例）。英雄卡和图鉴据此把卡卡裁到画面中央。
 Rect petStillBox(PetStage stage, int stageLevel) {
@@ -68,24 +79,48 @@ String petClipAsset(PetStage stage, int stageLevel, PetClip clip) =>
 String petPackFileName(PetStage stage, int stageLevel, PetClip clip) =>
     '${stage.folder}_${_lv(stageLevel)}_${clip.fileName}.webp';
 
-/// 动画包里的一个文件（不在安装包里、需要下载的片段）。
+/// 片段声音在下载包里的文件名。
+String petPackAudioFileName(PetStage stage, int stageLevel, PetClip clip) =>
+    '${stage.folder}_${_lv(stageLevel)}_${clip.fileName}.m4a';
+
+/// 动画包里的一个文件（不在安装包里、需要下载的片段画面或声音）。
 class PetPackFile {
-  const PetPackFile(this.stage, this.level, this.clip, this.info);
+  const PetPackFile(
+    this.stage,
+    this.level,
+    this.clip,
+    this.info, {
+    this.audio = false,
+  });
 
   final PetStage stage;
   final int level;
   final PetClip clip;
   final PetClipInfo info;
+
+  /// 这是片段的声音（否则是画面）。
+  final bool audio;
+
+  String get fileName => audio
+      ? petPackAudioFileName(stage, level, clip)
+      : petPackFileName(stage, level, clip);
+
+  int get bytes => audio ? info.audio!.$1 : info.bytes;
+
+  String get sha256 => audio ? info.audio!.$2 : info.sha256;
 }
 
-/// 某个时期需要下载的全部片段（按级、按片段排好）。
+/// 某个时期需要下载的全部文件（按级、按片段排好，声音紧跟画面）。
 List<PetPackFile> petPackFiles(PetStage stage) => [
   for (var l = 1; l <= kPetLevelsPerStage; l++)
     if (!petClipsBundled(stage, l))
-      for (final e in petClipsFor(stage, l).entries)
+      for (final e in petClipsFor(stage, l).entries) ...[
         PetPackFile(stage, l, e.key, e.value),
+        if (e.value.audio != null)
+          PetPackFile(stage, l, e.key, e.value, audio: true),
+      ],
 ];
 
 /// 某个时期动画包的总字节数（0 = 这个时期还没有动画包）。
 int petPackBytes(PetStage stage) =>
-    petPackFiles(stage).fold(0, (s, f) => s + f.info.bytes);
+    petPackFiles(stage).fold(0, (s, f) => s + f.bytes);

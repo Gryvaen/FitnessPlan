@@ -71,6 +71,26 @@ flutter {
     source = "../.."
 }
 
+// debug / profile 版直接带上全部动画包（tool/pet_clips.py 生成的
+// build/pet_packs/），本地调试不用再下载或 adb 推送。放在 APK 的
+// flutter_assets/assets/pet_packs/ 下，Dart 端用 rootBundle 读得到，见
+// PetPackRepository。release 版不带，仍然按需下载。
+val petPacksDir = rootProject.file("../build/pet_packs")
+val petPacksDevAssets = layout.buildDirectory.dir("petPacksDevAssets").get().asFile
+val copyPetPacksDev = tasks.register<Sync>("copyPetPacksDev") {
+    from(petPacksDir) {
+        include("*.webp", "*.m4a")
+    }
+    into(petPacksDevAssets.resolve("flutter_assets/assets/pet_packs"))
+}
+android.sourceSets.getByName("debug").assets.srcDir(petPacksDevAssets)
+android.sourceSets.maybeCreate("profile").assets.srcDir(petPacksDevAssets)
+tasks.configureEach {
+    if (name == "mergeDebugAssets" || name == "mergeProfileAssets") {
+        dependsOn(copyPetPacksDev)
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     testImplementation("junit:junit:4.13.2")

@@ -4335,4 +4335,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petPackRetry => 'Download didn\'t finish — tap to retry';
+
+  @override
+  String get petSoundTurnOn => 'Turn on animation sounds';
+
+  @override
+  String get petSoundTurnOff => 'Turn off animation sounds';
 }

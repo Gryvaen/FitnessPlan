@@ -13,6 +13,9 @@ Output
     assets/pet/<stage>/lvNN/still.png                one per level (37)
     assets/pet/baby/lvNN/<clip>.webp                 levels in BUNDLED_LEVELS (none now)
     build/pet_packs/baby_lvNN_<clip>.webp            every other clip, downloaded on demand
+    build/pet_packs/baby_lvNN_<clip>.m4a             the clip's own Kling sound (one-shot
+                                                     clips only: AUDIO_CLIPS), same pack
+    assets/pet/level_up.m4a                          a soft chime (synthesised) for level ups
                                                      (upload to the release tag
                                                      kPetPackTag in lib/data/pet/pet_clips.dart)
     assets/pet/egg/{still,glow}.png
@@ -45,6 +48,13 @@ SRC_FPS = 24
 QUALITY = 65
 ALPHA_QUALITY = 60    # lossy alpha: ~2x smaller, edges stay soft ink
 GROUND = 0.80
+# Clips that play their Kling sound: the one-shots. The idle family loops all
+# the time and would drone.
+AUDIO_CLIPS = ['act1', 'act2', 'act3', 'act4', 'eat', 'poke', 'sleepy', 'low']
+AUDIO_FADE = 0.03     # s, in and out, against clicks
+# Deterministic AAC (no timestamps / encoder strings), so hashes are stable.
+AAC = ['-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-map_metadata', '-1',
+       '-fflags', '+bitexact', '-flags:a', '+bitexact', '-movflags', '+faststart']
 CLIPS = ['idle', 'idle_go', 'idle_back', 'act1', 'act2', 'act3', 'act4',
          'eat', 'poke', 'sleepy', 'low']
 STAGES = ['baby', 'child', 'teen', 'youth']
@@ -83,8 +93,9 @@ def read_frames(path):
     return data.reshape(-1, h, w, 3)
 
 
-def trim(frames, keep=2, tol=1.2):
-    """Drop the near-still head/tail (the model eases into the fixed frames)."""
+def trim_window(frames, keep=2, tol=1.2):
+    """[start, end) of the frames kept once the near-still head/tail (the
+    model eases into the fixed frames) is dropped."""
     s = [small(f) for f in frames]
     a = 0
     while a < len(s) - 1 and np.abs(s[a + 1] - s[0]).mean() < tol:
@@ -92,7 +103,12 @@ def trim(frames, keep=2, tol=1.2):
     b = len(s) - 1
     while b > 0 and np.abs(s[b - 1] - s[-1]).mean() < tol:
         b -= 1
-    return frames[max(0, a - keep):min(len(frames), b + keep + 1)]
+    return max(0, a - keep), min(len(frames), b + keep + 1)
+
+
+def trim(frames, keep=2, tol=1.2):
+    start, end = trim_window(frames, keep, tol)
+    return frames[start:end]
 
 
 def resample(frames):
@@ -101,14 +117,44 @@ def resample(frames):
     return [frames[i] for i in idx]
 
 
-def encode_clip(src, dst):
-    frames = resample(trim(read_frames(src)))
+def encode_clip(src, dst, audio_dst=None):
+    raw = read_frames(src)
+    start, end = trim_window(raw)
+    frames = resample(raw[start:end])
     imgs = [Image.fromarray(to_rgba(f)).resize((CANVAS, CANVAS), Image.LANCZOS) for f in frames]
     ms = round(1000 / FPS)
     imgs[0].save(dst, save_all=True, append_images=imgs[1:], duration=ms, loop=0,
                  quality=QUALITY, alpha_quality=ALPHA_QUALITY, method=6,
                  minimize_size=True, lossless=False, exact=False)
+    if audio_dst:
+        encode_audio(src, audio_dst, start / SRC_FPS, len(imgs) * ms / 1000)
     return len(imgs), len(imgs) * ms
+
+
+def encode_audio(src, dst, start, seconds):
+    """The clip's own sound over exactly the frames that were kept."""
+    fade_out = max(0.0, seconds - AUDIO_FADE)
+    subprocess.run(
+        ['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-t', f'{seconds:.3f}',
+         '-i', src, '-vn', '-af',
+         f'afade=t=in:d={AUDIO_FADE},afade=t=out:st={fade_out:.3f}:d={AUDIO_FADE}',
+         *AAC, dst], check=True)
+
+
+def build_level_up_chime(dst=f'{OUT}/level_up.m4a', seconds=1.4, rate=44100):
+    """A soft stone-chime (磬): a few inharmonic partials, exponential decay."""
+    t = np.arange(int(seconds * rate)) / rate
+    base = 784.0  # G5
+    wave = np.zeros_like(t)
+    for ratio, amp, decay in [(1.0, 1.0, 2.6), (2.76, 0.45, 4.5), (5.40, 0.18, 7.0),
+                              (1.5, 0.22, 3.2)]:
+        wave += amp * np.sin(2 * np.pi * base * ratio * t) * np.exp(-decay * t)
+    attack = np.minimum(1.0, t / 0.006)
+    wave *= attack
+    wave = (wave / np.abs(wave).max() * 0.5 * 32767).astype(np.int16)
+    subprocess.run(
+        ['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(rate), '-ac', '1',
+         '-i', '-', *AAC, dst], input=wave.tobytes(), check=True)
 
 
 def save_still(rgba, dst):
@@ -190,13 +236,31 @@ def clip_dst(lv, clip):
     return f'{PACKS}/baby_lv{lv:02d}_{clip}.webp'
 
 
+def audio_dst(lv, clip):
+    return clip_dst(lv, clip)[:-len('.webp')] + '.m4a'
+
+
 def _encode_job(job):
     lv, clip = job
     dst = clip_dst(lv, clip)
-    frames, ms = encode_clip(f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4', dst)
+    src = f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4'
+    adst = audio_dst(lv, clip) if clip in AUDIO_CLIPS and has_audio(src) else None
+    frames, ms = encode_clip(src, dst, adst)
     data = open(dst, 'rb').read()
-    print(f'  baby lv{lv:02d} {clip:9s} {frames:3d} frames {len(data) / 1024:6.0f} KB', flush=True)
-    return lv, clip, (frames, ms, len(data), hashlib.sha256(data).hexdigest())
+    audio = None
+    if adst:
+        a = open(adst, 'rb').read()
+        audio = (len(a), hashlib.sha256(a).hexdigest())
+    print(f'  baby lv{lv:02d} {clip:9s} {frames:3d} frames {len(data) / 1024:6.0f} KB'
+          + (f' + {audio[0] / 1024:3.0f} KB sound' if audio else ''), flush=True)
+    return lv, clip, (frames, ms, len(data), hashlib.sha256(data).hexdigest(), audio)
+
+
+def has_audio(src):
+    return bool(subprocess.run(
+        ['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries',
+         'stream=index', '-of', 'csv=p=0', src],
+        check=True, capture_output=True, text=True).stdout.strip())
 
 
 def build_clips():
@@ -206,7 +270,7 @@ def build_clips():
         # Clips of downloaded levels must not linger in the bundle.
         d = f'{OUT}/baby/lv{lv:02d}'
         for f in os.listdir(d):
-            if f.endswith('.webp'):
+            if f.endswith(('.webp', '.m4a')):
                 os.remove(f'{d}/{f}')
         for clip in CLIPS:
             if os.path.exists(f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4'):
@@ -245,7 +309,8 @@ def write_manifest(manifest):
         '',
         "part of 'pet_clips.dart';",
         '',
-        '/// Clips per baby level: clip → (frames, total ms, bytes, sha256).',
+        '/// Clips per baby level: clip → (frames, total ms, bytes, sha256, and',
+        '/// the sound as (bytes, sha256) for the one-shot clips).',
         f'const Set<int> _kBundledBabyLevels = {{{", ".join(map(str, sorted(BUNDLED_LEVELS)))}}};',
         '',
         'const Map<int, Map<PetClip, PetClipInfo>> _kBabyClips = {',
@@ -254,8 +319,9 @@ def write_manifest(manifest):
         lines.append(f'  {lv}: {{')
         for clip in CLIPS:
             if clip in found:
-                frames, ms, size, sha = found[clip]
-                lines.append(f"    PetClip.{camel(clip)}: PetClipInfo({frames}, {ms}, {size}, '{sha}'),")
+                frames, ms, size, sha, audio = found[clip]
+                extra = f", audio: ({audio[0]}, '{audio[1]}')" if audio else ''
+                lines.append(f"    PetClip.{camel(clip)}: PetClipInfo({frames}, {ms}, {size}, '{sha}'{extra}),")
         lines.append('  },')
     lines.append('};')
     lines += ['', '/// Ink box of each still (canvas fractions: left, top, right, bottom).',
@@ -275,6 +341,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     build_stills()
     build_egg()
+    build_level_up_chime()
     if '--stills-only' not in sys.argv:
         write_manifest(build_clips())
     for stage in ['egg'] + STAGES + ['adult']:

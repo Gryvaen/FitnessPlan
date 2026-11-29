@@ -1,6 +1,7 @@
 export 'app_update_providers.dart';
 export 'core_providers.dart';
 export 'pet_providers.dart';
+export 'pet_sound_providers.dart';
 export 'day_clock_providers.dart';
 export 'day_marker_providers.dart';
 export 'diet_strategy_providers.dart';

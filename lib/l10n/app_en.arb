@@ -2794,5 +2794,7 @@
   "@petPackDownload": {"placeholders": {"mb": {"type": "String"}}},
   "petPackDownloading": "Downloading animations {percent}%",
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
-  "petPackRetry": "Download didn't finish — tap to retry"
+  "petPackRetry": "Download didn't finish — tap to retry",
+  "petSoundTurnOn": "Turn on animation sounds",
+  "petSoundTurnOff": "Turn off animation sounds"
 }

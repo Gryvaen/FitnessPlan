@@ -7454,6 +7454,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download didn\'t finish — tap to retry'**
   String get petPackRetry;
+
+  /// No description provided for @petSoundTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on animation sounds'**
+  String get petSoundTurnOn;
+
+  /// No description provided for @petSoundTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off animation sounds'**
+  String get petSoundTurnOff;
 }
 
 class _AppLocalizationsDelegate

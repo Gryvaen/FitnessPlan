@@ -34,7 +34,8 @@ def tag_from_source():
 def pack_files(directory):
     manifest = Path('lib/data/pet/pet_clip_manifest.dart').read_text(encoding='utf-8')
     wanted = set(re.findall(r"'([0-9a-f]{64})'", manifest))
-    paths = sorted(directory.glob('*.webp'))
+    # Clips and their sounds (.m4a) both live in the pack.
+    paths = sorted([*directory.glob('*.webp'), *directory.glob('*.m4a')])
     if not paths:
         raise ValueError(f'No packs in {directory}; run tool/pet_clips.py first')
     have = {digest(p): p for p in paths}

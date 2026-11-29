@@ -21,6 +21,7 @@ import 'balance_scale.dart';
 import 'goal_theme.dart';
 import 'pet_clip_player.dart';
 import 'pet_labels.dart';
+import 'pet_sound_toggle.dart';
 import 'pet_view.dart';
 
 part 'maintain_home.dart';
@@ -85,6 +86,17 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
   }
 
   void _toggle() => setState(() => _collapsed = !_collapsed);
+
+  /// 比上次进来时升了级：响一声磬。第一次进来只记下等级。
+  void _checkLevelUp(PetGrowth growth) {
+    final memory = _memory;
+    if (memory == null) return;
+    final heard = memory.heardLevel;
+    if (heard != null && growth.level > heard) {
+      ref.read(petSoundProvider).asset(kPetLevelUpSound);
+    }
+    if (heard != growth.level) memory.setHeardLevel(growth.level);
+  }
 
   void _onDragEnd(DragEndDetails details) {
     final v = details.primaryVelocity ?? 0;
@@ -208,6 +220,7 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
     if (!_entryChosen) {
       _entryChosen = true;
       _entry = _chooseEntry(growth, mood, todayKcal);
+      _checkLevelUp(growth);
     }
     // 蛋孵出来就是团子：蛋的时候问的、下的都是团子的动画。
     final packStage = growth.isEgg ? PetStage.baby : growth.stage;
@@ -234,6 +247,7 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
           ),
           child: Text(l10n.petPageTitle),
         ),
+        actions: const [PetSoundToggle(), SizedBox(width: 4)],
       ),
       body: Stack(
         fit: StackFit.expand,

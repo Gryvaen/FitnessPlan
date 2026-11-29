@@ -21,6 +21,10 @@ Output  assets/goals/picker_hall.jpg            background
         assets/goals/picker_unroll_<goal>.webp  the scroll unrolling once on entry
                                                 (anim/unroll_<goal>.mp4, sped up)
         assets/goals/picker_hall.webp           looping background (anim/hall.mp4)
+        assets/goals/picker_unroll_<goal>.m4a   the unroll clip's own sound, sped
+                                                up with it (pitch kept)
+        assets/goals/picker_tap.m4a             a short paper sound for taps
+        assets/goals/picker_hall.m4a            the hall's ambience, a seamless loop
         design/goal/picker/kling/*_key.png      the keyframes those clips start
                                                 and end on
         lib/ui/pet/goal_scroll_layout.dart      where everything sits, as
@@ -358,6 +362,75 @@ def build_hall_loop():
     return True
 
 
+# Deterministic AAC (no timestamps / encoder strings).
+AAC = ['-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-map_metadata', '-1',
+       '-fflags', '+bitexact', '-flags:a', '+bitexact', '-movflags', '+faststart']
+AUDIO_RATE = 44100
+TAP_S = 0.28
+HALL_XFADE_S = 0.8
+
+
+def read_audio(src):
+    raw = subprocess.run(
+        ['ffmpeg', '-v', 'error', '-i', src, '-vn', '-ac', '1', '-ar', str(AUDIO_RATE),
+         '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+
+
+def write_audio(samples, dst, af=None):
+    pcm = (np.clip(samples, -1, 1) * 32767).astype(np.int16)
+    subprocess.run(
+        ['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(AUDIO_RATE), '-ac', '1',
+         '-i', '-', *(['-af', af] if af else []), *AAC, dst],
+        input=pcm.tobytes(), check=True)
+
+
+def fade(samples, seconds=0.03):
+    n = min(len(samples) // 2, int(seconds * AUDIO_RATE))
+    out = samples.copy()
+    ramp = np.linspace(0, 1, n)
+    out[:n] *= ramp
+    out[-n:] *= ramp[::-1]
+    return out
+
+
+def build_sounds():
+    """The Kling clips' own sounds: unroll (sped up like the frames), a tap
+    cut from the crispest bit of the cut scroll's unroll, the hall's loop."""
+    for f in os.listdir(OUT):
+        if f.startswith('picker_') and f.endswith('.m4a'):
+            os.remove(f'{OUT}/{f}')
+    for goal in GOALS:
+        src = f'{SRC}/anim/unroll_{goal}.mp4'
+        if not os.path.exists(src):
+            continue
+        a = read_audio(src)
+        # Same speed-up as the frames; atempo keeps the pitch (two stages
+        # stay inside every ffmpeg's 0.5–2.0 range).
+        step = ((len(a) / AUDIO_RATE) / (UNROLL_MS / 1000)) ** 0.5
+        write_audio(fade(a), f'{OUT}/picker_unroll_{goal}.m4a',
+                    af=f'atempo={step:.5f},atempo={step:.5f}')
+    src = f'{SRC}/anim/unroll_cut.mp4'
+    if os.path.exists(src):
+        a = read_audio(src)
+        n = int(TAP_S * AUDIO_RATE)
+        hop = AUDIO_RATE // 100
+        energy = [np.sqrt(np.mean(a[i:i + n] ** 2)) for i in range(0, len(a) - n, hop)]
+        i = int(np.argmax(energy)) * hop
+        tap = a[i:i + n]
+        tap = fade(tap / max(1e-6, np.abs(tap).max()) * 0.7, 0.02)
+        write_audio(tap, f'{OUT}/picker_tap.m4a')
+    src = f'{SRC}/anim/hall.mp4'
+    if os.path.exists(src):
+        a = read_audio(src)
+        x = int(HALL_XFADE_S * AUDIO_RATE)
+        # Seamless loop: the tail fades into the head.
+        body = a[:len(a) - x].copy()
+        ramp = np.linspace(0, 1, x)
+        body[:x] = a[:x] * ramp + a[len(a) - x:] * (1 - ramp)
+        write_audio(body / max(1e-6, np.abs(body).max()) * 0.6, f'{OUT}/picker_hall.m4a')
+
+
 def build_backgrounds():
     for src, dst in BACKGROUNDS.items():
         im = Image.open(f'{SRC}/{src}').convert('RGB')
@@ -444,6 +517,7 @@ def main():
     animated = build_scroll_loops()
     hall_animated = build_hall_loop()
     unrolled = build_unroll_clips()
+    build_sounds()
     write_layout(frame, tassel_aspect, animated, hall_animated, unrolled)
     print(f"mounting {W}x{H} aspect {frame['aspect']:.3f}, window aspect {window_aspect:.3f}")
     for f in sorted(os.listdir(OUT)):

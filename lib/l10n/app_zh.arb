@@ -2677,5 +2677,7 @@
   "@petPackDownload": {"placeholders": {"mb": {"type": "String"}}},
   "petPackDownloading": "正在下载动画 {percent}%",
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
-  "petPackRetry": "动画没下完，点一下重试"
+  "petPackRetry": "动画没下完，点一下重试",
+  "petSoundTurnOn": "打开动画音效",
+  "petSoundTurnOff": "关闭动画音效"
 }

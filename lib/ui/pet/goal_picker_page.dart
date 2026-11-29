@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../profile/goal_switch.dart';
 import 'goal_scroll_layout.dart';
 import 'goal_theme.dart';
+import 'pet_sound_toggle.dart';
 import 'scroll_clip_player.dart';
 
 /// 「目标画轴」选择页：水墨画堂的房梁上，用吊绳并排挂着维持、减脂、增肌
@@ -39,6 +40,14 @@ String? _loopAsset(FitnessGoal g) => GoalScrollLayout.animated.contains(g.name)
     : null;
 
 /// 展开动画（卷着 → 完全展开，只播一次；由 [ScrollClipPlayer] 播）。
+/// 声音（可灵原片里的，见 tool/picker_assets.py）。
+String? _unrollSound(FitnessGoal g) =>
+    GoalScrollLayout.unrollAnimated.contains(g.name)
+    ? '$_kAssets/picker_unroll_${g.name}.m4a'
+    : null;
+const _kTapSound = '$_kAssets/picker_tap.m4a';
+const _kHallSound = '$_kAssets/picker_hall.m4a';
+
 String? _unrollAsset(FitnessGoal g) =>
     GoalScrollLayout.unrollAnimated.contains(g.name)
     ? '$_kAssets/picker_unroll_${g.name}.webp'
@@ -160,7 +169,17 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
       vsync: this,
       duration: const Duration(seconds: 20),
     )..addListener(_stepSwing);
+    // dispose 里不能再用 ref。
+    _sound = ref.read(petSoundProvider);
+    _sound.loop(_kHallSound);
+    _lifecycle = AppLifecycleListener(
+      onHide: _sound.stopLoop,
+      onShow: () => _sound.loop(_kHallSound),
+    );
   }
+
+  late final PetSound _sound;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void didChangeDependencies() {
@@ -199,6 +218,8 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _sound.stopLoop();
     _revealTimer?.cancel();
     _clipWait?.cancel();
     _disposeClips();
@@ -260,6 +281,9 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
   void _unroll() {
     _started = true;
     setState(() => _phase = _Phase.unrolling);
+    // 三幅一起展开，只响正中那幅的声音，不叠三遍。
+    final sound = _unrollSound(_kGoalOrder[_initial]);
+    if (sound != null) _sound.asset(sound);
     // 展开时先把正中那幅的循环动画解好，接上时不卡。
     final loop = _loopAsset(_kGoalOrder[_initial]);
     if (loop != null) {
@@ -331,6 +355,10 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final activeGoal = ref.watch(profileProvider)?.goal;
+    // 刚打开喇叭：画堂的环境声接着响起来（关掉时 PetSound 自己全停）。
+    ref.listen(petSoundEnabledProvider, (_, on) {
+      if (on) _sound.loop(_kHallSound);
+    });
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -348,6 +376,10 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
             letterSpacing: 1.5,
           ),
         ),
+        actions: const [
+          PetSoundToggle(color: Color(0xFFF1E3BC)),
+          SizedBox(width: 4),
+        ],
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -405,6 +437,7 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
+                            _sound.asset(_kTapSound, volume: 0.8);
                             if (!isFront) {
                               _goTo(i);
                             } else if (_phase == _Phase.showing) {

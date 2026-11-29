@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:diet/data/pet/pet_clips.dart';
 import 'package:diet/data/repositories/pet_memory.dart';
 import 'package:diet/data/repositories/pet_pack_repository.dart';
@@ -35,8 +36,39 @@ class _CutProfile extends ProfileNotifier {
   );
 }
 
+class _SoundOn extends PetSoundEnabled {
+  @override
+  bool build() => true;
+}
+
+/// Records what would have played.
+class _FakeSound implements PetSoundBackend {
+  final effects = <String>[];
+
+  @override
+  Future<void> playEffect(Source source, double volume) async =>
+      effects.add(switch (source) {
+        DeviceFileSource(:final path) => path,
+        AssetSource(:final path) => path,
+        _ => '$source',
+      });
+
+  @override
+  Future<void> startLoop(Source source, double volume) async {}
+
+  @override
+  Future<void> stopLoop() async {}
+
+  @override
+  Future<void> stopAll() async {}
+}
+
 /// Every clip is the same tiny 6-frame animation (test/fixtures).
 class _Fixture implements PetClipSource {
+  _Fixture({this.withSound = false});
+
+  final bool withSound;
+
   @override
   Map<PetClip, PetClipInfo> get clips => {
     for (final c in PetClip.values) c: const PetClipInfo(6, 400, 0, ''),
@@ -45,6 +77,13 @@ class _Fixture implements PetClipSource {
   @override
   Future<Uint8List> load(PetClip clip) =>
       File('test/fixtures/pet_clip_6f.webp').readAsBytes();
+
+  @override
+  String? audioPath(PetClip clip) =>
+      withSound &&
+          !{PetClip.idle, PetClip.idleGo, PetClip.idleBack}.contains(clip)
+      ? '/sounds/${clip.name}.m4a'
+      : null;
 }
 
 Widget _app(
@@ -201,6 +240,52 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('with sound on, a clip that starts plays its own sound', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final backend = _FakeSound();
+
+    await tester.pumpWidget(
+      _app(
+        const PetHomePage(),
+        kgLost: 0.2,
+        overrides: [
+          petClipSourceProvider.overrideWith(
+            (ref, key) async => _Fixture(withSound: true),
+          ),
+          petSoundBackendProvider.overrideWithValue(backend),
+          petSoundEnabledProvider.overrideWith(_SoundOn.new),
+        ],
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    tester
+        .state<PetClipPlayerState>(find.byType(PetClipPlayer))
+        .play(PetClip.poke);
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 60)),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    // The entry clip (whatever the mood picked) plays its sound, then the
+    // queued poke plays its own.
+    expect(backend.effects, isNotEmpty);
+    expect(backend.effects, contains('/sounds/poke.m4a'));
+    // Idle clips have no sound.
+    expect(backend.effects.where((e) => e.contains('idle')), isEmpty);
+    // The speaker in the corner turns it off and silences everything.
+    expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('the growth guide shows reached levels and silhouettes', (
     tester,
   ) async {
@@ -299,10 +384,10 @@ void main() {
       for (final f in petPackFiles(PetStage.baby)) {
         File(
             '${root.path}/$kPetPackTag/baby_${f.level}/'
-            '${petPackFileName(f.stage, f.level, f.clip)}',
+            '${f.fileName}',
           )
           ..createSync(recursive: true)
-          ..writeAsBytesSync(List.filled(f.info.bytes, 0));
+          ..writeAsBytesSync(List.filled(f.bytes, 0));
       }
       await tester.pumpWidget(home());
       await settle(tester);

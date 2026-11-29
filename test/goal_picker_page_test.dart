@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:diet/domain/models.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/providers/app_providers.dart';
@@ -27,8 +28,43 @@ class _CutProfile extends ProfileNotifier {
   );
 }
 
-Widget _app({bool disableAnimations = false, Key? boundary}) => ProviderScope(
-  overrides: [profileProvider.overrideWith(_CutProfile.new)],
+class _SoundOn extends PetSoundEnabled {
+  @override
+  bool build() => true;
+}
+
+class _FakeSound implements PetSoundBackend {
+  final calls = <String>[];
+
+  String _name(Source s) => s is AssetSource ? s.path : '$s';
+
+  @override
+  Future<void> playEffect(Source source, double volume) async =>
+      calls.add('effect ${_name(source)}');
+
+  @override
+  Future<void> startLoop(Source source, double volume) async =>
+      calls.add('loop ${_name(source)}');
+
+  @override
+  Future<void> stopLoop() async => calls.add('stopLoop');
+
+  @override
+  Future<void> stopAll() async => calls.add('stopAll');
+}
+
+Widget _app({
+  bool disableAnimations = false,
+  Key? boundary,
+  PetSoundBackend? sound,
+}) => ProviderScope(
+  overrides: [
+    profileProvider.overrideWith(_CutProfile.new),
+    if (sound != null) ...[
+      petSoundBackendProvider.overrideWithValue(sound),
+      petSoundEnabledProvider.overrideWith(_SoundOn.new),
+    ],
+  ],
   child: RepaintBoundary(
     key: boundary,
     child: MaterialApp(
@@ -57,6 +93,8 @@ const _newAssets = [
   'assets/goals/picker_art_maintain.jpg',
   'assets/goals/picker_art_cut.jpg',
   'assets/goals/picker_art_bulk.jpg',
+  'assets/goals/picker_tap.m4a',
+  'assets/goals/picker_hall.m4a',
 ];
 
 /// Every animation the layout file lists ships in the bundle.
@@ -188,6 +226,32 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('with sound on: hall ambience, the middle scroll unrolls '
+      'aloud, taps rustle, leaving stops the ambience', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final sound = _FakeSound();
+
+    await tester.pumpWidget(_app(sound: sound));
+    await _run(tester, 3000);
+    expect(sound.calls, [
+      'loop goals/picker_hall.m4a',
+      // Only the middle one (the user's goal, cut), not three at once.
+      'effect goals/picker_unroll_cut.m4a',
+    ]);
+
+    await tester.tapAt(const Offset(40, 450)); // the scroll on the left
+    await _run(tester, 1000);
+    expect(sound.calls.last, 'effect goals/picker_tap.m4a');
+
+    // The speaker in the corner turns it off.
+    await tester.tap(find.byKey(const ValueKey('petSoundToggle')));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(sound.calls.last, 'stopLoop');
   });
 
   testWidgets('reduced motion: scrolls hang unrolled and nothing moves', (
