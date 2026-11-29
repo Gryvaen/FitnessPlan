@@ -216,8 +216,7 @@ void main() {
   });
 
   testWidgets(
-    'opening via a day-workout group tile (with syncDay) fills the plan '
-    'name and its exercises instead of showing an empty form',
+    'saving from the day group editor keeps skipped exercises in the template',
     (tester) async {
       final pushupId = await _repo.addCustomExercise(
         name: '俯卧撑',
@@ -248,15 +247,36 @@ void main() {
       );
       final today = CalendarDay.todayLocal();
       await _repo.applyPlanToDay(planId: planId, day: today);
+      final group = (await _repo.daySnapshot(today)).groups.single;
+      await _repo.deleteDayWorkoutItem(group.items.first.item.id);
 
-      await tester.pumpWidget(
-        _app(PlanEditPage(planId: planId, syncDay: today)),
-      );
+      await tester.pumpWidget(_detailsNavigationApp(today));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('打开训练详情'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('上肢计划'));
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(TextField, '上肢计划'), findsOneWidget);
       expect(find.text('俯卧撑'), findsOneWidget);
-      expect(find.text('深蹲'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PlanEditPage),
+          matching: find.text('深蹲'),
+        ),
+        findsOneWidget,
+      );
+      await tester.enterText(find.widgetWithText(TextField, '上肢计划'), '上肢计划 2');
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+
+      expect((await _repo.itemsFor(planId)).map((e) => e.exerciseId), [
+        pushupId,
+        squatId,
+      ]);
+      final saved = (await _repo.daySnapshot(today)).groups.single;
+      expect(saved.workout.planName, '上肢计划 2');
+      expect(saved.items.single.item.exerciseId, squatId);
     },
   );
 

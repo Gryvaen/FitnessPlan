@@ -20,6 +20,7 @@ Future<void> showPlanEditSheet({
   required BuildContext context,
   int? planId,
   DateTime? syncDay,
+  int? dayWorkoutId,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -38,7 +39,11 @@ Future<void> showPlanEditSheet({
           child: MediaQuery.removeViewInsets(
             context: ctx,
             removeBottom: true,
-            child: PlanEditPage(planId: planId, syncDay: syncDay),
+            child: PlanEditPage(
+              planId: planId,
+              syncDay: syncDay,
+              dayWorkoutId: dayWorkoutId,
+            ),
           ),
         ),
       );
@@ -47,10 +52,11 @@ Future<void> showPlanEditSheet({
 }
 
 class PlanEditPage extends ConsumerStatefulWidget {
-  const PlanEditPage({super.key, this.planId, this.syncDay});
+  const PlanEditPage({super.key, this.planId, this.syncDay, this.dayWorkoutId});
 
   final int? planId;
   final DateTime? syncDay;
+  final int? dayWorkoutId;
 
   @override
   ConsumerState<PlanEditPage> createState() => _PlanEditPageState();
@@ -142,45 +148,26 @@ class _PlanEditPageState extends ConsumerState<PlanEditPage> {
       final byId = {for (final e in exercises) e.id: e};
       final byName = {for (final e in exercises) e.name: e};
 
-      // Entered via "today's specific arrangement" (its day-workout group
-      // tile) → show what's actually scheduled for that day right now
-      // (including ad-hoc quick-added/removed items), not the saved
-      // template, so editing here can't silently wipe those out on save.
-      final dayItems = widget.syncDay == null
-          ? const <DayWorkoutItem>[]
-          : await repo.dayItemsForPlanOnDay(
-              planId: widget.planId!,
-              day: widget.syncDay!,
-            );
+      final items = await repo.planEditorItems(
+        match,
+        day: widget.syncDay,
+        dayWorkoutId: widget.dayWorkoutId,
+      );
       if (!mounted) return;
 
       _rows
         ..clear()
-        ..addAll(
-          dayItems.isNotEmpty
-              ? [
-                  for (final item in dayItems)
-                    _rowFromItem(
-                      item.exerciseId,
-                      item.exerciseName,
-                      item.targetSets,
-                      item.targetReps,
-                      byId,
-                      byName,
-                    ),
-                ]
-              : [
-                  for (final item in match.items)
-                    _rowFromItem(
-                      item.exerciseId,
-                      item.exerciseName,
-                      item.targetSets,
-                      item.targetReps,
-                      byId,
-                      byName,
-                    ),
-                ],
-        );
+        ..addAll([
+          for (final item in items)
+            _rowFromItem(
+              item.exerciseId,
+              item.exerciseName,
+              item.targetSets,
+              item.targetReps,
+              byId,
+              byName,
+            ),
+        ]);
       if (_rows.isEmpty) _rows.add(_draftRow());
     } catch (e) {
       if (!mounted) return;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -1238,6 +1239,40 @@ void main() {
     },
   );
 
+  test('v39 day workouts migrate with an empty skip list', () async {
+    final directory = await Directory.systemTemp.createTemp('workouts-v39-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/app.sqlite');
+    final legacy = AppDatabase.forTesting(NativeDatabase(file));
+    final legacyRepo = WorkoutRepository(legacy);
+    final pushup = await addTestExercise(legacyRepo, name: '俯卧撑');
+    final planId = await legacyRepo.createPlan(
+      name: '上肢',
+      items: [
+        PlanDraftItem(
+          exerciseId: pushup.id,
+          exerciseName: pushup.name,
+          targetSets: 3,
+          targetReps: 10,
+        ),
+      ],
+    );
+    final today = CalendarDay.todayLocal();
+    await legacyRepo.applyPlanToDay(planId: planId, day: today);
+    await legacy.customStatement(
+      'ALTER TABLE day_workouts DROP COLUMN skipped_exercise_ids',
+    );
+    await legacy.customStatement('PRAGMA user_version = 39');
+    await legacy.close();
+
+    final migrated = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(migrated.close);
+    final after = await WorkoutRepository(migrated).daySnapshot(today);
+    expect(after.groups.single.workout.skippedExerciseIds, '[]');
+    expect(after.groups.single.workout.planId, planId);
+    expect(after.items.single.item.exerciseId, pushup.id);
+  });
+
   test('dayItemsForPlanOnDay reflects an item removed from today', () async {
     final pushup = await addTestExercise(repo, name: '俯卧撑');
     final squat = await addTestExercise(repo, name: '深蹲', category: 'legs');
@@ -1273,12 +1308,37 @@ void main() {
     );
     expect(dayItems.map((e) => e.exerciseName), ['俯卧撑']);
 
-    final templateItems = await repo.itemsFor(planId);
-    expect(templateItems.map((e) => e.exerciseName), ['俯卧撑']);
+    final reopenedRepo = WorkoutRepository(db);
+    final templateItems = await reopenedRepo.itemsFor(planId);
+    expect(
+      templateItems.map((e) => (e.exerciseName, e.targetSets, e.targetReps)),
+      [('俯卧撑', 3, 10), ('深蹲', 4, 8)],
+    );
+
+    await reopenedRepo.applyPlanToDay(planId: planId, day: today);
+    await reopenedRepo.updatePlan(
+      planId: planId,
+      name: '新计划名',
+      syncDay: today,
+      items: [
+        for (final item in templateItems)
+          PlanDraftItem(
+            exerciseId: item.exerciseId,
+            exerciseName: item.exerciseName,
+            targetSets: item.targetSets + 1,
+            targetReps: item.targetReps,
+          ),
+      ],
+    );
+    final groups = (await reopenedRepo.daySnapshot(today)).groups;
+    expect(groups.map((group) => group.workout.planName), ['新计划名', '新计划名']);
+    expect(groups.first.items.map((e) => e.item.exerciseName), ['俯卧撑']);
+    expect(groups.first.items.single.item.targetSets, 4);
+    expect(groups.last.items.map((e) => e.item.exerciseName), ['俯卧撑', '深蹲']);
   });
 
   test(
-    'deleting a planned exercise drops it from the template, not an untitled one',
+    'removing the last exercise clears the day group and preserves its plan',
     () async {
       final pushup = await addTestExercise(repo, name: '俯卧撑');
       final squat = await addTestExercise(repo, name: '深蹲', category: 'legs');
@@ -1324,16 +1384,19 @@ void main() {
       await repo.deleteDayWorkoutItem(squatItem.id);
       await repo.deleteDayWorkoutItem(plankItem.id);
 
+      await repo.deleteDayWorkoutItem(
+        before.items.firstWhere((e) => e.item.exerciseId == pushup.id).item.id,
+      );
       expect((await repo.itemsFor(planId)).map((e) => e.exerciseName), [
         '俯卧撑',
+        '深蹲',
       ]);
       expect((await repo.listPlanSummaries()).map((plan) => plan.plan.name), [
         '上肢',
       ]);
       final after = await repo.daySnapshot(day);
-      expect(after.groups, hasLength(1));
-      expect(after.groups.single.workout.planName, '上肢');
-      expect(after.items.map((e) => e.item.exerciseName), ['俯卧撑']);
+      expect(after.groups, isEmpty);
+      expect(after.items, isEmpty);
     },
   );
 

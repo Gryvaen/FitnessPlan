@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   /// Bump together with a new migration step.
-  static const currentSchemaVersion = 39;
+  static const currentSchemaVersion = 40;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -344,6 +344,18 @@ UPDATE day_markers SET
             variables: [Variable.withString(table.actualTableName)],
           ).get();
           if (exists.isNotEmpty) await _addColumnIfMissing(m, table, column);
+        }
+      }
+      if (from < 40) {
+        final exists = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'day_workouts'",
+        ).get();
+        if (exists.isNotEmpty) {
+          await _addColumnIfMissing(
+            m,
+            dayWorkouts,
+            dayWorkouts.skippedExerciseIds,
+          );
         }
       }
     },

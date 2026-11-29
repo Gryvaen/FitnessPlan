@@ -522,6 +522,7 @@ class _TodayWorkoutCardState extends ConsumerState<TodayWorkoutCard> {
       context: context,
       planId: planId,
       syncDay: CalendarDay.dayOnly(widget.day),
+      dayWorkoutId: group.workout.id,
     );
   }
 

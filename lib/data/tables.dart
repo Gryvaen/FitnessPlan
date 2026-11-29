@@ -192,6 +192,10 @@ class DayWorkouts extends Table {
   IntColumn get planId => integer().nullable()();
   TextColumn get planName => text().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// JSON array of exercise IDs explicitly removed from this training group.
+  TextColumn get skippedExerciseIds =>
+      text().withDefault(const Constant('[]'))();
 }
 
 class DayWorkoutItems extends Table {

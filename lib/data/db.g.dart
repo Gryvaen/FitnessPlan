@@ -5479,8 +5479,27 @@ class $DayWorkoutsTable extends DayWorkouts
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _skippedExerciseIdsMeta =
+      const VerificationMeta('skippedExerciseIds');
   @override
-  List<GeneratedColumn> get $columns => [id, date, planId, planName, sortOrder];
+  late final GeneratedColumn<String> skippedExerciseIds =
+      GeneratedColumn<String>(
+        'skipped_exercise_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    date,
+    planId,
+    planName,
+    sortOrder,
+    skippedExerciseIds,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5522,6 +5541,15 @@ class $DayWorkoutsTable extends DayWorkouts
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('skipped_exercise_ids')) {
+      context.handle(
+        _skippedExerciseIdsMeta,
+        skippedExerciseIds.isAcceptableOrUnknown(
+          data['skipped_exercise_ids']!,
+          _skippedExerciseIdsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5551,6 +5579,10 @@ class $DayWorkoutsTable extends DayWorkouts
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      skippedExerciseIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skipped_exercise_ids'],
+      )!,
     );
   }
 
@@ -5566,12 +5598,16 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
   final int? planId;
   final String? planName;
   final int sortOrder;
+
+  /// JSON array of exercise IDs explicitly removed from this training group.
+  final String skippedExerciseIds;
   const DayWorkout({
     required this.id,
     required this.date,
     this.planId,
     this.planName,
     required this.sortOrder,
+    required this.skippedExerciseIds,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5585,6 +5621,7 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
       map['plan_name'] = Variable<String>(planName);
     }
     map['sort_order'] = Variable<int>(sortOrder);
+    map['skipped_exercise_ids'] = Variable<String>(skippedExerciseIds);
     return map;
   }
 
@@ -5599,6 +5636,7 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
           ? const Value.absent()
           : Value(planName),
       sortOrder: Value(sortOrder),
+      skippedExerciseIds: Value(skippedExerciseIds),
     );
   }
 
@@ -5613,6 +5651,9 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
       planId: serializer.fromJson<int?>(json['planId']),
       planName: serializer.fromJson<String?>(json['planName']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      skippedExerciseIds: serializer.fromJson<String>(
+        json['skippedExerciseIds'],
+      ),
     );
   }
   @override
@@ -5624,6 +5665,7 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
       'planId': serializer.toJson<int?>(planId),
       'planName': serializer.toJson<String?>(planName),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'skippedExerciseIds': serializer.toJson<String>(skippedExerciseIds),
     };
   }
 
@@ -5633,12 +5675,14 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
     Value<int?> planId = const Value.absent(),
     Value<String?> planName = const Value.absent(),
     int? sortOrder,
+    String? skippedExerciseIds,
   }) => DayWorkout(
     id: id ?? this.id,
     date: date ?? this.date,
     planId: planId.present ? planId.value : this.planId,
     planName: planName.present ? planName.value : this.planName,
     sortOrder: sortOrder ?? this.sortOrder,
+    skippedExerciseIds: skippedExerciseIds ?? this.skippedExerciseIds,
   );
   DayWorkout copyWithCompanion(DayWorkoutsCompanion data) {
     return DayWorkout(
@@ -5647,6 +5691,9 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
       planId: data.planId.present ? data.planId.value : this.planId,
       planName: data.planName.present ? data.planName.value : this.planName,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      skippedExerciseIds: data.skippedExerciseIds.present
+          ? data.skippedExerciseIds.value
+          : this.skippedExerciseIds,
     );
   }
 
@@ -5657,13 +5704,15 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
           ..write('date: $date, ')
           ..write('planId: $planId, ')
           ..write('planName: $planName, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('skippedExerciseIds: $skippedExerciseIds')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, date, planId, planName, sortOrder);
+  int get hashCode =>
+      Object.hash(id, date, planId, planName, sortOrder, skippedExerciseIds);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5672,7 +5721,8 @@ class DayWorkout extends DataClass implements Insertable<DayWorkout> {
           other.date == this.date &&
           other.planId == this.planId &&
           other.planName == this.planName &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.skippedExerciseIds == this.skippedExerciseIds);
 }
 
 class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
@@ -5681,12 +5731,14 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
   final Value<int?> planId;
   final Value<String?> planName;
   final Value<int> sortOrder;
+  final Value<String> skippedExerciseIds;
   const DayWorkoutsCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.planId = const Value.absent(),
     this.planName = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.skippedExerciseIds = const Value.absent(),
   });
   DayWorkoutsCompanion.insert({
     this.id = const Value.absent(),
@@ -5694,6 +5746,7 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
     this.planId = const Value.absent(),
     this.planName = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.skippedExerciseIds = const Value.absent(),
   }) : date = Value(date);
   static Insertable<DayWorkout> custom({
     Expression<int>? id,
@@ -5701,6 +5754,7 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
     Expression<int>? planId,
     Expression<String>? planName,
     Expression<int>? sortOrder,
+    Expression<String>? skippedExerciseIds,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5708,6 +5762,8 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
       if (planId != null) 'plan_id': planId,
       if (planName != null) 'plan_name': planName,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (skippedExerciseIds != null)
+        'skipped_exercise_ids': skippedExerciseIds,
     });
   }
 
@@ -5717,6 +5773,7 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
     Value<int?>? planId,
     Value<String?>? planName,
     Value<int>? sortOrder,
+    Value<String>? skippedExerciseIds,
   }) {
     return DayWorkoutsCompanion(
       id: id ?? this.id,
@@ -5724,6 +5781,7 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
       planId: planId ?? this.planId,
       planName: planName ?? this.planName,
       sortOrder: sortOrder ?? this.sortOrder,
+      skippedExerciseIds: skippedExerciseIds ?? this.skippedExerciseIds,
     );
   }
 
@@ -5745,6 +5803,9 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (skippedExerciseIds.present) {
+      map['skipped_exercise_ids'] = Variable<String>(skippedExerciseIds.value);
+    }
     return map;
   }
 
@@ -5755,7 +5816,8 @@ class DayWorkoutsCompanion extends UpdateCompanion<DayWorkout> {
           ..write('date: $date, ')
           ..write('planId: $planId, ')
           ..write('planName: $planName, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('skippedExerciseIds: $skippedExerciseIds')
           ..write(')'))
         .toString();
   }
@@ -13778,6 +13840,7 @@ typedef $$DayWorkoutsTableCreateCompanionBuilder =
       Value<int?> planId,
       Value<String?> planName,
       Value<int> sortOrder,
+      Value<String> skippedExerciseIds,
     });
 typedef $$DayWorkoutsTableUpdateCompanionBuilder =
     DayWorkoutsCompanion Function({
@@ -13786,6 +13849,7 @@ typedef $$DayWorkoutsTableUpdateCompanionBuilder =
       Value<int?> planId,
       Value<String?> planName,
       Value<int> sortOrder,
+      Value<String> skippedExerciseIds,
     });
 
 class $$DayWorkoutsTableFilterComposer
@@ -13819,6 +13883,11 @@ class $$DayWorkoutsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skippedExerciseIds => $composableBuilder(
+    column: $table.skippedExerciseIds,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -13856,6 +13925,11 @@ class $$DayWorkoutsTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get skippedExerciseIds => $composableBuilder(
+    column: $table.skippedExerciseIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DayWorkoutsTableAnnotationComposer
@@ -13881,6 +13955,11 @@ class $$DayWorkoutsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get skippedExerciseIds => $composableBuilder(
+    column: $table.skippedExerciseIds,
+    builder: (column) => column,
+  );
 }
 
 class $$DayWorkoutsTableTableManager
@@ -13919,12 +13998,14 @@ class $$DayWorkoutsTableTableManager
                 Value<int?> planId = const Value.absent(),
                 Value<String?> planName = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> skippedExerciseIds = const Value.absent(),
               }) => DayWorkoutsCompanion(
                 id: id,
                 date: date,
                 planId: planId,
                 planName: planName,
                 sortOrder: sortOrder,
+                skippedExerciseIds: skippedExerciseIds,
               ),
           createCompanionCallback:
               ({
@@ -13933,12 +14014,14 @@ class $$DayWorkoutsTableTableManager
                 Value<int?> planId = const Value.absent(),
                 Value<String?> planName = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> skippedExerciseIds = const Value.absent(),
               }) => DayWorkoutsCompanion.insert(
                 id: id,
                 date: date,
                 planId: planId,
                 planName: planName,
                 sortOrder: sortOrder,
+                skippedExerciseIds: skippedExerciseIds,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

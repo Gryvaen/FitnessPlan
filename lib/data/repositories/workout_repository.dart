@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
@@ -559,12 +560,9 @@ class WorkoutRepository {
     required List<PlanDraftItem> items,
     required DateTime day,
   }) async {
-    final groups =
-        await (_db.select(_db.dayWorkouts)..where(
-              (t) => t.planId.equals(planId) & t.date.equals(_dayStart(day)),
-            ))
-            .get();
+    final groups = await _dayGroupsForPlan(planId, day);
     for (final group in groups) {
+      final skipped = _skippedExercises(group);
       await (_db.update(_db.dayWorkouts)..where((t) => t.id.equals(group.id)))
           .write(DayWorkoutsCompanion(planName: Value(planName)));
       final remaining = (await dayItemsFor(group.id)).toList();
@@ -585,7 +583,7 @@ class WorkoutRepository {
               sortOrder: Value(i),
             ),
           );
-        } else {
+        } else if (!skipped.contains(draft.exerciseId)) {
           await _db
               .into(_db.dayWorkoutItems)
               .insert(
@@ -638,12 +636,72 @@ class WorkoutRepository {
     required int planId,
     required DateTime day,
   }) async {
-    final start = _dayStart(day);
-    final groups = await (_db.select(
-      _db.dayWorkouts,
-    )..where((t) => t.planId.equals(planId) & t.date.equals(start))).get();
+    final groups = await _dayGroupsForPlan(planId, day);
     if (groups.isEmpty) return const [];
     return dayItemsFor(groups.first.id);
+  }
+
+  Future<List<DayWorkout>> _dayGroupsForPlan(int planId, DateTime day) {
+    return (_db.select(_db.dayWorkouts)
+          ..where(
+            (t) => t.planId.equals(planId) & t.date.equals(_dayStart(day)),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.sortOrder),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
+  Set<int> _skippedExercises(DayWorkout workout) =>
+      (jsonDecode(workout.skippedExerciseIds) as List<dynamic>)
+          .cast<int>()
+          .toSet();
+
+  /// Draft for the template editor, including exercises skipped for the day.
+  Future<List<PlanDraftItem>> planEditorItems(
+    WorkoutPlanSummary plan, {
+    DateTime? day,
+    int? dayWorkoutId,
+  }) async {
+    final template = [
+      for (final item in plan.items)
+        PlanDraftItem(
+          exerciseId: item.exerciseId,
+          exerciseName: item.exerciseName,
+          targetSets: item.targetSets,
+          targetReps: item.targetReps,
+        ),
+    ];
+    if (day == null) return template;
+    final groups = await _dayGroupsForPlan(plan.plan.id, day);
+    if (groups.isEmpty) return template;
+    final group = dayWorkoutId == null
+        ? groups.first
+        : groups.where((group) => group.id == dayWorkoutId).firstOrNull;
+    if (group == null) return template;
+    final dayItems = await dayItemsFor(group.id);
+    if (dayItems.isEmpty) return template;
+
+    final draft = [
+      for (final item in dayItems)
+        PlanDraftItem(
+          exerciseId: item.exerciseId,
+          exerciseName: item.exerciseName,
+          targetSets: item.targetSets,
+          targetReps: item.targetReps,
+        ),
+    ];
+    final skipped = _skippedExercises(group);
+    final scheduledIds = dayItems.map((item) => item.exerciseId).toSet();
+    for (var i = 0; i < template.length; i++) {
+      final item = template[i];
+      if (skipped.contains(item.exerciseId) &&
+          !scheduledIds.contains(item.exerciseId)) {
+        draft.insert(i.clamp(0, draft.length), item);
+      }
+    }
+    return draft;
   }
 
   Future<List<DayWorkout>> dayWorkoutsFor(DateTime day) {
@@ -1487,8 +1545,7 @@ class WorkoutRepository {
   }
 
   /// Removes one day-workout item and its set logs; drops an empty day row.
-  /// A named plan also loses this exercise from its template, matching a drag
-  /// out to 「其他」. An emptied template is deleted. 「其他」 has no template.
+  /// A saved plan's exercise stays in the template and is skipped in this group.
   Future<void> deleteDayWorkoutItem(int dayWorkoutItemId) async {
     final day = await _dayForWorkoutItem(dayWorkoutItemId);
     if (day == null) return;
@@ -1514,12 +1571,16 @@ class WorkoutRepository {
         await (_db.delete(
           _db.dayWorkouts,
         )..where((t) => t.id.equals(item.dayWorkoutId))).go();
-      }
-      final planId = workout?.planId;
-      if (planId != null) {
-        await _removeExerciseFromPlanTemplate(
-          planId: planId,
-          exerciseId: item.exerciseId,
+      } else if (workout != null &&
+          workout.planId != null &&
+          !remaining.any((row) => row.exerciseId == item.exerciseId)) {
+        final skipped = _skippedExercises(workout)..add(item.exerciseId);
+        await (_db.update(
+          _db.dayWorkouts,
+        )..where((t) => t.id.equals(workout.id))).write(
+          DayWorkoutsCompanion(
+            skippedExerciseIds: Value(jsonEncode(skipped.toList())),
+          ),
         );
       }
     });
