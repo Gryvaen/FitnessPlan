@@ -39,6 +39,32 @@ void main() {
     expect(petPackBytes(PetStage.teen), 0);
   });
 
+  test('Kit animations cover global levels 10 through 16', () async {
+    const stage = PetStage.child;
+    for (var level = 1; level <= 7; level++) {
+      expect(petClipsFor(stage, level).keys, unorderedEquals(PetClip.values));
+      expect(petClipsBundled(stage, level), isFalse);
+    }
+
+    final files = petPackFiles(stage);
+    final video = files.where((file) => !file.audio).toList();
+    expect(video, hasLength(77));
+    expect(files.where((file) => file.audio), hasLength(77));
+    expect(video.first.fileName, 'child_lv01_idle.webp');
+    expect(video.last.fileName, 'child_lv07_low.webp');
+    expect(video.map((file) => file.fileName).toSet(), hasLength(77));
+    expect(petClipsFor(stage, 8), isEmpty);
+    expect(petClipsFor(stage, 9), isEmpty);
+
+    writeLocal(files.where((file) => file.level == 3));
+    final repo = PetPackRepository(rootDir: () async => root);
+    final source = await repo.source(stage, 3);
+    expect(source?.audioPath(PetClip.act4), endsWith('child_lv03_act4.m4a'));
+    expect(source?.audioPath(PetClip.idle), endsWith('child_lv03_idle.m4a'));
+    expect(await repo.source(stage, 8), isNull);
+    expect(await repo.source(stage, 9), isNull);
+  });
+
   test('nothing plays before download; empty stages need none', () async {
     final repo = PetPackRepository(rootDir: () async => root);
     expect(await repo.source(PetStage.baby, 1), isNull);

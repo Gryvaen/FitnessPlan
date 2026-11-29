@@ -23,6 +23,7 @@ class PetClipPlayer extends StatefulWidget {
     required this.still,
     this.entry,
     this.onClipStart,
+    this.onClipStop,
     this.random,
   });
 
@@ -36,6 +37,7 @@ class PetClipPlayer extends StatefulWidget {
 
   /// 每段开始播放时回调（记忆「上一次的动作」等）。
   final ValueChanged<PetClip>? onClipStart;
+  final VoidCallback? onClipStop;
 
   final math.Random? random;
 
@@ -100,6 +102,7 @@ class PetClipPlayerState extends State<PetClipPlayer>
       if (_current == null && !_busy) _startClip(_firstClip());
     } else if (!run && _ticker.isActive) {
       _ticker.stop();
+      widget.onClipStop?.call();
       // Ticker 重新开始时从 0 计时。
       _now = Duration.zero;
       _nextAt = Duration.zero;
@@ -200,8 +203,10 @@ class PetClipPlayerState extends State<PetClipPlayer>
       _lastActAt = _now;
       _pickActGap();
     }
-    widget.onClipStart?.call(clip);
     await _advance();
+    if (!_disposed && _ticker.isActive && identical(_current, loaded)) {
+      widget.onClipStart?.call(clip);
+    }
     _busy = false;
     _prefetch();
   }
@@ -262,6 +267,9 @@ class PetClipPlayerState extends State<PetClipPlayer>
         _frameIndex = -1;
         _busy = true;
         _advance().whenComplete(() {
+          if (!_disposed && _ticker.isActive && identical(_current, cur)) {
+            widget.onClipStart?.call(cur.clip);
+          }
           _busy = false;
           _prefetch();
         });
@@ -277,6 +285,7 @@ class PetClipPlayerState extends State<PetClipPlayer>
   @override
   void dispose() {
     _disposed = true;
+    widget.onClipStop?.call();
     _ticker.dispose();
     _image?.dispose();
     _current?.codec.dispose();
