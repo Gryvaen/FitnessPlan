@@ -70,7 +70,7 @@ CROP_BOTTOM = 1520      # px, below the tassel tips
 SCROLL_LOOP_SCALE = 1.0 # of the clip's own pixels (no upscaling)
 # Unrolling on entry: Kling's 3s clip (rolled → unrolled) sped up to this.
 UNROLL_MS = 1300
-UNROLL_FRAME_MS = 50
+UNROLL_FRAME_MS = 33
 HALL_LOOP_SIZE = (540, 810)
 
 

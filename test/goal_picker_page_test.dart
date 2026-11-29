@@ -143,6 +143,53 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('every visit unrolls the scrolls again', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [profileProvider.overrideWith(_CutProfile.new)],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GoalPickerPage()),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // The bottom rod of the middle scroll: high while rolled, low once
+    // unrolled.
+    double rodTop() => tester
+        .getTopLeft(
+          find.image(const AssetImage('assets/goals/picker_rod.png')).at(1),
+        )
+        .dy;
+
+    for (var visit = 0; visit < 2; visit++) {
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400)); // transition
+      final rolled = rodTop();
+      await _run(tester, 3000);
+      final unrolled = rodTop();
+      expect(unrolled - rolled, greaterThan(300), reason: 'visit $visit');
+      Navigator.of(tester.element(find.byType(GoalPickerPage))).pop();
+      await _run(tester, 600);
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('reduced motion: scrolls hang unrolled and nothing moves', (
     tester,
   ) async {

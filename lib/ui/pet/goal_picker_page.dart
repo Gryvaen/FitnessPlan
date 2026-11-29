@@ -13,6 +13,7 @@ import '../ink/ink_icon.dart';
 import '../theme/app_theme.dart';
 import 'goal_scroll_layout.dart';
 import 'goal_theme.dart';
+import 'scroll_clip_player.dart';
 
 /// 「目标画轴」选择页：水墨画堂的房梁上，用吊绳并排挂着维持、减脂、增肌
 /// 三幅立轴。进页面时三幅一起展开（可灵生成的展开动画），目标名横写在
@@ -35,7 +36,7 @@ String? _loopAsset(FitnessGoal g) => GoalScrollLayout.animated.contains(g.name)
     ? '$_kAssets/picker_scroll_${g.name}.webp'
     : null;
 
-/// 展开动画（卷着 → 完全展开，只播一次）。
+/// 展开动画（卷着 → 完全展开，只播一次；由 [ScrollClipPlayer] 播）。
 String? _unrollAsset(FitnessGoal g) =>
     GoalScrollLayout.unrollAnimated.contains(g.name)
     ? '$_kAssets/picker_unroll_${g.name}.webp'
@@ -58,6 +59,9 @@ const _kCordColor = Color(0xFF3B2A1E);
 /// 循环动画或静态图。三幅一起展开，只错开一点点，不那么机械。
 const _kUnrollMs = GoalScrollLayout.unrollMs + 120;
 const _kUnrollStaggerMs = 60;
+
+/// 转场结束后最多等展开动画解码多久；超时就改用代码画的展开。
+const _kClipWaitMs = 500;
 
 /// 每页占屏宽的比例：正中那幅两边各露出左右两幅的一半左右，三幅同时可见。
 const _kViewport = 0.46;
@@ -88,7 +92,14 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
   late final PageController _pages;
   late int _initial;
   _Phase _phase = _Phase.rolled;
-  int _clipRun = 0;
+
+  /// 三幅的展开动画播放器；为空时（没素材、超时、关闭动画）用代码画的
+  /// 展开。
+  Map<FitnessGoal, ScrollClipPlayer> _clips = const {};
+  bool _clipsReady = false;
+  bool _routeDone = false;
+  bool _started = false;
+  Timer? _clipWait;
 
   /// 展开进度（三幅共用一条时间线，按 [_kUnrollStaggerMs] 错开一点）。
   late final AnimationController _roll;
@@ -132,7 +143,11 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
           ),
         )..addStatusListener((s) {
           if (s == AnimationStatus.completed) {
-            setState(() => _phase = _Phase.showing);
+            setState(() {
+              _phase = _Phase.showing;
+              // 展开动画播完了，放掉解好的帧。
+              _disposeClips();
+            });
           }
         });
     _reveal = AnimationController(
@@ -162,15 +177,16 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
     if (!_motionChecked) {
       _motionChecked = true;
       if (!_reduceMotion) {
+        _loadClips();
         // 等进页面的转场滑完再展开，否则展开被转场挡住看不见。
         final route = ModalRoute.of(context)?.animation;
         if (route == null || route.isCompleted) {
-          _unroll();
+          _onRouteDone();
         } else {
           void onDone(AnimationStatus status) {
             if (status != AnimationStatus.completed) return;
             route.removeStatusListener(onDone);
-            if (mounted) _unroll();
+            if (mounted) _onRouteDone();
           }
 
           route.addStatusListener(onDone);
@@ -182,6 +198,8 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
   @override
   void dispose() {
     _revealTimer?.cancel();
+    _clipWait?.cancel();
+    _disposeClips();
     _pages.dispose();
     _roll.dispose();
     _reveal.dispose();
@@ -189,12 +207,62 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
     super.dispose();
   }
 
+  /// 转场期间就开始解码三幅的展开动画（每次进页面都从第一帧播）。
+  void _loadClips() {
+    final clips = {
+      for (final g in _kGoalOrder)
+        if (_unrollAsset(g) case final asset?) g: ScrollClipPlayer(asset),
+    };
+    if (clips.isEmpty) return;
+    _clips = clips;
+    Future.wait([for (final c in clips.values) c.load()]).then(
+      (_) {
+        if (!mounted || !identical(_clips, clips)) return;
+        _clipsReady = clips.values.every((c) => c.ready);
+        _maybeStart();
+      },
+      onError: (Object e) {
+        debugPrint('picker unroll clips failed: $e');
+      },
+    );
+  }
+
+  void _disposeClips() {
+    for (final c in _clips.values) {
+      c.dispose();
+    }
+    _clips = const {};
+  }
+
+  void _onRouteDone() {
+    _routeDone = true;
+    _maybeStart();
+  }
+
+  /// 转场结束、展开动画也解好首帧就开始；解码太慢就不等了，用代码展开。
+  void _maybeStart() {
+    if (_started || !_routeDone || !mounted) return;
+    if (_clipsReady) {
+      _clipWait?.cancel();
+      _unroll();
+      return;
+    }
+    _clipWait ??= Timer(const Duration(milliseconds: _kClipWaitMs), () {
+      if (!mounted || _started) return;
+      setState(_disposeClips);
+      _unroll();
+    });
+  }
+
   /// 三幅一起展开；展开到八成时开始写字、盖印。
   void _unroll() {
-    setState(() {
-      _phase = _Phase.unrolling;
-      _clipRun++;
-    });
+    _started = true;
+    setState(() => _phase = _Phase.unrolling);
+    // 展开时先把正中那幅的循环动画解好，接上时不卡。
+    final loop = _loopAsset(_kGoalOrder[_initial]);
+    if (loop != null) {
+      unawaited(precacheImage(AssetImage(loop), context).catchError((_) {}));
+    }
     _roll.forward(from: 0);
     _revealTimer?.cancel();
     _revealTimer = Timer(
@@ -353,7 +421,9 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
                                       width: cardW,
                                       cordLen: cordLen / scale,
                                       phase: _phase,
-                                      clipRun: _clipRun,
+                                      clip: _phase == _Phase.unrolling
+                                          ? _clips[goal]
+                                          : null,
                                       motion: !_reduceMotion,
                                       // 只让停稳的正中那幅播循环动画。
                                       animate: isFront && settled,
@@ -501,7 +571,7 @@ class _GoalScroll extends StatelessWidget {
     required this.width,
     required this.cordLen,
     required this.phase,
-    required this.clipRun,
+    required this.clip,
     required this.motion,
     required this.animate,
     required this.unroll,
@@ -517,8 +587,8 @@ class _GoalScroll extends StatelessWidget {
   final double cordLen;
   final _Phase phase;
 
-  /// 每次展开递增：一次性动画按它换 key，从头播。
-  final int clipRun;
+  /// 展开阶段的动画播放器（按 [unroll] 播）；为空时用静态分层按进度展开。
+  final ScrollClipPlayer? clip;
 
   /// 系统没关动画。
   final bool motion;
@@ -548,13 +618,11 @@ class _GoalScroll extends StatelessWidget {
       layout.bottom * height,
     );
 
-    final clip = !motion
-        ? null
-        : switch (phase) {
-            _Phase.unrolling => unroll < 1 ? _unrollAsset(goal) : null,
-            _Phase.showing => animate ? _loopAsset(goal) : null,
-            _Phase.rolled => null,
-          };
+    final player = motion ? clip : null;
+    player?.seek(unroll);
+    final loop = motion && phase == _Phase.showing && animate
+        ? _loopAsset(goal)
+        : null;
 
     // 天头上的题字：天杆下沿到画心上沿之间，夹在两条惊燕带中间。卷起时
     // 天头最后才卷进去，所以题字随展开进度淡出。
@@ -634,7 +702,7 @@ class _GoalScroll extends StatelessWidget {
                   painter: _CordPainter(rings: rings, length: cordLen),
                 ),
               ),
-              if (clip == null || phase == _Phase.showing) ...[
+              if (player == null) ...[
                 // 静态分层。挂着播循环动画时也留在下面：动画解出第一帧前
                 // 不会空一下（两者第一帧相同）。
                 Positioned(
@@ -651,7 +719,7 @@ class _GoalScroll extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (clip == null) ...[
+                if (loop == null) ...[
                   tassel(GoalScrollLayout.rodLeft * width + capInset, 0),
                   tassel(GoalScrollLayout.rodRight * width - capInset, 0.9),
                 ],
@@ -666,7 +734,7 @@ class _GoalScroll extends StatelessWidget {
                   ),
                 ),
               ],
-              if (clip != null)
+              if (player != null || loop != null)
                 Positioned.fromRect(
                   rect: Rect.fromLTRB(
                     GoalScrollLayout.loopRect.left * width,
@@ -674,13 +742,18 @@ class _GoalScroll extends StatelessWidget {
                     GoalScrollLayout.loopRect.right * width,
                     GoalScrollLayout.loopRect.bottom * height,
                   ),
-                  child: Image.asset(
-                    clip,
-                    // 一次性动画每次都要从头播。
-                    key: ValueKey('$clip#$clipRun'),
-                    fit: BoxFit.fill,
-                    gaplessPlayback: true,
-                  ),
+                  child: player != null
+                      ? CustomPaint(
+                          painter: ScrollClipPainter(
+                            player: player,
+                            progress: unroll,
+                          ),
+                        )
+                      : Image.asset(
+                          loop!,
+                          fit: BoxFit.fill,
+                          gaplessPlayback: true,
+                        ),
                 ),
               title,
             ],
