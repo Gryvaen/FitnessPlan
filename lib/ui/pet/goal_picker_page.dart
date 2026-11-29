@@ -11,6 +11,7 @@ import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
 import '../ink/ink_icon.dart';
 import '../theme/app_theme.dart';
+import '../profile/goal_switch.dart';
 import 'goal_scroll_layout.dart';
 import 'goal_theme.dart';
 import 'scroll_clip_player.dart';
@@ -20,8 +21,9 @@ import 'scroll_clip_player.dart';
 /// 天头上并盖印。左右滑动是系统自带的翻页手感（跟手、惯性、吸附、到头
 /// 回弹），正中那幅整幅在动（布面、流苏、画里的内容），两侧略小略暗；
 /// 画轴只被滑动带着轻轻晃一下，不会来回荡。点两侧的画轴翻到那一幅，点正中
-/// 那幅进入该目标的玩法（若与当前所选目标不同，展示「尚未开启」页——见
-/// [GoalHomeScreen]）。从玩法主页右上角齿轮图标进入。
+/// 那幅进入该目标的玩法（若与当前所选目标不同，先就地确认切换，取消则
+/// 留在这里）。进玩法用 go，返回直接回「我的」。从玩法主页右上角齿轮图标
+/// 进入。
 const _kGoalOrder = [FitnessGoal.maintain, FitnessGoal.cut, FitnessGoal.bulk];
 
 /// 画轴的各层素材（见 tool/picker_assets.py）。三幅共用一个轴框，只有画心
@@ -306,6 +308,19 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
     return 0.0018 * (math.sin(t * 0.83 + p) + 0.5 * math.sin(t * 1.91 + p * 2));
   }
 
+  /// 点正中那幅：就是当前目标 → 直接进玩法；别的目标 → 就地确认，取消
+  /// 留在这里，确认后切换并进玩法。都用 go，返回时直接回「我的」。
+  void _choose(FitnessGoal goal) {
+    final profile = ref.read(profileProvider);
+    if (profile == null) {
+      context.push('/profile/edit?unlockGoal=${goal.name}');
+    } else if (profile.goal == goal) {
+      context.go('/profile/pet');
+    } else {
+      confirmAndSwitchGoal(context, ref, goal, thenGo: '/profile/pet');
+    }
+  }
+
   void _goTo(int index) => _pages.animateToPage(
     index,
     duration: const Duration(milliseconds: 420),
@@ -393,7 +408,7 @@ class _GoalPickerPageState extends ConsumerState<GoalPickerPage>
                             if (!isFront) {
                               _goTo(i);
                             } else if (_phase == _Phase.showing) {
-                              context.push('/profile/pet/goal/${goal.name}');
+                              _choose(goal);
                             }
                           },
                           child: Stack(

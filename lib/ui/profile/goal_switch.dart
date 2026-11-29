@@ -142,8 +142,9 @@ DietStrategyPlanDraft defaultCutDraft(UserProfile profile, DateTime from) {
 Future<bool> confirmAndSwitchGoal(
   BuildContext context,
   WidgetRef ref,
-  FitnessGoal to,
-) async {
+  FitnessGoal to, {
+  String? thenGo,
+}) async {
   final l10n = context.l10n;
   if (ref.read(profileProvider)?.goal == to) return false;
   final confirmed = await confirmGoalSwitch(
@@ -189,6 +190,8 @@ Future<bool> confirmAndSwitchGoal(
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.switchedGoal(to.label(l10n)))),
   );
+  // 先跳到 [thenGo]，再把策略页压在上面，免得策略页被 go 冲掉。
+  if (thenGo != null) router?.go(thenGo);
   if (needsPicker) router?.push('/profile/nutrition/strategy');
   return true;
 }
