@@ -105,15 +105,15 @@ def main(stage, nn, kind='keys'):
         for c in range(cols)
     ]
 
-    # One scale for the whole sheet: the first cell matches the pose width.
-    px0, px1, _, _ = bbox(pose)
-    cx0, cx1, _, _ = bbox(cells[0])
-    scale = (px1 - px0) / (cx1 - cx0)
+    # One scale for the whole sheet: the first cell matches the pose's ink
+    # area. Matching width instead overshoots whenever the sheet draws the
+    # tail flame closer to the body (奶狐 Lv.10 came out 57% bigger).
+    pose_area = ink_area(pose)
+    scale = (pose_area / ink_area(cells[0])) ** 0.5
 
     # Idle sheets are small pose changes of the same body, so every cell is
-    # scaled to the pose's ink area instead: Codex tends to draw the second
-    # pose bigger, and the video would visibly grow and shrink between poses.
-    pose_area = ink_area(pose)
+    # scaled to the pose's ink area: Codex tends to draw the second pose
+    # bigger, and the video would visibly grow and shrink between poses.
 
     dst = f'{OUT}/{stage}/lv{nn}/keys'
     os.makedirs(dst, exist_ok=True)
