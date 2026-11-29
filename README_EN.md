@@ -7,7 +7,7 @@
 
 <p>
   <strong>Your offline fitness & nutrition companion.</strong><br>
-  Meals, training, and body data stay on this device. While you cut, a calorie deficit becomes a cultivation realm.
+  Meals, training, and body data stay on this device. While you cut, the calorie deficit feeds your pet, Kaka.
 </p>
 
 <p>
@@ -18,7 +18,7 @@
 
 <p>
   <a href="#features">Features</a> ·
-  <a href="#cultivation">Cultivation</a> ·
+  <a href="#kaka">Kaka</a> ·
   <a href="#download">Download</a>
   &nbsp;|&nbsp;
   <a href="./README.md">中文</a> · <b>English</b>
@@ -30,7 +30,7 @@
     <td align="center"><img src="./design/display/food.png" width="150" alt="Food categories"><br><sub><b>Foods</b></sub></td>
     <td align="center"><img src="./design/display/exercise.png" width="150" alt="Exercise library"><br><sub><b>Train</b></sub></td>
     <td align="center"><img src="./design/display/body.png" width="150" alt="Weight chart"><br><sub><b>Progress</b></sub></td>
-    <td align="center"><img src="./design/display/me.png" width="150" alt="Profile: cultivation realm, body stats, and tools"><br><sub><b>Profile</b></sub></td>
+    <td align="center"><img src="./design/display/me.png" width="150" alt="Profile: Kaka, body stats, and tools"><br><sub><b>Profile</b></sub></td>
   </tr>
 </table>
 
@@ -61,37 +61,41 @@ It turns body stats into a daily calorie and macro budget, logs meals from a loc
       A weight chart, body-fat percentage, and a hint when recent weigh-ins barely move. Steps come from Health Connect or HealthKit. On Android, a missing permission falls back to the phone sensor.
     </td>
     <td width="50%" valign="top">
-      <h3>☯️ Cultivate</h3>
-      While cutting, the running calorie deficit becomes a realm, not only a shrinking number.
+      <h3>🦊 Kaka</h3>
+      While cutting, the running calorie deficit grows your pet, not only a shrinking number. While maintaining, it becomes a yin-yang balance: the more balanced days, the higher your state of mind.
     </td>
   </tr>
 </table>
 
-## Cultivation
+## Kaka
 
 Cutting should not feel like a spreadsheet.
 
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="./assets/cultivation/realms/lianqi_1.jpg" width="100" alt="Qi Refining"><br><b>Qi Refining</b></td>
+    <td align="center"><img src="./assets/pet/egg/still.png" width="80" alt="Egg"><br><b>Egg</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/zhuji_1.jpg" width="100" alt="Foundation"><br><b>Foundation</b></td>
+    <td align="center"><img src="./assets/pet/baby/lv01/still.png" width="80" alt="Pup"><br><b>Pup</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/jiedan_1.jpg" width="100" alt="Core Formation"><br><b>Core Formation</b></td>
+    <td align="center"><img src="./assets/pet/child/lv01/still.png" width="80" alt="Kit"><br><b>Kit</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/yuanying_1.jpg" width="100" alt="Nascent Soul"><br><b>Nascent Soul</b></td>
+    <td align="center"><img src="./assets/pet/teen/lv01/still.png" width="80" alt="Scamp"><br><b>Scamp</b></td>
     <td align="center">→</td>
-    <td align="center"><img src="./assets/cultivation/realms/huashen.jpg" width="100" alt="Divine Transformation"><br><b>Divine Transformation</b></td>
+    <td align="center"><img src="./assets/pet/youth/lv01/still.png" width="80" alt="Gale"><br><b>Gale</b></td>
+    <td align="center">→</td>
+    <td align="center"><img src="./assets/pet/adult/lv01/still.png" width="80" alt="Blaze"><br><b>Blaze</b></td>
   </tr>
 </table>
 
 <b>7,700 kcal → 1 kg</b>
 </div>
 
-This path is complete only for the cut goal. Bulk and maintain can open the screen; the content is still a placeholder.
+While cutting, the deficit from steps and meals is Kaka's food. The egg hatches at 1,000 kcal. Pup, Kit, Scamp, and Gale each have 9 levels, and at 40 kg Kaka becomes Blaze.
 
-Calendar days can be marked as cheat days or rest days. New markers retain normal step and diet cultivation contributions; cheat-day deductions are optional and editable. Existing markers keep their previous cultivation behavior until edited. Each rest day can optionally delay carb cycling.
+While maintaining, Kaka's page becomes a yin-yang balance. From the day maintenance starts, each day is settled: intake minus TDEE and step calories. A deficit goes on the left pan, a surplus on the right. A day within ±10% of TDEE (at least 150 kcal) counts as balanced, and more balanced days raise your state of mind. The bulk mode is still in progress.
+
+Calendar days can be marked as cheat days or rest days. New markers count steps and meals normally; cheat-day deductions are optional and editable. Existing markers keep their previous behavior until edited. Each rest day can optionally delay carb cycling.
 
 > [!NOTE]
 > Balanced days, carb cycling, and carb tapering each set a target for the day. The numbers are self-service estimates for generally healthy adults, not a clinical prescription.
@@ -119,9 +123,10 @@ If an older version cannot reach GitHub, install a version with dual-source upda
 
 ## Roadmap
 
-- [x] Cut cultivation: Qi Refining → Foundation → Core Formation → Nascent Soul → Divine Transformation
+- [x] Raise Kaka while cutting: Egg → Pup → Kit → Scamp → Gale → Blaze
+- [x] Maintain: yin-yang balance and state of mind
 - [x] Local meals, training, body logs, and Android releases
-- [ ] Bulk and maintain cultivation (the entrance exists; the page is still a placeholder)
+- [ ] Bulk mode (the entrance exists; the page is still a placeholder)
 
 ## Donate
 
