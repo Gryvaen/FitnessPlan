@@ -24,7 +24,8 @@ if [[ -z "$store_file" ]]; then
   exit 1
 fi
 if [[ "$store_file" != /* ]]; then
-  store_file="$ROOT/android/$store_file"
+  # Gradle resolves it from the app module (android/app/build.gradle.kts).
+  store_file="$ROOT/android/app/$store_file"
 fi
 if [[ ! -f "$store_file" ]]; then
   echo "Keystore not found: $store_file"
