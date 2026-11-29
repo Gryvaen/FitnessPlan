@@ -195,7 +195,7 @@ class _MaintainStrategyConfigurePageState
     try {
       if (today) {
         await switchGoal(
-          ref,
+          ref.read,
           FitnessGoal.maintain,
           maintainProteinPerKg: protein,
           maintainFatPerKg: fat,

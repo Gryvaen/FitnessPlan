@@ -317,7 +317,7 @@ class _StrategyConfigurePageState extends ConsumerState<StrategyConfigurePage> {
     }
     setState(() => _saving = true);
     try {
-      if (switching) await switchGoal(ref, FitnessGoal.cut);
+      if (switching) await switchGoal(ref.read, FitnessGoal.cut);
       final profile = ref.read(profileProvider);
       final draft = _draft(legacyCalories: profile?.targets.calories);
       final current = await ref

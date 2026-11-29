@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/diet_strategy_repository.dart';
@@ -72,6 +73,10 @@ Future<bool> confirmGoalSwitch(
   return ok == true;
 }
 
+/// `ref.read` or `ProviderContainer.read`: async flows that may outlive their
+/// widget take the container so they keep working after it unmounts.
+typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
+
 /// Switches the profile goal to [to] with the same side effects as the
 /// profile editor: `ProfileNotifier.save` stops a fat-loss strategy, settles
 /// or opens the cut round and re-stamps the new-standard day. No-op when
@@ -80,32 +85,30 @@ Future<bool> confirmGoalSwitch(
 /// [maintainProteinPerKg] / [maintainFatPerKg] set the 维持 macro rates
 /// (kept when omitted).
 Future<void> switchGoal(
-  WidgetRef ref,
+  ProviderReader read,
   FitnessGoal to, {
   double? maintainProteinPerKg,
   double? maintainFatPerKg,
 }) async {
-  final profile = ref.read(profileProvider);
+  final profile = read(profileProvider);
   if (profile == null || profile.goal == to) return;
   // Same target-weight rule as the profile editor: keep it only for cut,
   // and only while it is still below the current weight.
   final target = profile.targetWeightKg;
   final keepTarget =
       to == FitnessGoal.cut && target != null && target < profile.weightKg;
-  await ref
-      .read(profileProvider.notifier)
-      .save(
-        sex: profile.sex,
-        age: profile.age,
-        heightCm: profile.heightCm,
-        weightKg: profile.weightKg,
-        activity: profile.activity,
-        goal: to,
-        targetWeightKg: keepTarget ? target : null,
-        calorieAdjustment: profile.calorieAdjustment,
-        maintainProteinPerKg: maintainProteinPerKg,
-        maintainFatPerKg: maintainFatPerKg,
-      );
+  await read(profileProvider.notifier).save(
+    sex: profile.sex,
+    age: profile.age,
+    heightCm: profile.heightCm,
+    weightKg: profile.weightKg,
+    activity: profile.activity,
+    goal: to,
+    targetWeightKg: keepTarget ? target : null,
+    calorieAdjustment: profile.calorieAdjustment,
+    maintainProteinPerKg: maintainProteinPerKg,
+    maintainFatPerKg: maintainFatPerKg,
+  );
 }
 
 /// The default fat-loss strategy as the configure page builds it untouched:
@@ -131,6 +134,11 @@ DietStrategyPlanDraft defaultCutDraft(UserProfile profile, DateTime from) {
 /// 维持 resets to 均衡维持's default rates, 增肌 has no strategy. Only when
 /// the profile can't carry a strategy does cut fall back to the picker,
 /// which lists why. Returns whether the goal changed.
+///
+/// Saving the new goal usually rebuilds the page that called this (e.g. the
+/// locked goal page turns into that goal's home), so everything after the
+/// dialog goes through the container and router captured up front, not
+/// [ref]/[context].
 Future<bool> confirmAndSwitchGoal(
   BuildContext context,
   WidgetRef ref,
@@ -148,39 +156,39 @@ Future<bool> confirmAndSwitchGoal(
   );
   if (!confirmed || !context.mounted) return false;
   final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.maybeOf(context);
+  final read = ProviderScope.containerOf(context, listen: false).read;
   var needsPicker = false;
   try {
     switch (to) {
       case FitnessGoal.cut:
-        await switchGoal(ref, to);
-        final profile = ref.read(profileProvider);
+        await switchGoal(read, to);
+        final profile = read(profileProvider);
         if (profile != null && StrategyEligibility.eligible(profile)) {
-          await ref
-              .read(dietStrategyActionsProvider)
-              .applyPlan(defaultCutDraft(profile, CalendarDay.todayLocal()));
-          await ref.read(pendingGoalSwitchProvider.notifier).clear();
+          await read(
+            dietStrategyActionsProvider,
+          ).applyPlan(defaultCutDraft(profile, CalendarDay.todayLocal()));
+          await read(pendingGoalSwitchProvider.notifier).clear();
         } else {
           needsPicker = true;
         }
       case FitnessGoal.maintain:
         await switchGoal(
-          ref,
+          read,
           to,
           maintainProteinPerKg: MaintainProtein.defaultPerKg,
           maintainFatPerKg: MaintainFat.defaultPerKg,
         );
       case FitnessGoal.bulk:
-        await switchGoal(ref, to);
+        await switchGoal(read, to);
     }
   } catch (e) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed('$e'))));
-    return ref.read(profileProvider)?.goal == to;
+    return read(profileProvider)?.goal == to;
   }
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.switchedGoal(to.label(l10n)))),
   );
-  if (needsPicker && context.mounted) {
-    context.push('/profile/nutrition/strategy');
-  }
+  if (needsPicker) router?.push('/profile/nutrition/strategy');
   return true;
 }
