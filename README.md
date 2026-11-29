@@ -1,141 +1,109 @@
 <div align="center">
-<a id="top"></a>
+  <a name="top"></a>
+  <img src="./docs/readme/mark.png" width="72" height="72" alt="Fitness Plan emblem">
+  <br>
+  <img src="./assets/branding/readme-banner.svg" width="560" alt="Fitness Plan">
+  <p><strong>Know what you eat. See how you train.</strong></p>
+  <p>Plan your meals, log your training, and see how your body changes.<br>Raise Kaka during a cut, or use Yin-Yang Balance to see how intake and expenditure compare in maintenance.</p>
+  <p><strong><a href="#download">Download for Android</a></strong> · <a href="#features">Features</a> · <a href="#goal-experiences">Goal experiences</a> · <a href="./README_ZN.md">简体中文</a></p>
+  <p>
+    <a href="https://github.com/obsexion/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/obsexion/FitnessPlan?include_prereleases&amp;style=flat-square&amp;color=0F6E6B" alt="Release"></a>
+    <img src="https://img.shields.io/badge/platform-Android-0F6E6B?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Platform: Android">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Personal%20Free%20%2F%20Commercial%20Paid-0F6E6B?style=flat-square" alt="License"></a>
+    <a href="#local-data"><img src="https://img.shields.io/badge/Data-On%20device-0F6E6B?style=flat-square" alt="Data: On device"></a>
+  </p>
+  <p><a href="./docs/readme/product-en.png"><img src="./docs/readme/product-en.png" width="840" alt="Fitness Plan app screens in English: the food library, Today dashboard, and exercise library"></a></p>
+</div>
 
-<img src="./assets/branding/fitness-plan-logo.png" width="88" alt="Fitness Plan 图标">
+## A clear view of today
 
-<img src="./assets/branding/readme-banner.svg" width="560" alt="Fitness Plan">
+Open **Today** to see how much you’ve eaten, how much water you’ve logged, and what you planned to train. Use the same view to log a meal or pick up a workout. As the days add up, return to your records to see how your routine has changed.
 
-<p>
-  <strong>Your offline fitness & nutrition companion.</strong><br>
-  本地记录饮食、训练与身体数据。减脂时，把热量缺口喂给宠物卡卡。
+<a name="features"></a>
+
+## Make the routine yours
+
+**Plan and log meals.** Start with calorie and macro targets based on your profile. Choose from the built-in food library or add your own foods. Save a meal you make often as a preset and log it again without rebuilding it. Depending on your goal, you can use balanced targets, carb cycling, or carb tapering.
+
+**Build a workout you can come back to.** Turn exercises into reusable plans, then record sets, reps, and loads as you train. Your workout history gives you a reference for the next session. On the current source, swiping an exercise away from Today skips it for that workout and keeps it in the template.
+
+**See change over time.** Track weigh-ins, review weight trends and plateau hints, and keep body-fat estimates and steps alongside your training records. Android can read steps from Health Connect or the phone’s sensor. The iOS project includes HealthKit integration.
+
+<a name="goal-experiences"></a>
+
+## Two ways to follow your goal
+
+<a name="kaka"></a>
+
+### Cutting with Kaka
+
+Kaka begins as an ink-painted egg. During a cut, the calorie deficit recorded from meals and steps feeds Kaka. As Kaka grows, each new silhouette gives that progress a shape you can recognize.
+
+<p align="center">
+  <a href="./docs/readme/kaka-en.png"><img src="./docs/readme/kaka-en.png" width="840" alt="Kaka’s six growth stages in reading order: Egg, Pup, Kit, Scamp, Gale, and Blaze"></a>
 </p>
 
-<p>
-  <a href="https://github.com/obsexion/FitnessPlan/releases"><img src="https://img.shields.io/github/v/release/obsexion/FitnessPlan?include_prereleases&style=flat-square&color=0F6E6B" alt="Release"></a>
-  <img src="https://img.shields.io/badge/platform-Android-0F6E6B?style=flat-square&logo=android&logoColor=white" alt="Platform: Android">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Personal%20Free%20%2F%20Commercial%20Paid-0F6E6B?style=flat-square" alt="License"></a>
+Available animation packs bring Kaka to life. The still artwork stays available offline.
+
+### Maintenance with Yin-Yang Balance
+
+Each eligible day’s calorie balance goes onto the scale. Deficits go on the left, surpluses on the right, and the beam tilts toward the side with the greater total. Days when intake and expenditure are close count as balanced days and contribute to your state of mind.
+
+<p align="center">
+  <a href="./docs/readme/balance-art-en.png"><img src="./docs/readme/balance-art-en.png" width="840" alt="Ink-painted Yin-Yang Balance with a crescent moon in the left pan and a red sun in the right pan"></a>
 </p>
 
-<p>
-  <a href="#功能">功能</a> ·
-  <a href="#宠物卡卡">宠物卡卡</a> ·
-  <a href="#下载安装">下载</a>
-  &nbsp;|&nbsp;
-  <b>中文</b> · <a href="./README_EN.md">English</a>
-</p>
+<details>
+<summary>How growth and balance are calculated</summary>
 
-<table>
-  <tr>
-    <td align="center"><img src="./design/display/today.png" width="150" alt="今日：剩余热量、营养素、饮水与训练"><br><sub><b>今日</b></sub></td>
-    <td align="center"><img src="./design/display/food.png" width="150" alt="食材分类"><br><sub><b>食材</b></sub></td>
-    <td align="center"><img src="./design/display/exercise.png" width="150" alt="动作库"><br><sub><b>训练</b></sub></td>
-    <td align="center"><img src="./design/display/body.png" width="150" alt="体重曲线"><br><sub><b>身体</b></sub></td>
-    <td align="center"><img src="./design/display/me.png" width="150" alt="我的：卡卡、档案与工具"><br><sub><b>我的</b></sub></td>
-  </tr>
-</table>
+- **Growth.** Kaka hatches at 1,000 kcal of recorded deficit. The app uses 7,700 kcal per kilogram of in-app growth equivalent. Pup through Gale each have nine levels. Blaze unlocks at 40 kg of cumulative equivalent.
+- **Maintenance.** Days with at least two recorded meal types normally go on the scale. Daily intake is compared with TDEE plus step calories. A day counts as balanced within the greater of 150 kcal and 10% of TDEE. Balanced days contribute to the app’s state-of-mind progression.
 
-</div>
+</details>
 
-## 为什么是 Fitness Plan
+<a name="local-data"></a>
 
-健身记录应该留在你自己的设备上。
+## Your records stay with you
 
-它按身体数据算出每天的热量和营养素，用一份本地食材库记账，并把体重和训练一起留下。没有账号，也没有云端。
+Meals, workouts, weigh-ins, and preferences are stored on your device. Fitness Plan requires no account. Export a backup file and import it when you need your records again.
 
-## 功能
+The app supports English and Simplified Chinese, with Light and Graphite themes. Set separate reminders for workouts, meals, water, and weigh-ins.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🍚 饮食</h3>
-      Mifflin–St Jeor 算出基础代谢、每日消耗，以及蛋白质、碳水和脂肪。内置 668 条中国大陆常见食材，18 个分类，每 100 克 10 项营养素。记一笔，当天剩余配额就减下去，饮水也记在同一天。
-    </td>
-    <td width="50%" valign="top">
-      <h3>🏋️ 训练</h3>
-      动作库、训练计划、组数和次数。今天练什么、做了几组，都写在本机。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>📈 身体</h3>
-      体重曲线、体脂百分比，以及最近几次体重几乎不动时的平台期提示。步数来自 Health Connect / HealthKit；安卓没有权限时，回退到手机传感器。
-    </td>
-    <td width="50%" valign="top">
-      <h3>🦊 卡卡</h3>
-      减脂时，累计的热量缺口喂卡卡长大，而不只是一行越来越小的数字。维持时换成一架阴阳天秤，平衡的日子越多，心境越高。
-    </td>
-  </tr>
-</table>
+<a name="download"></a>
 
-## 宠物卡卡
+## Download and install
 
-减脂不该只剩下表格。
+**[GitHub Releases](https://github.com/obsexion/FitnessPlan/releases)** · [Gitee mirror](https://gitee.com/obsexionx/FitnessPlan/releases)
 
-<div align="center">
-<table>
-  <tr>
-    <td align="center"><img src="./assets/pet/egg/still.png" width="80" alt="蛋"><br><b>蛋</b></td>
-    <td align="center">→</td>
-    <td align="center"><img src="./assets/pet/baby/lv01/still.png" width="80" alt="团子"><br><b>团子</b></td>
-    <td align="center">→</td>
-    <td align="center"><img src="./assets/pet/child/lv01/still.png" width="80" alt="奶狐"><br><b>奶狐</b></td>
-    <td align="center">→</td>
-    <td align="center"><img src="./assets/pet/teen/lv01/still.png" width="80" alt="野崽"><br><b>野崽</b></td>
-    <td align="center">→</td>
-    <td align="center"><img src="./assets/pet/youth/lv01/still.png" width="80" alt="疾风"><br><b>疾风</b></td>
-    <td align="center">→</td>
-    <td align="center"><img src="./assets/pet/adult/lv01/still.png" width="80" alt="火尾"><br><b>火尾</b></td>
-  </tr>
-</table>
+Most Android phones use the `android-arm64-v8a.apk` variant. Choose the universal `android.apk` variant if you’re unsure. Open the downloaded APK to install it. In-app updates offer Automatic, GitHub, and Gitee sources.
 
-<b>7,700 kcal → 1 kg</b>
-</div>
+The screenshots show the current source. Keeping the template intact when skipping a workout exercise was added after the `v2.7.6` release tag.
 
-减脂时，步数和饮食攒下的热量缺口就是卡卡的口粮。累计 1,000 kcal 破壳，之后团子、奶狐、野崽、疾风各 9 级，攒到 40 kg 长成火尾。
+## Where the project stands
 
-维持时换成一架阴阳天秤：从进入维持那天起按天结算，摄入减去 TDEE 和步数消耗，亏的放左盘，盈的放右盘。单日净值在 TDEE 的 ±10%（至少 150 kcal）以内算平衡日，平衡日越多，心境越高。增肌的玩法还在打磨中。
+**Available today.** Meal and water logging, nutrition targets, reusable workouts, body records, Kaka for cutting, and the maintenance balance.
 
-日历中可标记放纵日或休息日；新标记正常计入步数和饮食，放纵日可选择扣减 kcal。旧标记在重新编辑前保留原有规则。休息日可逐日选择是否延后碳循环。
+**In development.** A dedicated bulking experience. The app already supports calorie and macro targets for bulking.
 
-> [!NOTE]
-> 均衡、碳水循环和碳水递减会按日给出目标。这些数字是给一般健康成年人的自助估算，不是临床处方。
+## Run from source
 
-## 本地数据
+[![CI](https://github.com/obsexion/FitnessPlan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/obsexion/FitnessPlan/actions/workflows/ci.yml)
 
-<div align="center">
-<table>
-  <tr>
-    <td align="center">🔐<br><b>不登录</b></td>
-    <td align="center">📴<br><b>不上云</b></td>
-    <td align="center">🚫<br><b>不追踪</b></td>
-    <td align="center">💾<br><b>可导出备份</b></td>
-  </tr>
-</table>
-</div>
+Fitness Plan is built with Flutter. From the repository root, with an Android emulator or phone connected:
 
-饮食、体重、训练和偏好都在这台设备上，可以导出，也可以再导入。训练、饮水、饮食和称重可以各自提醒。界面有中文和英文，以及浅色、石墨灰两套主题。
+```sh
+flutter pub get
+flutter run
+```
 
-## 下载安装
+Run `flutter test` for the test suite. See the [maintainer setup guide](./docs/maintainers/setup.md) for SDK and Android toolchain requirements.
 
-从 [GitHub Releases](https://github.com/obsexion/FitnessPlan/releases) 或 [Gitee Releases](https://gitee.com/obsexionx/FitnessPlan/releases) 下载 APK，大陆网络可优先尝试 Gitee。大多数真机用 `FitnessPlan-*-android-arm64-v8a.apk`。
+## Support
 
+Share feedback or report a problem in [GitHub Issues](https://github.com/obsexion/FitnessPlan/issues). If you’d like to support the project, you can [donate via Alipay](./docs/donate.md).
 
-## 路线图
+## License
 
-- [x] 减脂养卡卡：蛋 → 团子 → 奶狐 → 野崽 → 疾风 → 火尾
-- [x] 维持：阴阳天秤与心境
-- [x] 本地饮食、训练、身体记录，以及 Android Release
-- [ ] 增肌玩法（入口在，内容仍是占位）
+Personal, educational, and other non-commercial use is free under the [FitnessPlan license](./LICENSE). Commercial use requires a separate paid license from the copyright holder. [Commercial licensing contact](https://github.com/Gryvaen/FitnessPlan/issues).
 
-## 赞助
-
-如果这个项目有用，可以 [用支付宝赞助](docs/donate.md)。
-
-## 许可证
-
-个人、教育和其它非商业用途免费。商业使用需要另行授权，请通过 GitHub Issues 联系。详见 [LICENSE](LICENSE)。
-
-<div align="center">
-<br>
-<sub>Made with Flutter · <a href="#top">回到顶部 ↑</a></sub>
-</div>
+[Back to top](#top)
