@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:diet/app.dart';
 import 'package:diet/data/db.dart';
 import 'package:diet/data/repositories/diet_strategy_repository.dart';
+import 'package:diet/data/repositories/workout_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
 import 'package:diet/domain/diet_strategy.dart';
 import 'package:diet/domain/models.dart';
@@ -178,9 +179,10 @@ Future<void> _pump(
   WidgetTester tester,
   _Harness h, {
   Locale locale = const Locale('en'),
+  Size size = const Size(360, 800),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(360, 800));
-  tester.view.physicalSize = const Size(720, 1600);
+  await tester.binding.setSurfaceSize(size);
+  tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -226,7 +228,7 @@ Future<void> _scrollPage(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-void _mockPlugins() {
+void _mockPlugins({String version = '2.0.11', String buildNumber = '26'}) {
   const packageInfo = MethodChannel('dev.fluttercommunity.plus/package_info');
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(packageInfo, (call) async {
@@ -234,8 +236,8 @@ void _mockPlugins() {
           return <String, dynamic>{
             'appName': 'FitnessPlan',
             'packageName': 'com.fitnessplan.fitness_plan',
-            'version': '2.0.11',
-            'buildNumber': '26',
+            'version': version,
+            'buildNumber': buildNumber,
           };
         }
         return null;
@@ -271,6 +273,176 @@ void main() {
     h.container.dispose();
     await h.db.close();
   });
+
+  for (final locale in [const Locale('en'), const Locale('zh')]) {
+    testWidgets('README screens in ${locale.languageCode}', (tester) async {
+      final isChinese = locale.languageCode == 'zh';
+      await tester.runAsync(() async {
+        await h.container.read(foodRepositoryProvider).syncSeedFromAsset();
+        if (isChinese) {
+          await h.db.customStatement(
+            "UPDATE meal_entries SET food_name = '燕麦片' WHERE meal_type = 'breakfast'",
+          );
+          await h.db.customStatement(
+            "UPDATE meal_entries SET food_name = '鸡胸肉' WHERE meal_type = 'lunch'",
+          );
+        }
+        final today = CalendarDay.todayLocal();
+        for (final (daysAgo, weight) in [
+          (28, 76.8),
+          (21, 76.2),
+          (14, 76.4),
+          (7, 75.7),
+        ]) {
+          await h.db
+              .into(h.db.weightLogs)
+              .insert(
+                WeightLogsCompanion.insert(
+                  date: CalendarDay.addDays(today, -daysAgo),
+                  weightKg: weight,
+                ),
+              );
+        }
+        final workouts = h.container.read(workoutRepositoryProvider);
+        final exercises = <PlanDraftItem>[];
+        for (final (en, zh, category, reps) in [
+          ('Dumbbell bench press', '哑铃卧推', 'chest', 10),
+          ('Dumbbell row', '哑铃划船', 'back', 12),
+          ('Goblet squat', '高脚杯深蹲', 'legs', 12),
+        ]) {
+          final name = isChinese ? zh : en;
+          final id = await workouts.addCustomExercise(
+            name: name,
+            unit: ExerciseUnit.reps,
+            category: category,
+          );
+          exercises.add(
+            PlanDraftItem(
+              exerciseId: id,
+              exerciseName: name,
+              targetSets: 3,
+              targetReps: reps,
+            ),
+          );
+        }
+        final planId = await workouts.createPlan(
+          name: isChinese ? '全身训练' : 'Full-body workout',
+          items: exercises,
+        );
+        await workouts.applyPlanToDay(planId: planId, day: today);
+      });
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      final version = RegExp(
+        r'^version: (.+)\+([0-9]+)$',
+        multiLine: true,
+      ).firstMatch(pubspec)!;
+      _mockPlugins(version: version.group(1)!, buildNumber: version.group(2)!);
+      await _pump(tester, h, locale: locale, size: const Size(390, 844));
+      for (final (name, route) in [
+        ('today', '/today'),
+        ('food', '/foods'),
+        ('exercise', '/records?tab=train&sub=library'),
+        ('body', '/records?tab=body'),
+        ('profile', '/profile'),
+      ]) {
+        await _go(tester, h, route);
+        // Wait for the visible artwork before capturing the frame.
+        final images = tester.elementList(find.byType(Image)).toList();
+        await tester.runAsync(
+          () => Future.wait([
+            for (final element in images)
+              precacheImage((element.widget as Image).image, element),
+          ]),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        await _shot(tester, 'readme-${locale.languageCode}-$name.png');
+      }
+    });
+  }
+
+  for (final locale in [const Locale('en'), const Locale('zh')]) {
+    testWidgets('README balance in ${locale.languageCode}', (tester) async {
+      final today = CalendarDay.todayLocal();
+      const dailyIntakes = [
+        2500,
+        2250,
+        2900,
+        2350,
+        2480,
+        2130,
+        2420,
+        2500,
+        2310,
+        2330,
+        2630,
+        2850,
+      ];
+      final start = CalendarDay.addDays(today, 1 - dailyIntakes.length);
+      await tester.runAsync(() async {
+        await h.container
+            .read(profileRepositoryProvider)
+            .save(
+              _profile().copyWith(
+                goal: FitnessGoal.maintain,
+                calorieStandardSince: start,
+                targets: const MacroTargets(
+                  calories: 2400,
+                  proteinG: 120,
+                  carbG: 300,
+                  fatG: 80,
+                ),
+              ),
+            );
+        await h.db.delete(h.db.mealEntries).go();
+        for (final (i, intake) in dailyIntakes.indexed) {
+          for (final (meal, id, food) in [
+            (MealType.lunch, 1, 'Chicken breast'),
+            (MealType.dinner, 2, 'Oatmeal'),
+          ]) {
+            await h.db
+                .into(h.db.mealEntries)
+                .insert(
+                  MealEntriesCompanion.insert(
+                    date: CalendarDay.addDays(start, i),
+                    mealType: meal.name,
+                    foodId: id,
+                    foodName: food,
+                    grams: 400,
+                    calories: intake / 2,
+                    proteinG: 60,
+                    carbG: 150,
+                    fatG: 40,
+                  ),
+                );
+          }
+        }
+      });
+      h.container.read(profileProvider.notifier).reload();
+      await _pump(tester, h, locale: locale, size: const Size(390, 770));
+      await _go(tester, h, '/profile/pet');
+      await tester.runAsync(() async {
+        await h.container.read(maintainHistoryProvider.future);
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.byKey(const ValueKey('maintain-balance-scale')),
+        findsOneWidget,
+      );
+      final balance = h.container.read(maintainBalanceProvider);
+      expect(balance.weighedDays, dailyIntakes.length);
+      expect(balance.balancedDays, greaterThan(0));
+
+      final images = tester.elementList(find.byType(Image)).toList();
+      await tester.runAsync(
+        () => Future.wait([
+          for (final element in images)
+            precacheImage((element.widget as Image).image, element),
+        ]),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      await _shot(tester, 'readme-${locale.languageCode}-balance.png');
+    });
+  }
 
   testWidgets('english core screens', (tester) async {
     await _pump(tester, h);

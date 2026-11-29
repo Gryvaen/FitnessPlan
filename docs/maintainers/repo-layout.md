@@ -23,7 +23,7 @@
 | `l10n.yaml` | 多语言生成配置 | ✅ |
 | `analysis_options.yaml` | lint 配置（只引入了 `flutter_lints`） | ✅ |
 | `dart_test.yaml` | 测试 tag 配置 | ✅ |
-| `README.md` / `README_EN.md` | 面向用户的项目介绍（中文 / 英文，结构相同） | ✅ |
+| `README.md` / `README_ZH.md` | 英文仓库首页和中文项目介绍，`README_EN.md` 保留旧链接入口 | ✅ |
 
 ## assets/
 
@@ -48,7 +48,8 @@
 
 | 路径 | 内容 |
 |---|---|
-| `design/display/` | README 里的 5 张截图（今日、食材、训练、身体、我的） |
+| `design/readme/` | 英文和中文 README 的演示截图（今日、食材、训练、身体、我的） |
+| `design/display/` | 软著说明书引用的真机截图 |
 | `design/ink-ui/` | 今日页的设计稿（v2–v4） |
 | `design/goal/{Cut,Maintain,Bulk}/` | 三个目标的背景、卷轴和文案 |
 | `design/Quotation/*_Quotation.md` | 激励语的原始文本，对应 `lib/domain/goal_quotes.dart` |
