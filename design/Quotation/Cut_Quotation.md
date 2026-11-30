@@ -1,12 +1,12 @@
 # 减脂燃志诗句 · Fat Loss
 
-主题为燃起斗志、咬牙过关与越走越轻快。四言、五言和七言各 10 则，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
+主题为燃起斗志、咬牙过关与越走越轻快。以四言、五言、七言为主，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
 
 | 序号 | 字数 | 原文 | English translation | 出处 |
 | --- | --- | --- | --- | --- |
-| 1 | 4 言 | 束衣出郭，霜白千门。 | I cinch my coat and leave the town. A thousand doors are white with frost. | 本项目原创 |
-| 2 | 5 言 | 荡胸生曾云，决眦入归鸟。 | Rising banks of cloud stir my chest. I strain to see the birds flying home. | 杜甫《望岳》 |
-| 3 | 7 言 | 不畏浮云遮望眼，自缘身在最高层。 | I do not fear clouds blocking my view, for I stand on the highest level. | 王安石《登飞来峰》 |
+| 1 | 4 言 | 千里之行，始于足下。 | A journey of a thousand miles begins beneath your feet. | 《道德经》第六十四章 |
+| 2 | 4/6 言 | 雁阵惊寒，声断衡阳之浦。 | Wild geese in formation, startled by the cold, trail off their calls by the shores of Hengyang. | 王勃《滕王阁序》 |
+| 3 | 4 言 | 束衣出郭，霜白千门。 | I cinch my coat and leave the town. A thousand doors are white with frost. | 本项目原创 |
 | 4 | 4 言 | 一足穿雾，万树分开。 | One step into the mist, and a forest parts. | 本项目原创 |
 | 5 | 5 言 | 石径犹含夜，孤襟已受风。 | Night lingers on the stone path. The wind has already found my coat. | 本项目原创 |
 | 6 | 7 言 | 踏破寒云三百级，回看灯火一城低。 | Three hundred steps through cold cloud. I look back, and a city of lights lies below. | 本项目原创 |

@@ -1,6 +1,6 @@
 # 维持与自律主题诗句 · Maintenance and Discipline
 
-主题为规律、知足与持守。四言、五言和七言各 10 则，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
+主题为规律、知足与持守。以四言、五言、七言为主，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
 
 | 序号 | 字数 | 原文 | English translation | 出处 |
 | --- | --- | --- | --- | --- |
@@ -25,12 +25,12 @@
 | 19 | 4 言 | 靡不有初，鲜克有终。 | All can make a beginning. Few can see it through. | 《诗经·大雅·荡》 |
 | 20 | 5 言 | 荷风当午歇，竹影到床头。 | The breeze through the lotus rests at noon. Bamboo shadows reach the bed. | 本项目原创 |
 | 21 | 7 言 | 雨点敲阶三两下，屐声还答旧街长。 | Rain taps the step two or three times. My clogs still answer down the long, familiar street. | 本项目原创 |
-| 22 | 4 言 | 它山之石，可以攻玉。 | Stone from another mountain can polish jade. | 《诗经·小雅·鹤鸣》 |
+| 22 | 4 言 | 谦谦君子，温润如玉。 | A modest gentleman, warm and smooth as jade. | 化用《周易·谦》与《诗经·秦风·小戎》 |
 | 23 | 5 言 | 农务各自归，闲暇辄相思。 | We go our separate ways to tend our farms, and think of one another when we have time. | 陶渊明《移居·其二》 |
 | 24 | 7 言 | 盐梅各有寻常味，夜枕清凉值几钱。 | Salt and plum each have their everyday flavor. What price a cool pillow at night? | 本项目原创 |
 | 25 | 4 言 | 既明且哲，以保其身。 | Clear in judgment and wise in conduct, he keeps himself safe. | 《诗经·大雅·烝民》 |
 | 26 | 5 言 | 衣食当须纪，力耕不吾欺。 | Food and clothing take planning, and hard work in the fields will not let me down. | 陶渊明《移居·其二》 |
 | 27 | 7 言 | 小径行来天未晚，且留余兴访溪山。 | I come back along the path before dusk, with some longing left for the streams and hills. | 本项目原创 |
-| 28 | 4 言 | 永言配命，自求多福。 | Live always in keeping with Heaven’s charge, and seek blessings through your own efforts. | 《诗经·大雅·文王》 |
+| 28 | 7 言 | 莫听穿林打叶声，何妨吟啸且徐行。 | Pay no heed to the rain beating through the woods. Why not chant and whistle as I walk on slowly? | 苏轼《定风波·莫听穿林打叶声》 |
 | 29 | 5 言 | 山光悦鸟性，潭影空人心。 | Mountain light delights the birds, and reflections in the pool still the mind. | 常建《题破山寺后禅院》 |
 | 30 | 7 言 | 有约不来过夜半，闲敲棋子落灯花。 | My guest has not come by midnight. I tap a chess piece, and ash falls from the wick. | 赵师秀《约客》 |

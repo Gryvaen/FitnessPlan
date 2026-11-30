@@ -26,14 +26,23 @@ void main() {
       expect(chinese.toSet(), hasLength(30));
 
       for (final (index, row) in rows.indexed) {
-        final meter = [4, 5, 7][index % 3];
-        expect(row[2], '$meter 言');
+        // 字数 column is "N 言" (every verse has N characters) or "a/b 言"
+        // (verses alternate a, b, a, b…, e.g. parallel prose).
+        final meterMatch = RegExp(r'^(\d+(?:/\d+)*) 言$').firstMatch(row[2]);
+        expect(meterMatch, isNotNull, reason: 'row ${index + 1}: ${row[2]}');
+        final meters = meterMatch!.group(1)!.split('/').map(int.parse).toList();
+        expect(row[3], isNot(contains(',')), reason: 'use full-width ，');
         final verses = row[3]
-            .split(RegExp(r'[，。？！]'))
-            .where((verse) => verse.isNotEmpty);
+            .split(RegExp(r'[，。？！；]'))
+            .where((verse) => verse.isNotEmpty)
+            .toList();
         expect(verses, isNotEmpty);
-        for (final verse in verses) {
-          expect(han.allMatches(verse), hasLength(meter), reason: verse);
+        for (final (i, verse) in verses.indexed) {
+          expect(
+            han.allMatches(verse),
+            hasLength(meters[i % meters.length]),
+            reason: verse,
+          );
         }
         expect(row[5], isNotEmpty);
       }
