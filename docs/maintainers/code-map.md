@@ -67,7 +67,7 @@
 | `diet_plan.dart` | 饮食策略版本 `DietStrategyPlan`、每日目标 `DailyNutritionTarget`、目标来源 |
 | `diet_strategy.dart` | 策略规则与计划器：均衡、碳循环、碳水递减；`StrategyRules` 里集中了所有数值规则 |
 | `energy_units.dart` | kcal ↔ kJ |
-| `goal_quotes.dart` | 每个目标 100 条中英文激励语，按日期轮换 |
+| `goal_quotes.dart` | 每个目标 30 则中英文诗句，按日期轮换 |
 | `models.dart` | 基础枚举和值类型：性别、活动水平、目标、餐次、`UserProfile`、`MacroTargets` |
 | `plateau.dart` | 平台期检测（最近 7 次体重变化小于 0.3 kg） |
 | `strategy_eligibility.dart` | 能否使用自助饮食策略（档案有效、已成年、目标为减脂） |

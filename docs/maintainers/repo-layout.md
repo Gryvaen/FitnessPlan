@@ -52,7 +52,7 @@
 | `design/display/` | 软著说明书引用的真机截图 |
 | `design/ink-ui/` | 今日页的设计稿（v2–v4） |
 | `design/goal/{Cut,Maintain,Bulk}/` | 三个目标的背景、卷轴和文案 |
-| `design/Quotation/*_Quotation.md` | 激励语的原始文本，对应 `lib/domain/goal_quotes.dart` |
+| `design/Quotation/*_Quotation.md` | 中英诗句和出处，对应 `lib/domain/goal_quotes.dart` |
 
 代码和测试里还引用了一个 `design-handoff/` 目录（设计交付材料），但它不在仓库里，见 [known-issues.md](known-issues.md)。
 

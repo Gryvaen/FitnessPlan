@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,10 +9,35 @@ import 'package:diet/domain/models.dart';
 void main() {
   final han = RegExp(r'[\u4e00-\u9fff]');
 
-  test('every English quote list has exactly 100 entries', () {
-    expect(kCutQuotesEn, hasLength(100));
-    expect(kMaintainQuotesEn, hasLength(100));
-    expect(kBulkQuotesEn, hasLength(100));
+  test('app quotes match the bilingual sources and use the stated meters', () {
+    for (final (goal, chinese, english) in [
+      ('Cut', kCutQuotes, kCutQuotesEn),
+      ('Maintain', kMaintainQuotes, kMaintainQuotesEn),
+      ('Bulk', kBulkQuotes, kBulkQuotesEn),
+    ]) {
+      final rows = File('design/Quotation/${goal}_Quotation.md')
+          .readAsLinesSync()
+          .where((line) => RegExp(r'^\| \d+ \|').hasMatch(line))
+          .map((line) => line.split('|').map((cell) => cell.trim()).toList())
+          .toList();
+      expect(rows, hasLength(30));
+      expect(rows.map((row) => row[3]), orderedEquals(chinese));
+      expect(rows.map((row) => row[4]), orderedEquals(english));
+      expect(chinese.toSet(), hasLength(30));
+
+      for (final (index, row) in rows.indexed) {
+        final meter = [4, 5, 7][index % 3];
+        expect(row[2], '$meter 言');
+        final verses = row[3]
+            .split(RegExp(r'[，。？！]'))
+            .where((verse) => verse.isNotEmpty);
+        expect(verses, isNotEmpty);
+        for (final verse in verses) {
+          expect(han.allMatches(verse), hasLength(meter), reason: verse);
+        }
+        expect(row[5], isNotEmpty);
+      }
+    }
   });
 
   test('every English quote is non-empty and contains no Han characters', () {
@@ -31,7 +58,11 @@ void main() {
       final zhQuote = goalQuoteForDay(goal, day, zh);
       final enQuote = goalQuoteForDay(goal, day, en);
       expect(han.hasMatch(zhQuote), isTrue, reason: 'expected Han for $goal');
-      expect(han.hasMatch(enQuote), isFalse, reason: 'expected no Han for $goal');
+      expect(
+        han.hasMatch(enQuote),
+        isFalse,
+        reason: 'expected no Han for $goal',
+      );
     }
   });
 

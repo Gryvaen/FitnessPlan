@@ -4,7 +4,8 @@ Usage (from the repo root):
     python3 -I tool/pet_clips.py
 
 Input
-    design/goal/Cut/pet/anim/baby/lvNN/<clip>.mp4   Kling clips, 940², white ground
+    design/goal/Cut/pet/anim/baby/lvNN/<clip>.mp4   local levels 1–9
+    design/goal/Cut/pet/anim/child/lvNN/<clip>.mp4  global levels 10–16
     design/goal/Cut/pet/gen2/baby/lvNN.png           baby standard poses (1024²)
     design/goal/Cut/pet/gen2/<stage>/levels.png      3x3 grids (child/teen/youth)
     design/goal/Cut/pet/kaka_adult_final.png         adult
@@ -12,9 +13,8 @@ Input
 Output
     assets/pet/<stage>/lvNN/still.png                one per level (37)
     assets/pet/baby/lvNN/<clip>.webp                 levels in BUNDLED_LEVELS (none now)
-    build/pet_packs/baby_lvNN_<clip>.webp            every other clip, downloaded on demand
-    build/pet_packs/baby_lvNN_<clip>.m4a             the clip's own Kling sound (one-shot
-                                                     clips only: AUDIO_CLIPS), same pack
+    build/pet_packs/<stage>_lvNN_<clip>.webp            every other clip, downloaded on demand
+    build/pet_packs/<stage>_lvNN_<clip>.m4a             the clip's own Kling sound, in the same pack
     assets/pet/level_up.m4a                          a soft chime (synthesised) for level ups
                                                      (upload to the release tag
                                                      kPetPackTag in lib/data/pet/pet_clips.dart)
@@ -48,8 +48,7 @@ SRC_FPS = 24
 QUALITY = 65
 ALPHA_QUALITY = 60    # lossy alpha: ~2x smaller, edges stay soft ink
 GROUND = 0.80
-# Clips that play their Kling sound: the one-shots. The idle family loops all
-# the time and would drone.
+# Baby keeps the original one-shot sound policy. Child uses all source audio.
 AUDIO_CLIPS = ['act1', 'act2', 'act3', 'act4', 'eat', 'poke', 'sleepy', 'low']
 AUDIO_FADE = 0.03     # s, in and out, against clicks
 # Deterministic AAC (no timestamps / encoder strings), so hashes are stable.
@@ -58,6 +57,8 @@ AAC = ['-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-map_metadata', '-1',
 CLIPS = ['idle', 'idle_go', 'idle_back', 'act1', 'act2', 'act3', 'act4',
          'eat', 'poke', 'sleepy', 'low']
 STAGES = ['baby', 'child', 'teen', 'youth']
+ANIMATED_CHILD_LEVELS = range(1, 8)
+
 # Width of the widest cell of a grid stage, as a fraction of the canvas, so
 # the pet visibly grows from stage to stage.
 STAGE_WIDTH = {'child': 0.66, 'teen': 0.78, 'youth': 0.80}
@@ -201,7 +202,12 @@ def build_stills():
         for lv, cell in enumerate(cells, 1):
             d = f'{OUT}/{stage}/lv{lv:02d}'
             os.makedirs(d, exist_ok=True)
-            save_still(place(cell, scale), f'{d}/still.png')
+            if stage == 'child' and lv in ANIMATED_CHILD_LEVELS:
+                pose = f'{DESIGN}/gen2/child/lv{lv + 9:02d}.png'
+                rgba = to_rgba(np.asarray(Image.open(pose).convert('RGB')))
+            else:
+                rgba = place(cell, scale)
+            save_still(rgba, f'{d}/still.png')
     adult = to_rgba(np.asarray(Image.open(f'{DESIGN}/kaka_adult_final.png').convert('RGB')))
     d = f'{OUT}/adult/lv01'
     os.makedirs(d, exist_ok=True)
@@ -230,30 +236,31 @@ def build_egg():
         out.resize((CANVAS, CANVAS), Image.LANCZOS).save(f'{OUT}/egg/{name}.png', optimize=True)
 
 
-def clip_dst(lv, clip):
-    if lv in BUNDLED_LEVELS:
+def clip_dst(stage, lv, clip):
+    if stage == 'baby' and lv in BUNDLED_LEVELS:
         return f'{OUT}/baby/lv{lv:02d}/{clip}.webp'
-    return f'{PACKS}/baby_lv{lv:02d}_{clip}.webp'
-
-
-def audio_dst(lv, clip):
-    return clip_dst(lv, clip)[:-len('.webp')] + '.m4a'
+    return f'{PACKS}/{stage}_lv{lv:02d}_{clip}.webp'
 
 
 def _encode_job(job):
-    lv, clip = job
-    dst = clip_dst(lv, clip)
-    src = f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4'
-    adst = audio_dst(lv, clip) if clip in AUDIO_CLIPS and has_audio(src) else None
+    stage, lv, clip, src, include_audio = job
+    dst = clip_dst(stage, lv, clip)
+    adst = dst[:-len('.webp')] + '.m4a'
+    if not include_audio or not has_audio(src):
+        if os.path.exists(adst):
+            os.remove(adst)
+        adst = None
     frames, ms = encode_clip(src, dst, adst)
-    data = open(dst, 'rb').read()
+    with open(dst, 'rb') as f:
+        data = f.read()
     audio = None
     if adst:
-        a = open(adst, 'rb').read()
+        with open(adst, 'rb') as f:
+            a = f.read()
         audio = (len(a), hashlib.sha256(a).hexdigest())
-    print(f'  baby lv{lv:02d} {clip:9s} {frames:3d} frames {len(data) / 1024:6.0f} KB'
+    print(f'  {stage} lv{lv:02d} {clip:9s} {frames:3d} frames {len(data) / 1024:6.0f} KB'
           + (f' + {audio[0] / 1024:3.0f} KB sound' if audio else ''), flush=True)
-    return lv, clip, (frames, ms, len(data), hashlib.sha256(data).hexdigest(), audio)
+    return stage, lv, clip, (frames, ms, len(data), hashlib.sha256(data).hexdigest(), audio)
 
 
 def has_audio(src):
@@ -273,13 +280,21 @@ def build_clips():
             if f.endswith(('.webp', '.m4a')):
                 os.remove(f'{d}/{f}')
         for clip in CLIPS:
-            if os.path.exists(f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4'):
-                jobs.append((lv, clip))
-    with Pool() as pool:
+            src = f'{DESIGN}/anim/baby/lv{lv:02d}/{clip}.mp4'
+            if os.path.exists(src):
+                jobs.append(('baby', lv, clip, src, clip in AUDIO_CLIPS))
+    for lv in ANIMATED_CHILD_LEVELS:
+        global_level = lv + 9
+        for clip in CLIPS:
+            src = f'{DESIGN}/anim/child/lv{global_level:02d}/{clip}.mp4'
+            if not os.path.isfile(src):
+                raise FileNotFoundError(src)
+            jobs.append(('child', lv, clip, src, True))
+    with Pool(min(4, os.cpu_count() or 1)) as pool:
         results = pool.map(_encode_job, jobs)
-    manifest = {lv: {} for lv in range(1, 10)}
-    for lv, clip, info in results:
-        manifest[lv][clip] = info
+    manifest = {'baby': {}, 'child': {}}
+    for stage, lv, clip, info in results:
+        manifest[stage].setdefault(lv, {})[clip] = info
     return manifest
 
 
@@ -309,19 +324,21 @@ def write_manifest(manifest):
         '',
         "part of 'pet_clips.dart';",
         '',
-        '/// Clips per baby level: clip → (frames, total ms, bytes, sha256, and',
-        '/// the sound as (bytes, sha256) for the one-shot clips).',
+        '/// Clips by stage and level, with optional source audio.',
         f'const Set<int> _kBundledBabyLevels = {{{", ".join(map(str, sorted(BUNDLED_LEVELS)))}}};',
         '',
-        'const Map<int, Map<PetClip, PetClipInfo>> _kBabyClips = {',
+        'const Map<PetStage, Map<int, Map<PetClip, PetClipInfo>>> _kStageClips = {',
     ]
-    for lv, found in manifest.items():
-        lines.append(f'  {lv}: {{')
-        for clip in CLIPS:
-            if clip in found:
-                frames, ms, size, sha, audio = found[clip]
-                extra = f", audio: ({audio[0]}, '{audio[1]}')" if audio else ''
-                lines.append(f"    PetClip.{camel(clip)}: PetClipInfo({frames}, {ms}, {size}, '{sha}'{extra}),")
+    for stage, levels in manifest.items():
+        lines.append(f'  PetStage.{stage}: {{')
+        for lv, found in levels.items():
+            lines.append(f'    {lv}: {{')
+            for clip in CLIPS:
+                if clip in found:
+                    frames, ms, size, sha, audio = found[clip]
+                    extra = f", audio: ({audio[0]}, '{audio[1]}')" if audio else ''
+                    lines.append(f"      PetClip.{camel(clip)}: PetClipInfo({frames}, {ms}, {size}, '{sha}'{extra}),")
+            lines.append('    },')
         lines.append('  },')
     lines.append('};')
     lines += ['', '/// Ink box of each still (canvas fractions: left, top, right, bottom).',

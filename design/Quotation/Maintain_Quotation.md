@@ -1,102 +1,36 @@
-# 自律语录 · 100句
+# 维持与自律主题诗句 · Maintenance and Discipline
 
-1. 不等状态，先开始。
-2. 自律，是对未来的投资。
-3. 今天做好今天的事。
-4. 少一点犹豫，多一步行动。
-5. 习惯，比动力更可靠。
-6. 不必完美，但要继续。
-7. 说到做到，是最简单的自律。
-8. 没有人监督，也认真生活。
-9. 坚持不是一天，而是每天。
-10. 今天的选择，决定明天的状态。
-11. 先完成，再追求完美。
-12. 动力会消失，习惯会留下。
-13. 管好今天，未来自然会来。
-14. 不为一时情绪改变方向。
-15. 做该做的事。
-16. 目标不会自己靠近。
-17. 行动，是最好的答案。
-18. 少想一点，多做一点。
-19. 自律不是束缚，是自由。
-20. 真正的自由，来自自我管理。
-21. 每一次完成，都是一次成长。
-22. 你可以休息，但别放弃。
-23. 失败一次，不代表失败。
-24. 重新开始，永远不晚。
-25. 今天没做好，明天继续。
-26. 不要让一次放纵变成放弃。
-27. 坚持，是反复选择正确的事情。
-28. 小事做好，大事自然会发生。
-29. 生活不会奖励等待。
-30. 行动起来，答案自然出现。
-31. 目标很远，今天很近。
-32. 每天进步一点就够了。
-33. 不需要每天充满动力。
-34. 只需要按照计划前进。
-35. 自律的尽头，是更大的自由。
-36. 把想做的事情真正做完。
-37. 少一点借口，多一点完成。
-38. 你能控制的，是今天。
-39. 不追求轰轰烈烈。
-40. 做好平凡的每一天。
-41. 坚持简单的事情。
-42. 重复正确的事情。
-43. 时间会放大你的选择。
-44. 今天偷懒，明天不会替你补上。
-45. 今天努力，未来会替你回答。
-46. 不必羡慕别人的结果。
-47. 认真走自己的路。
-48. 你不需要赢过别人。
-49. 只需要不输给昨天。
-50. 每一天都是新的开始。
-51. 给自己一个值得期待的明天。
-52. 计划是方向，行动是答案。
-53. 做完该做的，再享受生活。
-54. 自律不是苦行，而是选择。
-55. 能够控制自己，才能掌控生活。
-56. 不被情绪牵着走。
-57. 让习惯带你向前。
-58. 先坚持，再谈结果。
-59. 结果需要时间。
-60. 时间需要坚持。
-61. 每一次坚持都不会浪费。
-62. 今天的认真，未来看得见。
-63. 不要低估一天的力量。
-64. 更不要低估一年的坚持。
-65. 小习惯，会改变大人生。
-66. 让规律成为生活的一部分。
-67. 你怎样度过今天，就怎样接近未来。
-68. 不怕慢，只怕没有方向。
-69. 选择长期，而不是即时满足。
-70. 延迟满足，是成长的能力。
-71. 让行动超过欲望。
-72. 让计划超过懒惰。
-73. 让坚持超过情绪。
-74. 今天也完成自己的承诺。
-75. 不为别人努力，只为自己负责。
-76. 你的生活，需要你亲自掌舵。
-77. 自律，是给未来自己的礼物。
-78. 今天克服一点懒惰。
-79. 明天就多一点自由。
-80. 每一次坚持，都在增强掌控感。
-81. 不需要别人认可你的努力。
-82. 做了，就是答案。
-83. 你可以走得慢，但方向要对。
-84. 不因暂时看不到结果而停止。
-85. 时间会奖励耐心的人。
-86. 坚持到最后，本身就是能力。
-87. 做一个行动大于想法的人。
-88. 少一点“以后”，多一点“现在”。
-89. 想做，就从今天开始。
-90. 今天不开始，明天还是今天。
-91. 不要等最好的时候。
-92. 现在就是最好的起点。
-93. 自律不是压抑自己。
-94. 而是选择更想要的生活。
-95. 让今天配得上你的目标。
-96. 把普通的日子过得认真。
-97. 每一次坚持，都在塑造你。
-98. 未来不是等来的。
-99. 未来是今天一步一步走出来的。
-100. 做好今天，成为更好的自己。
+主题为规律、知足与持守。四言、五言和七言各 10 则，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
+
+| 序号 | 字数 | 原文 | English translation | 出处 |
+| --- | --- | --- | --- | --- |
+| 1 | 4 言 | 水沸茶醒，窗开鸟来。 | Water boils and tea wakes. The window opens and the birds come. | 本项目原创 |
+| 2 | 5 言 | 归来饭正熟，月已过疏篱。 | I come home as the rice is done. The moon has crossed the open fence. | 本项目原创 |
+| 3 | 7 言 | 一畦新绿分春色，半碗清羹有晚晴。 | A bed of greens takes its share of spring. A little broth holds the clear light of evening. | 本项目原创 |
+| 4 | 4 言 | 昼扫其径，夜掩其门。 | By day I sweep the path. At night I close the door. | 本项目原创 |
+| 5 | 5 言 | 檐影移书角，起身分片晴。 | The eaves cast a shifting shadow on my book. I rise to spend a moment in the sun. | 本项目原创 |
+| 6 | 7 言 | 归市两篮青带露，瓦盆先浸一窗晴。 | From market, two baskets of greens still wet with dew. At the window, their basin fills first with sunlight. | 本项目原创 |
+| 7 | 4 言 | 放舟随水，系舟听雨。 | I let the boat follow the water, then tie it up and listen to rain. | 本项目原创 |
+| 8 | 5 言 | 岸草随鞋软，归茶比日长。 | Bank grass softens under my shoes. Back home, tea outlasts the day. | 本项目原创 |
+| 9 | 7 言 | 纸上得来终觉浅，绝知此事要躬行。 | What you learn on paper only goes so deep. To know it fully, do it yourself. | 陆游《冬夜读书示子聿》 |
+| 10 | 4 言 | 粗瓷一碗，四壁晴光。 | One plain bowl. Clear daylight on all four walls. | 本项目原创 |
+| 11 | 5 言 | 门外青苔合，仍从旧径行。 | Moss has joined across the threshold. I still take the old path. | 本项目原创 |
+| 12 | 7 言 | 问渠那得清如许？为有源头活水来。 | How is the pond so clear? Fresh water flows into it from the source. | 朱熹《观书有感·其一》 |
+| 13 | 4 言 | 午移书案，夕卷竹帘。 | At noon I move the writing table. At dusk I roll up the bamboo blind. | 本项目原创 |
+| 14 | 5 言 | 灶火红于昨，青蔬带井凉。 | The stove burns redder than yesterday. The greens still hold the chill of well water. | 本项目原创 |
+| 15 | 7 言 | 灯下数行留未读，隔帘新雨已催眠。 | I leave a few lines unread by the lamp. Fresh rain beyond the curtain is calling me to sleep. | 本项目原创 |
+| 16 | 4 言 | 温温恭人，维德之基。 | Gentleness and respect are the foundation of virtue. | 《诗经·大雅·抑》 |
+| 17 | 5 言 | 疏钟过市井，晚步入桑阴。 | A few bell notes drift over the market. My evening walk leads into mulberry shade. | 本项目原创 |
+| 18 | 7 言 | 城南步遍新晴路，一缕炊烟向我斜。 | I walk the roads south of town after the rain. A thread of cooking smoke tilts my way. | 本项目原创 |
+| 19 | 4 言 | 靡不有初，鲜克有终。 | All can make a beginning. Few can see it through. | 《诗经·大雅·荡》 |
+| 20 | 5 言 | 荷风当午歇，竹影到床头。 | The breeze through the lotus rests at noon. Bamboo shadows reach the bed. | 本项目原创 |
+| 21 | 7 言 | 雨点敲阶三两下，屐声还答旧街长。 | Rain taps the step two or three times. My clogs still answer down the long, familiar street. | 本项目原创 |
+| 22 | 4 言 | 它山之石，可以攻玉。 | Stone from another mountain can polish jade. | 《诗经·小雅·鹤鸣》 |
+| 23 | 5 言 | 农务各自归，闲暇辄相思。 | We go our separate ways to tend our farms, and think of one another when we have time. | 陶渊明《移居·其二》 |
+| 24 | 7 言 | 盐梅各有寻常味，夜枕清凉值几钱。 | Salt and plum each have their everyday flavor. What price a cool pillow at night? | 本项目原创 |
+| 25 | 4 言 | 既明且哲，以保其身。 | Clear in judgment and wise in conduct, he keeps himself safe. | 《诗经·大雅·烝民》 |
+| 26 | 5 言 | 衣食当须纪，力耕不吾欺。 | Food and clothing take planning, and hard work in the fields will not let me down. | 陶渊明《移居·其二》 |
+| 27 | 7 言 | 小径行来天未晚，且留余兴访溪山。 | I come back along the path before dusk, with some longing left for the streams and hills. | 本项目原创 |
+| 28 | 4 言 | 永言配命，自求多福。 | Live always in keeping with Heaven’s charge, and seek blessings through your own efforts. | 《诗经·大雅·文王》 |
+| 29 | 5 言 | 山光悦鸟性，潭影空人心。 | Mountain light delights the birds, and reflections in the pool still the mind. | 常建《题破山寺后禅院》 |
+| 30 | 7 言 | 有约不来过夜半，闲敲棋子落灯花。 | My guest has not come by midnight. I tap a chess piece, and ash falls from the wick. | 赵师秀《约客》 |

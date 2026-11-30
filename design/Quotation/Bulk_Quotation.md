@@ -1,102 +1,36 @@
-# 增肌语录 · 100句
+# 增肌主题诗句 · Muscle Gain
 
-1. 肌肉来自坚持，不来自幻想。
-2. 每一组训练，都在塑造未来。
-3. 今天举起的重量，会成为明天的力量。
-4. 强壮，是一点一点练出来的。
-5. 肌肉不会说谎，训练会留下痕迹。
-6. 重量可以很重，目标必须清晰。
-7. 一组一组练，一天一天强。
-8. 训练不是证明，是积累。
-9. 今天的力竭，是明天的成长。
-10. 身体正在回应你的努力。
-11. 增肌需要重量，也需要耐心。
-12. 不急着变大，先认真训练。
-13. 每一次训练，都是一次投资。
-14. 肌肉需要刺激，也需要恢复。
-15. 吃够、睡好、练好。
-16. 强大的身体来自规律。
-17. 不追求虚假的速度。
-18. 时间，是增肌最好的朋友。
-19. 今天的重量，是明天的起点。
-20. 不怕重量大，只怕训练不认真。
-21. 你的身体会记住每一次训练。
-22. 每一次突破，都值得记录。
-23. 进步不一定明显，但一定存在。
-24. 训练质量，比盲目堆重量重要。
-25. 控制动作，感受肌肉。
-26. 技术稳定，力量自然增长。
-27. 不与别人比较重量。
-28. 举自己的重量，走自己的路。
-29. 强壮不是一天发生的。
-30. 每一块肌肉，都需要时间雕刻。
-31. 训练是过程，成长在恢复中发生。
-32. 睡眠也是训练的一部分。
-33. 吃得足够，身体才有材料成长。
-34. 今天认真训练，明天自然更强。
-35. 每一次重复，都有意义。
-36. 最后一组，往往最接近突破。
-37. 不怕累，只怕没有进步。
-38. 让重量见证你的成长。
-39. 身体不会辜负长期主义。
-40. 肌肉喜欢规律，不喜欢借口。
-41. 今天比昨天多一点力量。
-42. 强壮来自一次次完成。
-43. 训练的尽头，是更好的自己。
-44. 每一次推起，都是向上。
-45. 每一次拉起，都是成长。
-46. 每一次深蹲，都是力量积累。
-47. 不需要天赋，只需要认真。
-48. 训练可以很苦，但成长值得。
-49. 不急着看到结果。
-50. 先把今天的训练做好。
-51. 你的极限，是下一次的起点。
-52. 今天的力竭，不是失败。
-53. 休息不是偷懒，是成长。
-54. 让身体恢复，再继续挑战。
-55. 增肌不是冲刺，是长期工程。
-56. 一个月看变化，一年看蜕变。
-57. 训练计划可以调整，坚持不能缺席。
-58. 重量在增加，你也在成长。
-59. 每一次突破都值得骄傲。
-60. 认真训练的人，自带力量。
-61. 先学会动作，再追求重量。
-62. 稳定的训练，胜过偶尔疯狂。
-63. 不要追求一次突破。
-64. 让进步发生在每一次训练里。
-65. 肌肉是时间留下的作品。
-66. 你的身体，是你亲手塑造的。
-67. 今天的汗水，会成为未来的线条。
-68. 强壮是一种长期选择。
-69. 训练自己，也磨炼耐心。
-70. 练的是身体，沉淀的是意志。
-71. 每一次坚持，都让你更接近强壮。
-72. 不怕起点低，只怕不开始。
-73. 先完成，再突破。
-74. 今天的自己，就是最好的对手。
-75. 不需要证明给别人看。
-76. 让身体告诉你答案。
-77. 力量不是突然出现的。
-78. 每一次训练都在积累。
-79. 保持训练，保持成长。
-80. 让时间替你完成蜕变。
-81. 训练之后，好好吃饭。
-82. 训练之后，好好休息。
-83. 身体需要挑战，也需要温柔。
-84. 不盲目追求重量，认真对待每一次动作。
-85. 好的训练，是可持续的训练。
-86. 变强不是一天的事情。
-87. 每一次进步，都值得庆祝。
-88. 不求最快增长，只求持续成长。
-89. 你正在塑造自己的力量。
-90. 未来的身材，来自今天的训练。
-91. 训练会结束，成长不会。
-92. 今天的坚持，正在改变身体。
-93. 每一组，都离目标更近。
-94. 强壮不是天生的，是练出来的。
-95. 让汗水成为成长的证明。
-96. 认真训练，耐心等待。
-97. 肌肉需要时间，也需要你。
-98. 一点重量，一点进步，一点改变。
-99. 坚持训练，终会看见答案。
-100. 你的力量，正在一点一点长出来。
+主题为积累、力量与进取。四言、五言和七言各 10 则，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
+
+| 序号 | 字数 | 原文 | English translation | 出处 |
+| --- | --- | --- | --- | --- |
+| 1 | 4 言 | 沉铁离地，脊负千钧。 | Heavy iron leaves the ground. My spine takes the weight. | 本项目原创 |
+| 2 | 5 言 | 双履临深雪，一肩担暮云。 | Two boots in deep snow. One shoulder carries the evening cloud. | 本项目原创 |
+| 3 | 7 言 | 满堂风雨收于掌，一寸筋骸有伏雷。 | I gather a hall of wind and rain in my palm. In an inch of sinew and bone, thunder lies in wait. | 本项目原创 |
+| 4 | 4 言 | 铜声既歇，屋梁犹颤。 | The bronze has fallen silent. The rafters still tremble. | 本项目原创 |
+| 5 | 5 言 | 昨铁压吾影，今提不带尘。 | Yesterday the iron pinned my shadow. Today I lift it without stirring dust. | 本项目原创 |
+| 6 | 7 言 | 千淘万漉虽辛苦，吹尽狂沙始到金。 | Washing and sifting time after time is hard, but the gold appears when the sand clears. | 刘禹锡《浪淘沙·其八》 |
+| 7 | 4 言 | 以铢累两，铁满长衡。 | Grain upon grain of iron fills the long balance beam. | 本项目原创 |
+| 8 | 5 言 | 弦满听其静，石回承以掌。 | I listen to the silence of a drawn bow. As the stone comes down, I receive it in my palms. | 本项目原创 |
+| 9 | 7 言 | 夜深卸尽肩头铁，炉上浓汤尚有声。 | Late at night I set down the last iron. Thick soup still murmurs on the stove. | 本项目原创 |
+| 10 | 4 言 | 敛膝如弓，直脊如松。 | My knees bend like a bow. I rise with a spine as straight as a pine. | 本项目原创 |
+| 11 | 5 言 | 春力藏深土，根声夜未休。 | Spring’s strength lies hidden in deep earth. All night the roots keep working. | 本项目原创 |
+| 12 | 7 言 | 旧印留痕于掌底，新铁上肩声更沉。 | Old marks linger in my palms. Fresh iron settles on my shoulders with a lower note. | 本项目原创 |
+| 13 | 4 言 | 釜中粟熟，壁上弓闲。 | Grain softens in the pot. The bow rests on the wall. | 本项目原创 |
+| 14 | 5 言 | 归衣留铁气，碗底见灯花。 | My coat comes home smelling of iron. A flicker of lamplight reaches the bottom of my bowl. | 本项目原创 |
+| 15 | 7 言 | 千锤万凿出深山，烈火焚烧若等闲。 | Hammered and chiseled out of the mountain, the stone takes the fire in its stride. | 于谦《石灰吟》 |
+| 16 | 4 言 | 封炉留炭，赤意沉灰。 | Bank the coals in the forge. A red glow settles beneath the ash. | 本项目原创 |
+| 17 | 5 言 | 指间余震在，井水静于盆。 | A tremor lingers in my fingers. The well water in the basin is still. | 本项目原创 |
+| 18 | 7 言 | 不见松根穿夜石，醒来山色又深青。 | No one sees pine roots cleave the rock at night. I wake to a deeper green upon the hill. | 本项目原创 |
+| 19 | 4 言 | 岁轮一匝，木心增密。 | Another ring around the trunk, a denser heart of wood. | 本项目原创 |
+| 20 | 5 言 | 日短锤声钝，霜深铁色明。 | As days shorten, the hammer’s note dulls. In deep frost the iron shines. | 本项目原创 |
+| 21 | 7 言 | 薄簿翻来三百页，一行小字一声锤。 | I leaf through three hundred pages of a slim log. Each line of small script, a hammer blow. | 本项目原创 |
+| 22 | 4 言 | 凤凰于飞，翙翙其羽。 | The phoenix takes flight, its wings beating in the air. | 《诗经·大雅·卷阿》 |
+| 23 | 5 言 | 及时当勉励，岁月不待人。 | Make the effort while you can. The years wait for no one. | 陶渊明《杂诗·其一》 |
+| 24 | 7 言 | 炉前暂罢千钧响，隔壁风箱蓄一呼。 | At the forge the mighty blows fall silent. Next door the bellows hold a breath. | 本项目原创 |
+| 25 | 4 言 | 潮添一线，岸记其痕。 | The tide rises by a line. The bank keeps its mark. | 本项目原创 |
+| 26 | 5 言 | 郁郁涧底松，离离山上苗。 | A lush pine grows at the bottom of the ravine, and shoots spread over the hilltop. | 左思《咏史·其二》 |
+| 27 | 7 言 | 敲铁久知寒有尽，炉红先照手纹深。 | Long at the anvil, I learn that cold has an end. The forge glows first in the deep lines of my hands. | 本项目原创 |
+| 28 | 4 言 | 如竹苞矣，如松茂矣。 | Like bamboo growing dense, like pines flourishing. | 《诗经·小雅·斯干》 |
+| 29 | 5 言 | 桃李务青春，谁能贳白日？ | Peach and plum put spring to use. Who can buy another day? | 李白《长歌行》 |
+| 30 | 7 言 | 沉舟侧畔千帆过，病树前头万木春。 | A thousand sails pass the sunken boat, and ten thousand trees come into spring beyond the ailing one. | 刘禹锡《酬乐天扬州初逢席上见赠》 |

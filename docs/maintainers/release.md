@@ -52,7 +52,7 @@
 
 ## 卡卡的动画包
 
-卡卡的动画不打进 APK，App 按需从 `kPetPackTag`（`lib/data/pet/pet_clips.dart`，目前是 `pet-assets-v1`）这个发布下载。动画有变化时：
+卡卡的动画不打进 APK，App 按需从 `kPetPackTag`（`lib/data/pet/pet_clips.dart`，目前是 `pet-assets-v2`）这个发布下载。动画有变化时：
 
 1. `python3 -I tool/pet_clips.py` 重新生成 `build/pet_packs/` 和清单 `pet_clip_manifest.dart`。
 2. 已发布的包内容不能改：动画变了就把 `kPetPackTag` 改成新的（如 `pet-assets-v2`），随 App 一起发版。

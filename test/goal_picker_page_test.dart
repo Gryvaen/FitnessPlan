@@ -43,6 +43,9 @@ class _FakeSound implements PetSoundBackend {
       calls.add('effect ${_name(source)}');
 
   @override
+  Future<void> setClip(Source? source) async {}
+
+  @override
   Future<void> startLoop(Source source, double volume) async =>
       calls.add('loop ${_name(source)}');
 

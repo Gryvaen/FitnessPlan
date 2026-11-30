@@ -14,9 +14,9 @@ const kPetGroundFraction = 0.80;
 
 /// 需要下载的片段挂在这个 release 标签下（Gitee / GitHub 同名）。素材有变化
 /// 时换一个新标签，旧版本 App 仍能下载旧标签。
-const kPetPackTag = 'pet-assets-v1';
+const kPetPackTag = 'pet-assets-v2';
 
-/// 一个片段：帧数、总时长、文件字节数与 sha256；一次性片段还带着可灵原片
+/// 一个片段：帧数、总时长、文件字节数与 sha256；有音效的片段还带着可灵原片
 /// 的声音（字节数, sha256）。
 class PetClipInfo {
   const PetClipInfo(
@@ -63,9 +63,9 @@ Rect petStillBox(PetStage stage, int stageLevel) {
   return Rect.fromLTRB(b.$1, b.$2, b.$3, b.$4);
 }
 
-/// 这一级做好了的片段（还没下载的也算）。目前只有团子有动画。
+/// 这一级做好了的片段（还没下载的也算）。
 Map<PetClip, PetClipInfo> petClipsFor(PetStage stage, int stageLevel) =>
-    stage == PetStage.baby ? _kBabyClips[stageLevel] ?? const {} : const {};
+    _kStageClips[stage]?[stageLevel] ?? const {};
 
 /// 这一级的片段是否打进了安装包（否则要下载）。
 bool petClipsBundled(PetStage stage, int stageLevel) =>

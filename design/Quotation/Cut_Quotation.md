@@ -1,102 +1,36 @@
-# 减脂语录 · 100句
+# 减脂燃志诗句 · Fat Loss
 
-1. 慢一点，瘦得更稳。
-2. 今天的克制，是明天的轻盈。
-3. 少一点脂肪，多一点自由。
-4. 不急着变瘦，只认真变好。
-5. 体重会波动，方向不要改变。
-6. 每一滴汗，都算数。
-7. 身体的改变，藏在日复一日里。
-8. 今天少一点放纵，明天多一点轻盈。
-9. 不追求速成，只追求持续。
-10. 你正在成为更好的自己。
-11. 减脂不是惩罚，而是照顾自己。
-12. 轻盈的身体，来自规律的生活。
-13. 不必完美，只需坚持。
-14. 每一次选择，都在塑造身体。
-15. 今天的努力，时间会给答案。
-16. 不和别人比较，只和昨天相比。
-17. 少吃不是目的，健康才是。
-18. 一步一步，身体终会回应。
-19. 变瘦需要时间，放弃只需要一瞬间。
-20. 让身体轻一点，让生活自由一点。
-21. 不怕慢，只怕停。
-22. 你的身体记得每一次坚持。
-23. 减掉多余的，也留下最好的。
-24. 好身材不是一天练成的。
-25. 每一餐，都是一次选择。
-26. 管住嘴，也别忘了善待自己。
-27. 不必挨饿，也可以变瘦。
-28. 合理饮食，规律运动，静待改变。
-29. 今天的汗水，会成为明天的轮廓。
-30. 让坚持替你完成改变。
-31. 不追求极端，只追求长期。
-32. 体重是数字，健康才是答案。
-33. 每一次训练，都是向目标靠近。
-34. 你不需要奇迹，只需要时间。
-35. 今天也为自己的身体负责。
-36. 少一点借口，多一点行动。
-37. 生活可以享受，目标也要守住。
-38. 偶尔放纵，不等于放弃。
-39. 一顿饭不会改变你的身体。
-40. 真正的减脂，是学会平衡。
-41. 不必害怕秤上的数字。
-42. 体重下降只是结果，习惯才是根本。
-43. 你吃下的每一口，都值得认真对待。
-44. 让规律成为你的减脂武器。
-45. 不用羡慕别人，你也正在改变。
-46. 今天坚持，明天轻盈。
-47. 每一次运动，都在消除一点遗憾。
-48. 你离目标，永远只差下一次行动。
-49. 别急，身体正在回应你。
-50. 好状态，比好数字更重要。
-51. 不要用一天，否定很久的努力。
-52. 今天没做到满分，也可以继续。
-53. 减脂是一段旅程，不是一场惩罚。
-54. 你可以慢，但不要停。
-55. 少一点负担，多一点活力。
-56. 让身体回到它喜欢的状态。
-57. 每天进步一点，就已经很好。
-58. 你的努力不会凭空消失。
-59. 不与食物对抗，与生活和解。
-60. 健康地瘦下来，才是真正的胜利。
-61. 轻盈不是数字，是一种状态。
-62. 训练身体，也训练耐心。
-63. 今天的自律，是未来的底气。
-64. 不要追赶别人，走好自己的节奏。
-65. 让汗水代替焦虑。
-66. 让行动代替等待。
-67. 每一次坚持，都在改变身体。
-68. 目标很远，但下一步很近。
-69. 你不需要少吃到痛苦。
-70. 吃得刚好，动得刚好。
-71. 给身体足够的时间。
-72. 慢慢变瘦，慢慢变强。
-73. 不求最快，只求最稳。
-74. 今天的你，值得被认真对待。
-75. 体重下降的背后，是习惯的改变。
-76. 不必害怕平台期，继续做好该做的。
-77. 一天的数字，不代表全部。
-78. 看趋势，不看一时。
-79. 每一次选择，都在投票给未来。
-80. 让健康成为减脂的底线。
-81. 身体会记住你的认真。
-82. 不要为了数字失去生活。
-83. 好身材，也应该配得上好心情。
-84. 规律，是最好的减脂方案。
-85. 不求暴瘦，只求长久。
-86. 每一次忍住冲动，都是一次成长。
-87. 不必和昨天的自己和解，只需超越一点点。
-88. 你正在慢慢靠近理想的自己。
-89. 少一点焦虑，多一点耐心。
-90. 身体改变之前，习惯会先改变。
-91. 让每一天都成为减脂的一部分。
-92. 今天认真一点，未来轻松一点。
-93. 你的坚持，终会长成答案。
-94. 变瘦只是开始，健康才是终点。
-95. 不追求完美身材，追求更好的状态。
-96. 保持节奏，改变自然发生。
-97. 不要急着看到结果。
-98. 好身材来自无数个普通的今天。
-99. 今天也向目标靠近一点。
-100. 轻盈的未来，始于今天。
+主题为燃起斗志、咬牙过关与越走越轻快。四言、五言和七言各 10 则，按表中顺序轮换。收录原创诗句与古诗摘句，英文为本项目译文。
+
+| 序号 | 字数 | 原文 | English translation | 出处 |
+| --- | --- | --- | --- | --- |
+| 1 | 4 言 | 束衣出郭，霜白千门。 | I cinch my coat and leave the town. A thousand doors are white with frost. | 本项目原创 |
+| 2 | 5 言 | 荡胸生曾云，决眦入归鸟。 | Rising banks of cloud stir my chest. I strain to see the birds flying home. | 杜甫《望岳》 |
+| 3 | 7 言 | 不畏浮云遮望眼，自缘身在最高层。 | I do not fear clouds blocking my view, for I stand on the highest level. | 王安石《登飞来峰》 |
+| 4 | 4 言 | 一足穿雾，万树分开。 | One step into the mist, and a forest parts. | 本项目原创 |
+| 5 | 5 言 | 石径犹含夜，孤襟已受风。 | Night lingers on the stone path. The wind has already found my coat. | 本项目原创 |
+| 6 | 7 言 | 踏破寒云三百级，回看灯火一城低。 | Three hundred steps through cold cloud. I look back, and a city of lights lies below. | 本项目原创 |
+| 7 | 4 言 | 风雨如晦，鸡鸣不已。 | Wind and rain darken the day, and the roosters keep calling. | 《诗经·郑风·风雨》 |
+| 8 | 5 言 | 汗滴危栏外，江流一线明。 | Sweat falls beyond the high rail. The river gleams, a single thread. | 本项目原创 |
+| 9 | 7 言 | 山重水复疑无路，柳暗花明又一村。 | Hills and streams seem to leave no way through, then another village appears amid willows and bright blossoms. | 陆游《游山西村》 |
+| 10 | 4 言 | 乱雨穿袖，双履鸣桥。 | Rain lashes through my sleeves. My two soles ring on the bridge. | 本项目原创 |
+| 11 | 5 言 | 岭脊初承日，身从一线过。 | The ridge catches the first sun. I cross along that slender line. | 本项目原创 |
+| 12 | 7 言 | 满阶枯叶无人扫，一踏秋声上石门。 | No one has swept the leaves from the steps. I tread, and autumn crackles up to the stone gate. | 本项目原创 |
+| 13 | 4 言 | 斜坡压影，寸步削山。 | The slope pins down my shadow. Inch by inch, my stride pares down the hill. | 本项目原创 |
+| 14 | 5 言 | 碎石争先落，回声在半峰。 | Loose stones race past me down the slope. Their echo hangs halfway up the peak. | 本项目原创 |
+| 15 | 7 言 | 莫言下岭便无难，赚得行人错喜欢。 | Do not think the descent will be easy. The mountain has fooled many a traveler into cheering too soon. | 杨万里《过松源晨炊漆公店·其五》 |
+| 16 | 4 言 | 越栈闻猿，隔崖见海。 | Crossing the cliff walk, I hear gibbons. Beyond the crag, I see the sea. | 本项目原创 |
+| 17 | 5 言 | 霜封苇根白，破晓涉寒汀。 | Frost whitens the reed beds. At first light I wade across the shallows. | 本项目原创 |
+| 18 | 7 言 | 昨宵黑岭横如铁，今拂肩头一片岚。 | Last night the dark ridge lay across my way like iron. Now I brush a scrap of mist from my shoulder. | 本项目原创 |
+| 19 | 4 言 | 泉急石响，履过无声。 | The torrent rattles over stones. My shoes pass without a sound. | 本项目原创 |
+| 20 | 5 言 | 旧路盘如结，今朝解在足。 | The old road curled like a knot. This morning my feet undo it. | 本项目原创 |
+| 21 | 7 言 | 乱峰只许松先立，我把青衫立上头。 | Among the jumbled peaks, only pines stand high. I take my place above them in a blue coat. | 本项目原创 |
+| 22 | 4 言 | 星悬短树，人过长堤。 | A star hangs over a low tree. A lone figure crosses the long embankment. | 本项目原创 |
+| 23 | 5 言 | 劲风回断壑，余汗入轻衫。 | The hard wind wheels into the ravine. The last of my sweat sinks into a light shirt. | 本项目原创 |
+| 24 | 7 言 | 峭壁转身无半尺，青天已阔到衣边。 | On the cliff there is scarcely room to turn. Yet the whole sky opens beside my sleeve. | 本项目原创 |
+| 25 | 4 言 | 踢翻残雪，露出山骨。 | I kick aside the last snow and uncover the bones of the mountain. | 本项目原创 |
+| 26 | 5 言 | 走过苔痕尽，鞋尖一点春。 | Beyond the last trace of moss, a touch of spring at the toe of my shoe. | 本项目原创 |
+| 27 | 7 言 | 出谷才知风有路，半襟初暖半襟凉。 | Out of the valley, I find the wind has a road of its own. One side of my coat warms, the other stays cool. | 本项目原创 |
+| 28 | 4 言 | 薄衫带露，两袖惊鸿。 | Dew on my light shirt. My sleeves startle wild geese into flight. | 本项目原创 |
+| 29 | 5 言 | 杖点回声起，人先到远岑。 | My staff strikes and sends up an echo. I reach the far crest before it dies. | 本项目原创 |
+| 30 | 7 言 | 天边尚有残星在，我向平沙踏日来。 | A late star still hangs at the rim of the sky. Across the flats I stride into the sun. | 本项目原创 |

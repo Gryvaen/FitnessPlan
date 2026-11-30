@@ -44,6 +44,7 @@ class _SoundOn extends PetSoundEnabled {
 /// Records what would have played.
 class _FakeSound implements PetSoundBackend {
   final effects = <String>[];
+  int clipStops = 0;
 
   @override
   Future<void> playEffect(Source source, double volume) async =>
@@ -52,6 +53,15 @@ class _FakeSound implements PetSoundBackend {
         AssetSource(:final path) => path,
         _ => '$source',
       });
+
+  @override
+  Future<void> setClip(Source? source) async {
+    if (source == null) {
+      clipStops++;
+    } else {
+      await playEffect(source, 1);
+    }
+  }
 
   @override
   Future<void> startLoop(Source source, double volume) async {}
@@ -84,6 +94,17 @@ class _Fixture implements PetClipSource {
           !{PetClip.idle, PetClip.idleGo, PetClip.idleBack}.contains(clip)
       ? '/sounds/${clip.name}.m4a'
       : null;
+}
+
+class _IdleWithSound extends _Fixture {
+  @override
+  Map<PetClip, PetClipInfo> get clips => {
+    PetClip.idle: super.clips[PetClip.idle]!,
+  };
+
+  @override
+  String? audioPath(PetClip clip) =>
+      clip == PetClip.idle ? '/sounds/idle.m4a' : null;
 }
 
 Widget _app(
@@ -284,6 +305,34 @@ void main() {
     // The speaker in the corner turns it off and silences everything.
     expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('an audible idle clip replays sound on each loop', (
+    tester,
+  ) async {
+    final backend = _FakeSound();
+    await tester.pumpWidget(
+      _app(
+        Scaffold(body: PetView(growth: computePetGrowth(4))),
+        overrides: [
+          petClipSourceProvider.overrideWith(
+            (ref, key) async => _IdleWithSound(),
+          ),
+          petSoundBackendProvider.overrideWithValue(backend),
+          petSoundEnabledProvider.overrideWith(_SoundOn.new),
+        ],
+      ),
+    );
+
+    for (var i = 0; i < 40 && backend.effects.length < 2; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(backend.effects.take(2), ['/sounds/idle.m4a', '/sounds/idle.m4a']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(backend.clipStops, 1);
   });
 
   testWidgets('the growth guide shows reached levels and silhouettes', (

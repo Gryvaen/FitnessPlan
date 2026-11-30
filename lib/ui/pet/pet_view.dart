@@ -67,6 +67,7 @@ class PetView extends ConsumerWidget {
       body = _EggArt(growth: growth, animate: true);
     } else {
       final source = ref.watch(petClipSourceProvider((stage, level))).value;
+      final sound = source == null ? null : ref.read(petSoundProvider);
       body = source == null
           ? _Breathing(child: still)
           : GestureDetector(
@@ -78,17 +79,10 @@ class PetView extends ConsumerWidget {
                 still: still,
                 entry: entry,
                 onClipStart: (clip) {
-                  // 片段自己的声音（可灵原片里的）；没开声音时 PetSound
-                  // 什么都不做。
-                  final audio = source.audioPath(clip);
-                  if (audio != null) {
-                    final sound = ref.read(petSoundProvider);
-                    audio.startsWith('assets/')
-                        ? sound.asset(audio)
-                        : sound.file(audio);
-                  }
+                  sound?.clip(source.audioPath(clip));
                   onClipStart?.call(clip);
                 },
+                onClipStop: () => sound?.clip(null),
               ),
             );
     }

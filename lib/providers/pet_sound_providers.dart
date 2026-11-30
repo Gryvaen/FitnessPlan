@@ -44,6 +44,7 @@ class PetSoundEnabled extends Notifier<bool> {
 /// 真正出声的那一层（测试里换成假的）。
 abstract class PetSoundBackend {
   Future<void> playEffect(Source source, double volume);
+  Future<void> setClip(Source? source);
   Future<void> startLoop(Source source, double volume);
   Future<void> stopLoop();
   Future<void> stopAll();
@@ -84,6 +85,17 @@ class PetSound {
     _run(_backend.playEffect(DeviceFileSource(path), volume));
   }
 
+  /// The active animation has one channel so interrupted idle clips stop.
+  void clip(String? path) {
+    if (!enabled) return;
+    final source = path == null
+        ? null
+        : path.startsWith('assets/')
+        ? AssetSource(_bundlePath(path))
+        : DeviceFileSource(path);
+    _run(_backend.setClip(source));
+  }
+
   /// 循环的环境声（同时只有一路）。
   void loop(String asset, {double volume = 0.35}) {
     if (!enabled) return;
@@ -117,6 +129,8 @@ class AudioplayersSoundBackend implements PetSoundBackend {
   final _pool = <AudioPlayer>[];
   var _next = 0;
   AudioPlayer? _loop;
+  AudioPlayer? _clip;
+  Future<void> _clipQueue = Future.value();
   Future<void>? _configured;
 
   static final _context = AudioContext(
@@ -152,6 +166,20 @@ class AudioplayersSoundBackend implements PetSoundBackend {
   }
 
   @override
+  Future<void> setClip(Source? source) {
+    final action = _clipQueue.then((_) async {
+      await _clip?.stop();
+      if (source == null) return;
+      await _configure();
+      final player = _clip ??= AudioPlayer();
+      await player.setReleaseMode(ReleaseMode.stop);
+      await player.play(source);
+    });
+    _clipQueue = action.catchError((Object _) {});
+    return action;
+  }
+
+  @override
   Future<void> startLoop(Source source, double volume) async {
     await _configure();
     final p = _loop ??= AudioPlayer();
@@ -164,7 +192,11 @@ class AudioplayersSoundBackend implements PetSoundBackend {
 
   @override
   Future<void> stopAll() async {
-    await Future.wait([for (final p in _pool) p.stop(), stopLoop()]);
+    await Future.wait([
+      for (final p in _pool) p.stop(),
+      stopLoop(),
+      setClip(null),
+    ]);
   }
 
   void dispose() {
@@ -172,5 +204,6 @@ class AudioplayersSoundBackend implements PetSoundBackend {
       unawaited(p.dispose());
     }
     unawaited(_loop?.dispose());
+    unawaited(_clipQueue.then((_) => _clip?.dispose()));
   }
 }
