@@ -67,3 +67,18 @@ app.*.map.json
 /tool/food_seed/off_products.csv.gz.assembling
 /.vscode/
 /tool/sqlite3_mirror/
+
+# Local-only assistant settings (shared project config under .claude/ can still be committed)
+.claude/
+.cursor/
+.codex/
+
+
+# Kotlin compiler sessions (android/.kotlin and any other module)
+.kotlin/
+
+# Python bytecode
+__pycache__/
+
+# Legacy Flutter plugin registrant
+.flutter-plugins
