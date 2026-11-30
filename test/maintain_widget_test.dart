@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:diet/domain/maintain_balance.dart';
 import 'package:diet/domain/models.dart';
 import 'package:diet/l10n/app_localizations.dart';
@@ -26,6 +27,34 @@ class _MaintainProfile extends ProfileNotifier {
   );
 }
 
+class _SoundOn extends PetSoundEnabled {
+  @override
+  bool build() => true;
+}
+
+class _FakeSound implements PetSoundBackend {
+  final calls = <String>[];
+
+  String _name(Source s) => s is AssetSource ? s.path : '$s';
+
+  @override
+  Future<void> playEffect(Source source, double volume) async =>
+      calls.add('effect ${_name(source)}');
+
+  @override
+  Future<void> setClip(Source? source) async {}
+
+  @override
+  Future<void> startLoop(Source source, double volume) async =>
+      calls.add('loop ${_name(source)}');
+
+  @override
+  Future<void> stopLoop() async => calls.add('stopLoop');
+
+  @override
+  Future<void> stopAll() async => calls.add('stopAll');
+}
+
 const _balance = MaintainBalance(
   leftKcal: 1200,
   rightKcal: 2000,
@@ -35,7 +64,7 @@ const _balance = MaintainBalance(
 
 late SharedPreferences _prefs;
 
-Widget _app(Widget home) => ProviderScope(
+Widget _app(Widget home, {PetSoundBackend? sound}) => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(_prefs),
     profileProvider.overrideWith(_MaintainProfile.new),
@@ -43,6 +72,10 @@ Widget _app(Widget home) => ProviderScope(
     maintainBalanceProvider.overrideWithValue(_balance),
     mindProgressProvider.overrideWithValue(computeMindProgress(9)),
     maintainTodayEntryProvider.overrideWithValue(null),
+    if (sound != null) ...[
+      petSoundBackendProvider.overrideWithValue(sound),
+      petSoundEnabledProvider.overrideWith(_SoundOn.new),
+    ],
   ],
   child: MaterialApp(
     theme: AppTheme.light,
@@ -87,23 +120,98 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('with sound on: hall ambience loops; leaving stops it', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final sound = _FakeSound();
+
+    await tester.pumpWidget(_app(const PetHomePage(), sound: sound));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
+    expect(sound.calls, ['loop maintain/scale_hall.m4a']);
+
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(sound.calls, [
+      'loop maintain/scale_hall.m4a',
+      'effect maintain/scale_crack.m4a',
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('maintain-balance-scale')));
+    await tester.pump();
+    expect(sound.calls, [
+      'loop maintain/scale_hall.m4a',
+      'effect maintain/scale_crack.m4a',
+      'effect maintain/scale_crack.m4a',
+    ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(sound.calls.last, 'stopLoop');
+  });
+
+  testWidgets('with sound on: drag right half down cracks; tap still works', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final sound = _FakeSound();
+
+    await tester.pumpWidget(_app(const PetHomePage(), sound: sound));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(sound.calls, [
+      'loop maintain/scale_hall.m4a',
+      'effect maintain/scale_crack.m4a',
+    ]);
+
+    // Midline is the right half (`localX < width/2` is left). Stay near
+    // center so the pointer is on-screen if the surface is narrower than
+    // the laid-out scale.
+    final start = tester.getCenter(find.byType(BalanceScale));
+    final gesture = await tester.startGesture(start);
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, 80));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+    expect(sound.calls, [
+      'loop maintain/scale_hall.m4a',
+      'effect maintain/scale_crack.m4a',
+      'effect maintain/scale_crack.m4a',
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('maintain-balance-scale')));
+    await tester.pump();
+    expect(sound.calls, [
+      'loop maintain/scale_hall.m4a',
+      'effect maintain/scale_crack.m4a',
+      'effect maintain/scale_crack.m4a',
+      'effect maintain/scale_crack.m4a',
+    ]);
+  });
+
   testWidgets('profile hero card shows mind state with a scale thumbnail', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(412, 915));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final sound = _FakeSound();
 
     await tester.pumpWidget(
       _app(
         const Scaffold(
           body: Padding(padding: EdgeInsets.all(20), child: PetHeroCard()),
         ),
+        sound: sound,
       ),
     );
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byKey(const ValueKey('pet-balance-thumb')), findsOneWidget);
     expect(find.text('心定 · 2层'), findsOneWidget);
+    expect(sound.calls.where((c) => c.startsWith('effect')), isEmpty);
     expect(tester.takeException(), isNull);
   });
 }

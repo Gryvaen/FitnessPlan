@@ -44,15 +44,18 @@ class _SoundOn extends PetSoundEnabled {
 /// Records what would have played.
 class _FakeSound implements PetSoundBackend {
   final effects = <String>[];
+  final calls = <String>[];
   int clipStops = 0;
+
+  String _name(Source s) => switch (s) {
+    AssetSource(:final path) => path,
+    DeviceFileSource(:final path) => path,
+    _ => '$s',
+  };
 
   @override
   Future<void> playEffect(Source source, double volume) async =>
-      effects.add(switch (source) {
-        DeviceFileSource(:final path) => path,
-        AssetSource(:final path) => path,
-        _ => '$source',
-      });
+      effects.add(_name(source));
 
   @override
   Future<void> setClip(Source? source) async {
@@ -64,13 +67,14 @@ class _FakeSound implements PetSoundBackend {
   }
 
   @override
-  Future<void> startLoop(Source source, double volume) async {}
+  Future<void> startLoop(Source source, double volume) async =>
+      calls.add('loop ${_name(source)}');
 
   @override
-  Future<void> stopLoop() async {}
+  Future<void> stopLoop() async => calls.add('stopLoop');
 
   @override
-  Future<void> stopAll() async {}
+  Future<void> stopAll() async => calls.add('stopAll');
 }
 
 /// Every clip is the same tiny 6-frame animation (test/fixtures).
@@ -304,7 +308,33 @@ void main() {
     expect(backend.effects.where((e) => e.contains('idle')), isEmpty);
     // The speaker in the corner turns it off and silences everything.
     expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
+    expect(backend.calls, contains('loop pet/pet_hall.m4a'));
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('with sound on: hall ambience loops; leaving stops it', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final backend = _FakeSound();
+
+    await tester.pumpWidget(
+      _app(
+        const PetHomePage(),
+        kgLost: 0.2,
+        overrides: [
+          petSoundBackendProvider.overrideWithValue(backend),
+          petSoundEnabledProvider.overrideWith(_SoundOn.new),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
+    expect(backend.calls, ['loop pet/pet_hall.m4a']);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(backend.calls.last, 'stopLoop');
   });
 
   testWidgets('an audible idle clip replays sound on each loop', (

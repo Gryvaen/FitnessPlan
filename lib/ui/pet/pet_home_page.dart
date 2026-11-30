@@ -78,9 +78,25 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
   bool _showMeal = false;
   Timer? _mealTimer;
   PetStage? _packsChecked;
+  late final PetSound _sound;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // dispose 里不能再用 ref。
+    _sound = ref.read(petSoundProvider);
+    _sound.loop(kPetHallSound);
+    _lifecycle = AppLifecycleListener(
+      onHide: _sound.stopLoop,
+      onShow: () => _sound.loop(kPetHallSound),
+    );
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _sound.stopLoop();
     _mealTimer?.cancel();
     super.dispose();
   }
@@ -207,6 +223,10 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // 刚打开喇叭：画堂的环境声接着响起来（关掉时 PetSound 自己全停）。
+    ref.listen(petSoundEnabledProvider, (_, on) {
+      if (on) _sound.loop(kPetHallSound);
+    });
     final growth = ref.watch(petGrowthProvider);
     final stepsKcal = stepsToKcal(ref.watch(petStepsTodayProvider));
     final dietKcal = ref.watch(petDietKcalTodayProvider);

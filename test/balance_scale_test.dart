@@ -1,5 +1,6 @@
 import 'package:diet/domain/maintain_balance.dart';
 import 'package:diet/ui/pet/balance_scale.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,4 +28,44 @@ void main() {
     expect(const MaintainBalance().leftShare, 0);
     expect(const MaintainBalance().rightShare, 0);
   });
+
+  testWidgets(
+    'drag right half down then release calls onSwing; tap still works',
+    (tester) async {
+      var swings = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 300,
+                height: 300 / kBalanceScaleAspect,
+                child: BalanceScale(tiltRadians: 0.1, onSwing: () => swings++),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(swings, 0);
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
+      expect(swings, 1);
+
+      await tester.tap(find.byType(BalanceScale));
+      await tester.pump();
+      expect(swings, 2);
+
+      final rect = tester.getRect(find.byType(BalanceScale));
+      final gesture = await tester.startGesture(
+        Offset(rect.center.dx + rect.width * 0.25, rect.center.dy),
+      );
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, 80));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+      expect(swings, 3);
+    },
+  );
 }

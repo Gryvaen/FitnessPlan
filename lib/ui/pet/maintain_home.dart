@@ -16,6 +16,27 @@ class _MaintainHome extends ConsumerStatefulWidget {
 
 class _MaintainHomeState extends ConsumerState<_MaintainHome> {
   bool _collapsed = false;
+  late final PetSound _sound;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // dispose 里不能再用 ref。
+    _sound = ref.read(petSoundProvider);
+    _sound.loop(kBalanceHallSound);
+    _lifecycle = AppLifecycleListener(
+      onHide: _sound.stopLoop,
+      onShow: () => _sound.loop(kBalanceHallSound),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _sound.stopLoop();
+    super.dispose();
+  }
 
   void _toggle() => setState(() => _collapsed = !_collapsed);
 
@@ -36,6 +57,10 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // 刚打开喇叭：画堂的环境声接着响起来（关掉时 PetSound 自己全停）。
+    ref.listen(petSoundEnabledProvider, (_, on) {
+      if (on) _sound.loop(kBalanceHallSound);
+    });
     final theme = Theme.of(context);
     // Keep the history provider alive while this screen is open.
     ref.watch(maintainHistoryProvider);
@@ -81,6 +106,7 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
             label: l10n.petSideSettings,
             onTap: () => context.push('/profile/pet/settings'),
           ),
+          const PetSoundToggle(),
           const SizedBox(width: 6),
         ],
       ),
@@ -118,6 +144,7 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
                           rightCaption: l10n.maintainBalanceSurplusPan,
                           leftValue: '−${formatKcal(balance.leftKcal)}',
                           rightValue: '+${formatKcal(balance.rightKcal)}',
+                          onSwing: () => _sound.asset(kBalanceCrackSound),
                         ),
                       ),
                       // 落款朱印，钤在砚台右侧。

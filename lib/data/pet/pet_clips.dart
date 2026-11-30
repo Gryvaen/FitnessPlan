@@ -52,6 +52,9 @@ const kPetEggGlowAsset = '$kPetAssetDir/egg/glow.png';
 /// 升级时的一声磬（tool/pet_clips.py 合成）。
 const kPetLevelUpSound = '$kPetAssetDir/level_up.m4a';
 
+/// 卡卡画堂的环境声，无缝循环（可灵堂音，头尾交叉淡化）。
+const kPetHallSound = '$kPetAssetDir/pet_hall.m4a';
+
 /// 静态图里卡卡所占的区域（画布比例）。英雄卡和图鉴据此把卡卡裁到画面中央。
 Rect petStillBox(PetStage stage, int stageLevel) {
   final key = switch (stage) {

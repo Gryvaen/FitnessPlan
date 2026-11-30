@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:diet/data/pet/pet_clips.dart';
 import 'package:diet/data/repositories/data_backup_repository.dart';
 import 'package:diet/providers/app_providers.dart';
+import 'package:diet/ui/pet/balance_scale.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +106,9 @@ void main() {
     final assets = manifest.listAssets().toSet();
     for (final a in [
       kPetLevelUpSound,
+      kPetHallSound,
+      kBalanceHallSound,
+      kBalanceCrackSound,
       'assets/goals/picker_tap.m4a',
       'assets/goals/picker_hall.m4a',
       for (final g in ['maintain', 'cut', 'bulk'])

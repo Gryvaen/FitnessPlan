@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../../domain/maintain_balance.dart';
 import 'goal_theme.dart';
 
 /// 「日月同衡」水墨天秤的素材（由 tool/libra_assets.py 生成）。
@@ -15,6 +16,8 @@ const kBalanceMoonAsset = '$kBalanceAssetDir/moon.png';
 const kBalanceSunAsset = '$kBalanceAssetDir/sun.png';
 const kBalanceSealAsset = '$kBalanceAssetDir/seal.png';
 const kBalanceBackgroundAsset = '$kBalanceAssetDir/maintain_bg.jpg';
+const kBalanceHallSound = '$kBalanceAssetDir/scale_hall.m4a';
+const kBalanceCrackSound = '$kBalanceAssetDir/scale_crack.m4a';
 
 const kBalanceAssets = [
   kBalanceBeamAsset,
@@ -75,6 +78,9 @@ const kBalanceScaleAspect = 1 / (_pivotY + _baseWidth / _baseAspect + 0.02);
 ///
 /// [tiltRadians] 变化时横梁以欠阻尼弹簧摆动后落定；[sway] 为 true 时
 /// 另有极轻的待机微摆（系统关闭动画时自动停用）。
+///
+/// [onSwing] 仅在活弹簧开始时调用（入场延迟后的松手、点按拨偏、竖滑松手、以及倾角再变）；
+/// 待机微摆、拖动过程、缩略图（[sway] 为 false）和关闭动画时都不调用。
 class BalanceScale extends StatefulWidget {
   const BalanceScale({
     super.key,
@@ -86,6 +92,7 @@ class BalanceScale extends StatefulWidget {
     this.leftValue,
     this.rightValue,
     this.sway = true,
+    this.onSwing,
   });
 
   final double tiltRadians;
@@ -96,6 +103,7 @@ class BalanceScale extends StatefulWidget {
   final String? leftValue;
   final String? rightValue;
   final bool sway;
+  final VoidCallback? onSwing;
 
   @override
   State<BalanceScale> createState() => _BalanceScaleState();
@@ -111,6 +119,12 @@ const _calmSpring = SpringDescription(mass: 1, stiffness: 50, damping: 13);
 /// 入场时横梁先被拨偏这么多（约 8.6°）再松手：振幅与倾角无关，
 /// 接近持平时也看得见摆，满倾时也不会甩出画面。
 const _entryOffset = 0.15;
+
+/// 竖滑跟手时允许略超结算最大倾角，松手再弹回 [tiltRadians]。
+const _dragTiltLimit = kBalanceMaxTiltRadians * 1.2;
+
+/// 滑过天秤高度的这一比例 ≈ [_entryOffset] 弧度。
+const _dragHeightForEntry = 0.20;
 
 /// 入场摆动延迟，等路由转场结束。
 const _entryDelay = Duration(milliseconds: 350);
@@ -133,6 +147,12 @@ class _BalanceScaleState extends State<BalanceScale>
 
   Timer? _entryTimer;
   bool _entered = false;
+
+  /// −1 左半下拉使角度更负；+1 右半下拉使角度更正；0 未在拖。
+  int _dragSide = 0;
+  double _dragOriginAngle = 0;
+  double _dragPixels = 0;
+  double _radPerPixel = 0;
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
@@ -177,10 +197,58 @@ class _BalanceScaleState extends State<BalanceScale>
     if (old.sway != widget.sway) _syncSway();
   }
 
-  void _springTo(double target, SpringDescription spring) {
+  void _springTo(double target, SpringDescription spring, {double? velocity}) {
+    if (identical(spring, _liveSpring)) widget.onSwing?.call();
     _angle.animateWith(
-      SpringSimulation(spring, _angle.value, target, _angle.velocity),
+      SpringSimulation(
+        spring,
+        _angle.value,
+        target,
+        velocity ?? _angle.velocity,
+      ),
     );
+  }
+
+  /// 点按：横梁拨向轻的一侧再松手，活弹簧带回 [tiltRadians]。
+  /// 入场定时尚未到点时取消它；正在摆也能再拨一次。
+  void _pluck() {
+    _entryTimer?.cancel();
+    final target = widget.tiltRadians;
+    final dir = target < 0 ? -1.0 : 1.0;
+    _angle.value = target - dir * _entryOffset;
+    _springTo(target, _liveSpring);
+  }
+
+  void _onDragStart(DragStartDetails details, double width) {
+    _entryTimer?.cancel();
+    _angle.stop();
+    final height = width / kBalanceScaleAspect;
+    _dragSide = details.localPosition.dx < width / 2 ? -1 : 1;
+    _dragOriginAngle = _angle.value;
+    _dragPixels = 0;
+    _radPerPixel = height > 0
+        ? _entryOffset / (_dragHeightForEntry * height)
+        : 0;
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (_dragSide == 0) return;
+    _dragPixels += details.primaryDelta ?? details.delta.dy;
+    _angle.value = (_dragOriginAngle + _dragSide * _dragPixels * _radPerPixel)
+        .clamp(-_dragTiltLimit, _dragTiltLimit);
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (_dragSide == 0) return;
+    final vRad = _dragSide * (details.primaryVelocity ?? 0) * _radPerPixel;
+    _dragSide = 0;
+    _springTo(widget.tiltRadians, _liveSpring, velocity: vRad);
+  }
+
+  void _onDragCancel() {
+    if (_dragSide == 0) return;
+    _dragSide = 0;
+    _springTo(widget.tiltRadians, _liveSpring, velocity: 0);
   }
 
   void _syncSway() {
@@ -210,25 +278,35 @@ class _BalanceScaleState extends State<BalanceScale>
         if (constraints.hasBoundedHeight) {
           w = math.min(w, constraints.maxHeight * kBalanceScaleAspect);
         }
-        return Center(
-          child: SizedBox(
-            width: w,
-            height: w / kBalanceScaleAspect,
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_angle, _sway]),
-              builder: (context, _) => _buildScale(
-                context,
-                w,
-                _angle.value +
-                    math.sin(_sway.value * 2 * math.pi) * _swayAmplitude,
-                (-_panSwingGain * _angle.velocity).clamp(
-                  -_panSwingMax,
-                  _panSwingMax,
-                ),
+        Widget scale = SizedBox(
+          width: w,
+          height: w / kBalanceScaleAspect,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_angle, _sway]),
+            builder: (context, _) => _buildScale(
+              context,
+              w,
+              _angle.value +
+                  math.sin(_sway.value * 2 * math.pi) * _swayAmplitude,
+              (-_panSwingGain * _angle.velocity).clamp(
+                -_panSwingMax,
+                _panSwingMax,
               ),
             ),
           ),
         );
+        if (widget.sway && !_reduceMotion) {
+          scale = GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _pluck,
+            onVerticalDragStart: (d) => _onDragStart(d, w),
+            onVerticalDragUpdate: _onDragUpdate,
+            onVerticalDragEnd: _onDragEnd,
+            onVerticalDragCancel: _onDragCancel,
+            child: scale,
+          );
+        }
+        return Center(child: scale);
       },
     );
   }
