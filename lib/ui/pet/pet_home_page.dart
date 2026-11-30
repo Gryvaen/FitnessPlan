@@ -14,6 +14,7 @@ import '../../domain/models.dart';
 import '../../domain/pet.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
+import '../../route_observer.dart';
 import '../ink/ink_icon.dart';
 import '../profile/goal_switch.dart';
 import '../theme/app_theme.dart';
@@ -25,6 +26,30 @@ import 'pet_sound_toggle.dart';
 import 'pet_view.dart';
 
 part 'maintain_home.dart';
+
+/// [RouteAware.didPopNext] runs when the covering route *starts* popping;
+/// that page's [State.dispose] (and [PetSound.stopLoop]) waits until the
+/// transition ends. Resume after [ModalRoute.secondaryAnimation] is dismissed.
+void _resumeHallWhenUncovered(State state, VoidCallback loop) {
+  void resume() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (state.mounted) loop();
+    });
+  }
+
+  final secondary = ModalRoute.of(state.context)?.secondaryAnimation;
+  if (secondary == null || secondary.status == AnimationStatus.dismissed) {
+    resume();
+    return;
+  }
+  late final AnimationStatusListener listener;
+  listener = (status) {
+    if (status != AnimationStatus.dismissed) return;
+    secondary.removeStatusListener(listener);
+    resume();
+  };
+  secondary.addStatusListener(listener);
+}
 
 /// 目标玩法入口：始终展示当前用户所选目标（减脂/增肌/维持）对应的
 /// 玩法（[GoalHomeScreen]）；用户尚未建立档案（选目标）时展示
@@ -69,7 +94,7 @@ class _PetCutHome extends ConsumerStatefulWidget {
   ConsumerState<_PetCutHome> createState() => _PetCutHomeState();
 }
 
-class _PetCutHomeState extends ConsumerState<_PetCutHome> {
+class _PetCutHomeState extends ConsumerState<_PetCutHome> with RouteAware {
   bool _collapsed = false;
   final _playerKey = GlobalKey<PetClipPlayerState>();
   final _random = math.Random();
@@ -81,6 +106,8 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
   late final PetSound _sound;
   late final AppLifecycleListener _lifecycle;
 
+  bool get _routeIsCurrent => ModalRoute.of(context)?.isCurrent ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -88,17 +115,36 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> {
     _sound = ref.read(petSoundProvider);
     _sound.loop(kPetHallSound);
     _lifecycle = AppLifecycleListener(
-      onHide: _sound.stopLoop,
-      onShow: () => _sound.loop(kPetHallSound),
+      onHide: () {
+        if (mounted && _routeIsCurrent) _sound.stopLoop();
+      },
+      onShow: () {
+        if (mounted && _routeIsCurrent) _sound.loop(kPetHallSound);
+      },
     );
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     _lifecycle.dispose();
     _sound.stopLoop();
     _mealTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _resumeHallWhenUncovered(this, () => _sound.loop(kPetHallSound));
   }
 
   void _toggle() => setState(() => _collapsed = !_collapsed);

@@ -3,7 +3,9 @@ import 'package:diet/domain/maintain_balance.dart';
 import 'package:diet/domain/models.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/providers/app_providers.dart';
+import 'package:diet/route_observer.dart';
 import 'package:diet/ui/pet/balance_scale.dart';
+import 'package:diet/ui/pet/goal_picker_page.dart';
 import 'package:diet/ui/pet/pet_home_page.dart';
 import 'package:diet/ui/profile/profile_page.dart';
 import 'package:diet/ui/theme/app_theme.dart';
@@ -11,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MaintainProfile extends ProfileNotifier {
@@ -64,8 +67,8 @@ const _balance = MaintainBalance(
 
 late SharedPreferences _prefs;
 
-Widget _app(Widget home, {PetSoundBackend? sound}) => ProviderScope(
-  overrides: [
+Widget _app(Widget home, {PetSoundBackend? sound, GoRouter? router}) {
+  final overrides = [
     sharedPreferencesProvider.overrideWithValue(_prefs),
     profileProvider.overrideWith(_MaintainProfile.new),
     maintainHistoryProvider.overrideWith((ref) async => const []),
@@ -76,20 +79,67 @@ Widget _app(Widget home, {PetSoundBackend? sound}) => ProviderScope(
       petSoundBackendProvider.overrideWithValue(sound),
       petSoundEnabledProvider.overrideWith(_SoundOn.new),
     ],
+  ];
+  if (router != null) {
+    return ProviderScope(
+      overrides: overrides,
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        locale: const Locale('zh'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+  return ProviderScope(
+    overrides: overrides,
+    child: MaterialApp(
+      theme: AppTheme.light,
+      locale: const Locale('zh'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
+}
+
+GoRouter _petRouter() => GoRouter(
+  observers: [routeObserver],
+  initialLocation: '/profile/pet',
+  routes: [
+    GoRoute(
+      path: '/profile/pet',
+      builder: (context, state) => const PetHomePage(),
+      routes: [
+        GoRoute(
+          path: 'settings',
+          builder: (context, state) => const GoalPickerPage(),
+        ),
+      ],
+    ),
   ],
-  child: MaterialApp(
-    theme: AppTheme.light,
-    locale: const Locale('zh'),
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: home,
-  ),
 );
+
+Future<void> _run(WidgetTester tester, int ms) async {
+  for (var t = 0; t < ms; t += 50) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
 
 void main() {
   setUp(() async {
@@ -117,6 +167,10 @@ void main() {
     expect(find.text('净 +800 kcal · ≈+0.1 kg'), findsOneWidget);
     expect(find.text('心定 · 2层'), findsOneWidget);
     expect(find.textContaining('今日尚未上秤'), findsOneWidget);
+    expect(find.byTooltip('喂养记录'), findsNothing);
+    expect(find.byTooltip('成长图鉴'), findsNothing);
+    expect(find.byTooltip('天秤记录'), findsOneWidget);
+    expect(find.byTooltip('心境图鉴'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -149,6 +203,46 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     expect(sound.calls.last, 'stopLoop');
+  });
+
+  testWidgets('with sound on: popping settings loops the hall again', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final sound = _FakeSound();
+    final router = _petRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      _app(const PetHomePage(), sound: sound, router: router),
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('maintain-balance-scale')),
+      findsOneWidget,
+    );
+    expect(sound.calls, contains('loop maintain/scale_hall.m4a'));
+
+    router.push('/profile/pet/settings');
+    await _run(tester, 400);
+    expect(find.byType(GoalPickerPage), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await _run(tester, 600);
+    await tester.pump();
+    expect(find.byType(GoalPickerPage), findsNothing);
+    expect(
+      find.byKey(const ValueKey('maintain-balance-scale')),
+      findsOneWidget,
+    );
+
+    final lastStop = sound.calls.lastIndexOf('stopLoop');
+    expect(lastStop, greaterThanOrEqualTo(0));
+    expect(
+      sound.calls.sublist(lastStop),
+      contains('loop maintain/scale_hall.m4a'),
+    );
   });
 
   testWidgets('with sound on: drag right half down cracks; tap still works', (

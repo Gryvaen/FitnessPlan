@@ -6627,6 +6627,12 @@ abstract class AppLocalizations {
   /// **'Balance & mind'**
   String get maintainGuideTitle;
 
+  /// No description provided for @maintainSideGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Mind guide'**
+  String get maintainSideGuide;
+
   /// No description provided for @maintainGuideBody.
   ///
   /// In en, this message translates to:

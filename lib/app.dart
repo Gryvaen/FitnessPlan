@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'domain/diet_strategy.dart';
 import 'l10n/app_localizations_ext.dart';
 import 'providers/app_providers.dart';
+import 'route_observer.dart';
 import 'ui/foods/custom_food_edit_page.dart';
 import 'ui/foods/food_collection_page.dart';
 import 'ui/foods/food_category_page.dart';
@@ -48,6 +49,8 @@ import 'ui/tools/reminders_hub_page.dart';
 import 'ui/tools/rest_timer_page.dart';
 import 'ui/tools/tools_hub_page.dart';
 
+export 'route_observer.dart';
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   // Only the null <-> non-null transition matters to `redirect` below; a
@@ -60,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: '/today',
+    observers: [routeObserver],
     refreshListenable: refresh,
     redirect: (context, state) {
       final profile = ref.read(profileProvider);

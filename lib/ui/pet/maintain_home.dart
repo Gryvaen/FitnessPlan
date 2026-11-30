@@ -14,10 +14,12 @@ class _MaintainHome extends ConsumerStatefulWidget {
   ConsumerState<_MaintainHome> createState() => _MaintainHomeState();
 }
 
-class _MaintainHomeState extends ConsumerState<_MaintainHome> {
+class _MaintainHomeState extends ConsumerState<_MaintainHome> with RouteAware {
   bool _collapsed = false;
   late final PetSound _sound;
   late final AppLifecycleListener _lifecycle;
+
+  bool get _routeIsCurrent => ModalRoute.of(context)?.isCurrent ?? false;
 
   @override
   void initState() {
@@ -26,13 +28,18 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
     _sound = ref.read(petSoundProvider);
     _sound.loop(kBalanceHallSound);
     _lifecycle = AppLifecycleListener(
-      onHide: _sound.stopLoop,
-      onShow: () => _sound.loop(kBalanceHallSound),
+      onHide: () {
+        if (mounted && _routeIsCurrent) _sound.stopLoop();
+      },
+      onShow: () {
+        if (mounted && _routeIsCurrent) _sound.loop(kBalanceHallSound);
+      },
     );
   }
 
   @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     _lifecycle.dispose();
     _sound.stopLoop();
     super.dispose();
@@ -43,9 +50,18 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      routeObserver.subscribe(this, route);
+    }
     for (final asset in [kBalanceBackgroundAsset, ...kBalanceAssets]) {
       precacheImage(AssetImage(asset), context);
     }
+  }
+
+  @override
+  void didPopNext() {
+    _resumeHallWhenUncovered(this, () => _sound.loop(kBalanceHallSound));
   }
 
   void _onDragEnd(DragEndDetails details) {
@@ -93,12 +109,12 @@ class _MaintainHomeState extends ConsumerState<_MaintainHome> {
         actions: [
           _SideAction(
             glyph: InkGlyph.chart,
-            label: l10n.petSideHistory,
+            label: l10n.maintainHistoryTitle,
             onTap: () => context.push('/profile/pet/maintain-history'),
           ),
           _SideAction(
             glyph: InkGlyph.trophy,
-            label: l10n.petSideGuide,
+            label: l10n.maintainSideGuide,
             onTap: () => _showMaintainGuide(context, ref),
           ),
           _SideAction(

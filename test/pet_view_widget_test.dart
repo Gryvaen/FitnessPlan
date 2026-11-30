@@ -8,6 +8,8 @@ import 'package:diet/domain/models.dart';
 import 'package:diet/domain/pet.dart';
 import 'package:diet/l10n/app_localizations.dart';
 import 'package:diet/providers/app_providers.dart';
+import 'package:diet/route_observer.dart';
+import 'package:diet/ui/pet/goal_picker_page.dart';
 import 'package:diet/ui/pet/pet_clip_player.dart';
 import 'package:diet/ui/pet/pet_guide_page.dart';
 import 'package:diet/ui/pet/pet_home_page.dart';
@@ -18,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,6 +140,55 @@ Widget _app(
       child: child!,
     ),
     home: home,
+  ),
+);
+
+GoRouter _petRouter() => GoRouter(
+  observers: [routeObserver],
+  initialLocation: '/profile/pet',
+  routes: [
+    GoRoute(
+      path: '/profile/pet',
+      builder: (context, state) => const PetHomePage(),
+      routes: [
+        GoRoute(
+          path: 'settings',
+          builder: (context, state) => const GoalPickerPage(),
+        ),
+      ],
+    ),
+  ],
+);
+
+Future<void> _run(WidgetTester tester, int ms) async {
+  for (var t = 0; t < ms; t += 50) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Widget _routedApp(
+  GoRouter router, {
+  double kgLost = 0,
+  List overrides = const [],
+}) => ProviderScope(
+  overrides: [
+    ...overrides.cast(),
+    profileProvider.overrideWith(_CutProfile.new),
+    petGrowthProvider.overrideWithValue(computePetGrowth(kgLost)),
+    petStepsTodayProvider.overrideWithValue(0),
+    petDietKcalTodayProvider.overrideWithValue(0),
+    petCheatPenaltyTodayProvider.overrideWithValue(0),
+  ],
+  child: MaterialApp.router(
+    theme: AppTheme.light,
+    locale: const Locale('zh'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: child ?? const SizedBox.shrink(),
+    ),
   ),
 );
 
@@ -335,6 +387,43 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     expect(backend.calls.last, 'stopLoop');
+  });
+
+  testWidgets('with sound on: popping settings loops the hall again', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final backend = _FakeSound();
+    final router = _petRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      _routedApp(
+        router,
+        kgLost: 0.2,
+        overrides: [
+          petSoundBackendProvider.overrideWithValue(backend),
+          petSoundEnabledProvider.overrideWith(_SoundOn.new),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('petSoundToggle')), findsOneWidget);
+    expect(backend.calls, contains('loop pet/pet_hall.m4a'));
+
+    router.push('/profile/pet/settings');
+    await _run(tester, 400);
+    expect(find.byType(GoalPickerPage), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await _run(tester, 600);
+    await tester.pump();
+    expect(find.byType(GoalPickerPage), findsNothing);
+
+    final lastStop = backend.calls.lastIndexOf('stopLoop');
+    expect(lastStop, greaterThanOrEqualTo(0));
+    expect(backend.calls.sublist(lastStop), contains('loop pet/pet_hall.m4a'));
   });
 
   testWidgets('an audible idle clip replays sound on each loop', (
