@@ -4,61 +4,88 @@
   var buttons = document.querySelectorAll("a.js-apk");
   if (!radios.length || !buttons.length) return;
 
-  var release = null;
-  var fallbackTag = "v2.8.2";
+  var githubRelease = null;
+  var giteeRelease = null;
+  var lookedUp = false;
 
-  function githubAsset(tag, suffix) {
-    var version = tag.charAt(0) === "v" ? tag.slice(1) : tag;
-    return {
-      url: "https://github.com/obsexion/FitnessPlan/releases/download/" + tag + "/FitnessPlan-" + version + "-" + suffix,
-      source: "GitHub",
-      name: "FitnessPlan-" + version + "-" + suffix
-    };
+  function versionOf(tag) {
+    return tag.charAt(0) === "v" ? tag.slice(1) : tag;
   }
 
-  function assetFor(suffix) {
+  function findAsset(release, suffix, host) {
     var assets = (release && release.assets) || [];
+    var tag = release && release.tag_name;
     for (var i = 0; i < assets.length; i++) {
-      var asset = assets[i];
-      if (!asset.name || !asset.browser_download_url) continue;
-      if (asset.name.slice(-suffix.length) !== suffix) continue;
-      return { url: asset.browser_download_url, source: "Gitee", name: asset.name };
+      var name = assets[i].name || "";
+      if (name.slice(-suffix.length) !== suffix) continue;
+      var url = assets[i].browser_download_url;
+      if (!url && tag) url = host + "/releases/download/" + tag + "/" + name;
+      if (url) return { name: name, url: url };
     }
-    if (release) return githubAsset(release.tag_name || fallbackTag, suffix);
-    if (suffix === "android-arm64-v8a.apk") {
-      return {
-        url: "https://gitee.com/obsexionx/FitnessPlan/releases/download/" + fallbackTag + "/FitnessPlan-2.8.2-" + suffix,
-        source: "Gitee",
-        name: "FitnessPlan-2.8.2-" + suffix
-      };
-    }
-    return githubAsset(fallbackTag, suffix);
+    return null;
+  }
+
+  function latestTag() {
+    if (githubRelease && githubRelease.tag_name) return githubRelease.tag_name;
+    if (giteeRelease && giteeRelease.tag_name) return giteeRelease.tag_name;
+    return "";
+  }
+
+  function chosen(suffix) {
+    var tag = latestTag();
+    var gitee = giteeRelease && giteeRelease.tag_name === tag
+      ? findAsset(giteeRelease, suffix, "https://gitee.com/obsexionx/FitnessPlan")
+      : null;
+    if (gitee) return { source: "Gitee", name: gitee.name, url: gitee.url };
+    var github = githubRelease && githubRelease.tag_name === tag
+      ? findAsset(githubRelease, suffix, "https://github.com/obsexion/FitnessPlan")
+      : null;
+    if (github) return { source: "GitHub", name: github.name, url: github.url };
+    if (!tag) return null;
+    var name = "FitnessPlan-" + versionOf(tag) + "-" + suffix;
+    return {
+      source: "GitHub",
+      name: name,
+      url: "https://github.com/obsexion/FitnessPlan/releases/download/" + tag + "/" + name
+    };
   }
 
   function sync() {
     var selected = document.querySelector('input[name="apk"]:checked') || radios[0];
-    var asset = assetFor(selected.value);
+    var asset = chosen(selected.value);
+    var releases = "https://github.com/obsexion/FitnessPlan/releases/latest";
     buttons.forEach(function (button) {
-      button.href = asset.url;
+      button.href = asset ? asset.url : releases;
     });
-    if (hint) {
-      hint.textContent = asset.source === "Gitee"
-        ? "从 Gitee 下载 " + asset.name
-        : "Gitee 上没有这个安装包，从 GitHub 下载 " + asset.name;
+    if (!hint) return;
+    if (!lookedUp) {
+      hint.textContent = "正在查找最新版本";
+      return;
     }
+    if (!asset) {
+      hint.textContent = "暂时查不到最新版本，先打开发布页";
+      return;
+    }
+    hint.textContent = "最新版本 " + latestTag() + "，从 " + asset.source + " 下载 " + asset.name;
   }
 
   radios.forEach(function (radio) {
     radio.addEventListener("change", sync);
   });
 
-  fetch("https://gitee.com/api/v5/repos/obsexionx/FitnessPlan/releases/latest")
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (data) {
-      if (data && data.tag_name && data.assets) release = data;
-      sync();
-    })
-    .catch(function () { sync(); });
+  function read(response) {
+    return response.ok ? response.json() : null;
+  }
+
+  Promise.all([
+    fetch("https://api.github.com/repos/obsexion/FitnessPlan/releases/latest").then(read).catch(function () { return null; }),
+    fetch("https://gitee.com/api/v5/repos/obsexionx/FitnessPlan/releases/latest").then(read).catch(function () { return null; })
+  ]).then(function (results) {
+    githubRelease = results[0] && results[0].tag_name ? results[0] : null;
+    giteeRelease = results[1] && results[1].tag_name ? results[1] : null;
+    lookedUp = true;
+    sync();
+  });
 
   sync();
 })();
