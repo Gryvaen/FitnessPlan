@@ -25,7 +25,15 @@ Open **Today** to see how much you’ve eaten, how much water you’ve logged, a
 
 **Plan and log meals.** Start with calorie and macro targets based on your profile. Choose from the built-in food library or add your own foods. Save a meal you make often as a preset and log it again without rebuilding it. Depending on your goal, you can use balanced targets, carb cycling, or carb tapering.
 
+<p align="center">
+  <a href="./docs/readme/food-en.png"><img src="./docs/readme/food-en.png" width="840" alt="Food screen with three tabs, left to right: Recent, Categories, and History"></a>
+</p>
+
 **Build a workout you can come back to.** Turn exercises into reusable plans, then record sets, reps, and loads as you train. Your workout history gives you a reference for the next session. On the current source, swiping an exercise away from Today skips it for that workout and keeps it in the template.
+
+<p align="center">
+  <a href="./docs/readme/train-en.png"><img src="./docs/readme/train-en.png" width="840" alt="Training screen with three tabs, left to right: Plans, Exercise library, and History"></a>
+</p>
 
 **See change over time.** Track weigh-ins, review weight trends and plateau hints, and keep body-fat estimates and steps alongside your training records. Android can read steps from Health Connect or the phone’s sensor. The iOS project includes HealthKit integration.
 

@@ -220,6 +220,108 @@ Future<void> _shot(WidgetTester tester, String file) async {
   );
 }
 
+bool _tabLabelSelected(WidgetTester tester, String label) {
+  final chips = find.widgetWithText(ChoiceChip, label);
+  if (chips.evaluate().isNotEmpty) {
+    return tester.widget<ChoiceChip>(chips.first).selected;
+  }
+  for (final element in find.text(label).evaluate()) {
+    var selected = false;
+    var saw = false;
+    element.visitAncestorElements((ancestor) {
+      final widget = ancestor.widget;
+      if (widget is Semantics && widget.properties.selected != null) {
+        selected = widget.properties.selected!;
+        saw = true;
+        return false;
+      }
+      return true;
+    });
+    if (saw && selected) return true;
+  }
+  return false;
+}
+
+String _visibleTexts(WidgetTester tester) {
+  return find
+      .byType(Text)
+      .evaluate()
+      .map((element) {
+        final text = element.widget as Text;
+        return text.data ?? text.textSpan?.toPlainText() ?? '';
+      })
+      .where((value) => value.trim().isNotEmpty)
+      .take(30)
+      .join(' | ');
+}
+
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() ready, {
+  String? reason,
+}) async {
+  for (var i = 0; i < 40; i++) {
+    if (ready()) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(
+    ready(),
+    isTrue,
+    reason: '${reason ?? 'tab'} | ${_visibleTexts(tester)}',
+  );
+}
+
+Future<void> _precache(WidgetTester tester) async {
+  final images = tester.elementList(find.byType(Image)).toList();
+  await tester.runAsync(
+    () => Future.wait([
+      for (final element in images)
+        precacheImage((element.widget as Image).image, element),
+    ]),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// Taps a real tab label until [ready] stays true, so a late initial-tab
+/// callback cannot replace the frame we are about to capture.
+Future<void> _tapUntil(
+  WidgetTester tester,
+  String label,
+  bool Function() ready,
+) async {
+  for (var attempt = 0; attempt < 4; attempt++) {
+    final target = find.text(label).hitTestable();
+    expect(target, findsWidgets, reason: '$label | ${_visibleTexts(tester)}');
+    await tester.tap(target.first);
+    await tester.pump();
+    await _pumpUntil(tester, ready);
+    await tester.pump(const Duration(milliseconds: 250));
+    if (ready()) return;
+  }
+  expect(ready(), isTrue, reason: label);
+}
+
+Future<void> _captureTab(
+  WidgetTester tester,
+  String file, {
+  required String label,
+  required String proof,
+  required bool chinese,
+}) async {
+  expect(_tabLabelSelected(tester, label), isTrue, reason: label);
+  expect(find.text(proof), findsWidgets, reason: proof);
+  expect(
+    find.textContaining(chinese ? '加载失败' : 'Failed to load'),
+    findsNothing,
+  );
+  expect(find.text(chinese ? '重试' : 'Retry'), findsNothing);
+  await _precache(tester);
+  await _shot(tester, file);
+}
+
 Future<void> _scrollPage(WidgetTester tester) async {
   final lists = find.byType(ListView);
   final n = tester.widgetList(lists).length;
@@ -358,6 +460,151 @@ void main() {
         await _shot(tester, 'readme-${locale.languageCode}-$name.png');
       }
     });
+  }
+
+  for (final locale in [const Locale('en'), const Locale('zh')]) {
+    testWidgets('README food and train tabs in ${locale.languageCode}', (
+      tester,
+    ) async {
+      final isChinese = locale.languageCode == 'zh';
+      final recent = isChinese ? '最近' : 'Recent';
+      final categories = isChinese ? '分类' : 'Categories';
+      final history = isChinese ? '历史' : 'History';
+      final plans = isChinese ? '计划' : 'Plans';
+      final library = isChinese ? '动作库' : 'Exercise library';
+      final loggedFood = isChinese ? '鸡胸肉' : 'Chicken Breast';
+      final categoryProof = isChinese ? '乳类' : 'Dairy';
+      final mealHistory = isChinese ? '最近饮食' : 'Recent meals';
+      final planName = isChinese ? '全身训练' : 'Full-body workout';
+      final exerciseName = isChinese ? '哑铃卧推' : 'Dumbbell bench press';
+      final workoutHistory = isChinese ? '最近训练' : 'Recent workouts';
+      await tester.runAsync(() async {
+        // Seed sync drops non-custom foods that are not in the asset, which
+        // would hide 最近. Point the fixture meals at curated seed foods.
+        await h.container.read(foodRepositoryProvider).syncSeedFromAsset();
+        await h.db.customStatement(
+          "UPDATE meal_entries SET food_id = ("
+          "SELECT id FROM food_items WHERE name = '鸡胸肉' AND is_custom = 0 LIMIT 1"
+          "), food_name = '鸡胸肉' WHERE meal_type = 'lunch'",
+        );
+        await h.db.customStatement(
+          "UPDATE meal_entries SET food_id = ("
+          "SELECT id FROM food_items WHERE name = '燕麦片(即食)' AND is_custom = 0 LIMIT 1"
+          "), food_name = '燕麦片(即食)' WHERE meal_type = 'breakfast'",
+        );
+        final today = CalendarDay.todayLocal();
+        final workouts = h.container.read(workoutRepositoryProvider);
+        final exercises = <PlanDraftItem>[];
+        for (final (en, zh, category, reps) in [
+          ('Dumbbell bench press', '哑铃卧推', 'chest', 10),
+          ('Dumbbell row', '哑铃划船', 'back', 12),
+          ('Goblet squat', '高脚杯深蹲', 'legs', 12),
+        ]) {
+          final name = isChinese ? zh : en;
+          final id = await workouts.addCustomExercise(
+            name: name,
+            unit: ExerciseUnit.reps,
+            category: category,
+          );
+          exercises.add(
+            PlanDraftItem(
+              exerciseId: id,
+              exerciseName: name,
+              targetSets: 3,
+              targetReps: reps,
+            ),
+          );
+        }
+        final planId = await workouts.createPlan(
+          name: planName,
+          items: exercises,
+        );
+        await workouts.applyPlanToDay(planId: planId, day: today);
+        final logged = (await workouts.daySnapshot(
+          today,
+        )).groups.single.items.first.item;
+        await workouts.logSet(
+          day: today,
+          exerciseId: logged.exerciseId,
+          exerciseName: logged.exerciseName,
+          dayWorkoutItemId: logged.id,
+          reps: 10,
+        );
+      });
+      final code = locale.languageCode;
+      await _pump(tester, h, locale: locale, size: const Size(390, 844));
+
+      bool showing(String label, String proof) =>
+          _tabLabelSelected(tester, label) &&
+          find.text(proof).evaluate().isNotEmpty;
+
+      await _go(tester, h, '/foods');
+      await _pumpUntil(
+        tester,
+        () => find.text(recent).hitTestable().evaluate().isNotEmpty,
+      );
+      await _tapUntil(tester, recent, () => showing(recent, loggedFood));
+      await _captureTab(
+        tester,
+        'readme-$code-food-recent.png',
+        label: recent,
+        proof: loggedFood,
+        chinese: isChinese,
+      );
+
+      await _tapUntil(
+        tester,
+        categories,
+        () => showing(categories, categoryProof),
+      );
+      await _captureTab(
+        tester,
+        'readme-$code-food-categories.png',
+        label: categories,
+        proof: categoryProof,
+        chinese: isChinese,
+      );
+
+      await _go(tester, h, '/foods?tab=history');
+      await _pumpUntil(tester, () => showing(history, mealHistory));
+      await _captureTab(
+        tester,
+        'readme-$code-food-history.png',
+        label: history,
+        proof: mealHistory,
+        chinese: isChinese,
+      );
+
+      await _go(tester, h, '/records?tab=train&sub=plans');
+      await _pumpUntil(tester, () => showing(plans, planName));
+      await _captureTab(
+        tester,
+        'readme-$code-train-plans.png',
+        label: plans,
+        proof: planName,
+        chinese: isChinese,
+      );
+
+      await _go(tester, h, '/records?tab=train&sub=library');
+      await _pumpUntil(tester, () => showing(library, exerciseName));
+      await _captureTab(
+        tester,
+        'readme-$code-train-library.png',
+        label: library,
+        proof: exerciseName,
+        chinese: isChinese,
+      );
+
+      await _go(tester, h, '/records?tab=train&sub=history');
+      await _pumpUntil(tester, () => showing(history, workoutHistory));
+      await _captureTab(
+        tester,
+        'readme-$code-train-history.png',
+        label: history,
+        proof: workoutHistory,
+        chinese: isChinese,
+      );
+    }, timeout: const Timeout(Duration(minutes: 3)));
   }
 
   for (final locale in [const Locale('en'), const Locale('zh')]) {

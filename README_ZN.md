@@ -25,7 +25,15 @@
 
 **给饮食做个计划。** 根据档案估算热量和三大营养素目标，从内置食材库选食材，或添加自己的食材。把常吃的一餐存成预设，下次直接记下来。可按目标选择均衡、碳水循环或碳水递减方案。
 
+<p align="center">
+  <a href="./docs/readme/food-zh.png"><img src="./docs/readme/food-zh.png" width="840" alt="食材页三个标签，从左到右：最近、分类、历史"></a>
+</p>
+
 **把常练的动作留成计划。** 用动作库整理出能反复使用的训练计划，边练边记组数、次数和重量。下次训练时，可以回看上一次的记录。当前源码支持在「今日训练」左滑跳过某个动作，模板里仍保留它。
+
+<p align="center">
+  <a href="./docs/readme/train-zh.png"><img src="./docs/readme/train-zh.png" width="840" alt="训练页三个标签，从左到右：计划、动作库、历史"></a>
+</p>
 
 **回看身体的变化。** 记录体重，查看趋势和平台期提示，也能回顾体脂估算、步数与训练历史。Android 可以通过 Health Connect 或手机计步传感器记录步数，iOS 工程包含 HealthKit 集成。
 
