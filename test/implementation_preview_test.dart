@@ -319,7 +319,10 @@ Future<void> _captureTab(
   );
   expect(find.text(chinese ? '重试' : 'Retry'), findsNothing);
   await _precache(tester);
-  await _shot(tester, file);
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('../design/readme/${chinese ? 'zh' : 'en'}/$file'),
+  );
 }
 
 Future<void> _scrollPage(WidgetTester tester) async {
@@ -531,7 +534,6 @@ void main() {
           reps: 10,
         );
       });
-      final code = locale.languageCode;
       await _pump(tester, h, locale: locale, size: const Size(390, 844));
 
       bool showing(String label, String proof) =>
@@ -546,7 +548,7 @@ void main() {
       await _tapUntil(tester, recent, () => showing(recent, loggedFood));
       await _captureTab(
         tester,
-        'readme-$code-food-recent.png',
+        'food-recent.png',
         label: recent,
         proof: loggedFood,
         chinese: isChinese,
@@ -559,7 +561,7 @@ void main() {
       );
       await _captureTab(
         tester,
-        'readme-$code-food-categories.png',
+        'food-categories.png',
         label: categories,
         proof: categoryProof,
         chinese: isChinese,
@@ -569,7 +571,7 @@ void main() {
       await _pumpUntil(tester, () => showing(history, mealHistory));
       await _captureTab(
         tester,
-        'readme-$code-food-history.png',
+        'food-history.png',
         label: history,
         proof: mealHistory,
         chinese: isChinese,
@@ -579,7 +581,7 @@ void main() {
       await _pumpUntil(tester, () => showing(plans, planName));
       await _captureTab(
         tester,
-        'readme-$code-train-plans.png',
+        'train-plans.png',
         label: plans,
         proof: planName,
         chinese: isChinese,
@@ -589,7 +591,7 @@ void main() {
       await _pumpUntil(tester, () => showing(library, exerciseName));
       await _captureTab(
         tester,
-        'readme-$code-train-library.png',
+        'train-library.png',
         label: library,
         proof: exerciseName,
         chinese: isChinese,
@@ -599,7 +601,7 @@ void main() {
       await _pumpUntil(tester, () => showing(history, workoutHistory));
       await _captureTab(
         tester,
-        'readme-$code-train-history.png',
+        'train-history.png',
         label: history,
         proof: workoutHistory,
         chinese: isChinese,
