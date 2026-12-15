@@ -5,7 +5,7 @@
   if (!radios.length || !buttons.length) return;
 
   var release = null;
-  var fallbackTag = "v2.7.5";
+  var fallbackTag = "v2.8.3";
 
   function githubAsset(tag, suffix) {
     var version = tag.charAt(0) === "v" ? tag.slice(1) : tag;
@@ -27,9 +27,9 @@
     if (release) return githubAsset(release.tag_name || fallbackTag, suffix);
     if (suffix === "android-arm64-v8a.apk") {
       return {
-        url: "https://gitee.com/Gryvaen/FitnessPlan/releases/download/" + fallbackTag + "/FitnessPlan-2.7.5-" + suffix,
+        url: "https://gitee.com/Gryvaen/FitnessPlan/releases/download/" + fallbackTag + "/FitnessPlan-2.8.3-" + suffix,
         source: "Gitee",
-        name: "FitnessPlan-2.7.5-" + suffix
+        name: "FitnessPlan-2.8.3-" + suffix
       };
     }
     return githubAsset(fallbackTag, suffix);
