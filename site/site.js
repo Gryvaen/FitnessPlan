@@ -5,12 +5,12 @@
   if (!radios.length || !buttons.length) return;
 
   var release = null;
-  var fallbackTag = "v2.8.2";
+  var fallbackTag = "v2.7.5";
 
   function githubAsset(tag, suffix) {
     var version = tag.charAt(0) === "v" ? tag.slice(1) : tag;
     return {
-      url: "https://github.com/obsexion/FitnessPlan/releases/download/" + tag + "/FitnessPlan-" + version + "-" + suffix,
+      url: "https://github.com/Gryvaen/FitnessPlan/releases/download/" + tag + "/FitnessPlan-" + version + "-" + suffix,
       source: "GitHub",
       name: "FitnessPlan-" + version + "-" + suffix
     };
@@ -27,9 +27,9 @@
     if (release) return githubAsset(release.tag_name || fallbackTag, suffix);
     if (suffix === "android-arm64-v8a.apk") {
       return {
-        url: "https://gitee.com/obsexionx/FitnessPlan/releases/download/" + fallbackTag + "/FitnessPlan-2.8.2-" + suffix,
+        url: "https://gitee.com/Gryvaen/FitnessPlan/releases/download/" + fallbackTag + "/FitnessPlan-2.7.5-" + suffix,
         source: "Gitee",
-        name: "FitnessPlan-2.8.2-" + suffix
+        name: "FitnessPlan-2.7.5-" + suffix
       };
     }
     return githubAsset(fallbackTag, suffix);
@@ -52,7 +52,7 @@
     radio.addEventListener("change", sync);
   });
 
-  fetch("https://gitee.com/api/v5/repos/obsexionx/FitnessPlan/releases/latest")
+  fetch("https://gitee.com/api/v5/repos/Gryvaen/FitnessPlan/releases/latest")
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (data) {
       if (data && data.tag_name && data.assets) release = data;
