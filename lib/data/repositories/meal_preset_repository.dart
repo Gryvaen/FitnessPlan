@@ -17,6 +17,57 @@ class MealPresetDraftItem {
   final MealType mealType;
 }
 
+/// A display/application projection; never rewrites the saved preset items.
+class MealPresetApplicationItem {
+  const MealPresetApplicationItem({
+    required this.foodId,
+    required this.grams,
+    required this.mealType,
+    required this.sourceItemIds,
+  });
+
+  final int foodId;
+  final double grams;
+  final MealType mealType;
+  final List<int> sourceItemIds;
+}
+
+List<MealPresetApplicationItem> prepareMealPresetItems(
+  List<MealPresetItem> items, {
+  MealType? intoMealType,
+}) {
+  if (intoMealType == null) {
+    return [
+      for (final item in items)
+        MealPresetApplicationItem(
+          foodId: item.foodId,
+          grams: item.grams,
+          mealType: MealType.values.byName(item.mealType),
+          sourceItemIds: List.unmodifiable([item.id]),
+        ),
+    ];
+  }
+  final ordered = [...items]
+    ..sort((a, b) {
+      final mealOrder = MealType.values
+          .byName(a.mealType)
+          .index
+          .compareTo(MealType.values.byName(b.mealType).index);
+      return mealOrder != 0 ? mealOrder : a.id.compareTo(b.id);
+    });
+  final merged = <int, MealPresetApplicationItem>{};
+  for (final item in ordered) {
+    final previous = merged[item.foodId];
+    merged[item.foodId] = MealPresetApplicationItem(
+      foodId: item.foodId,
+      grams: (previous?.grams ?? 0) + item.grams,
+      mealType: intoMealType,
+      sourceItemIds: List.unmodifiable([...?previous?.sourceItemIds, item.id]),
+    );
+  }
+  return merged.values.toList();
+}
+
 class MealPresetRepository {
   MealPresetRepository(this._db, this._meals);
 
@@ -249,7 +300,10 @@ class MealPresetRepository {
     MealType? intoMealType,
   }) async {
     CalendarDay.ensureEditableDay(date);
-    final items = await itemsFor(presetId);
+    final items = prepareMealPresetItems(
+      await itemsFor(presetId),
+      intoMealType: intoMealType,
+    );
     var copied = 0;
     var skipped = 0;
     var skippedDuplicate = 0;
@@ -281,12 +335,15 @@ class MealPresetRepository {
           skipped++;
           continue;
         }
-        final mealType = intoMealType ?? MealType.values.byName(item.mealType);
+        final mealType = item.mealType;
         final names = namesByType.putIfAbsent(mealType.name, () => <String>{});
-        if (!names.add(food.name.trim())) {
+        if (names.contains(food.name.trim())) {
           skippedDuplicate++;
           continue;
         }
+        // Single-meal items already merge by identity. Only pre-existing
+        // records block them; different IDs with the same name remain distinct.
+        if (intoMealType == null) names.add(food.name.trim());
         await _meals.add(
           date: date,
           mealType: mealType,

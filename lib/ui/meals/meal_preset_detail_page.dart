@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/db.dart';
+import '../../data/repositories/meal_preset_repository.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations_ext.dart';
 import '../../providers/app_providers.dart';
@@ -91,14 +92,69 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
   MacroIntake get _total => _totalFor(null);
 
   MacroIntake _intakeFor(MealPresetItem item) {
-    final food = _foods[item.foodId];
+    return _intakeForAmount(item.foodId, item.grams);
+  }
+
+  MacroIntake _intakeForAmount(int foodId, double grams) {
+    final food = _foods[foodId];
     if (food == null) return const MacroIntake();
     return MacroIntake.fromGrams(
-      grams: item.grams,
+      grams: grams,
       kcalPer100: food.kcalPer100,
       proteinPer100: food.proteinPer100,
       carbPer100: food.carbPer100,
       fatPer100: food.fatPer100,
+    );
+  }
+
+  Future<void> _editOriginalPreset() async {
+    await context.push('/meal-preset/${widget.presetId}');
+    if (mounted) await _load();
+  }
+
+  /// A read-only view of what will be applied to the selected meal. Saved
+  /// items keep their original identities, meal types and individual weights.
+  Widget _targetMealPreview(BuildContext context, MealType type) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final items = prepareMealPresetItems(_items, intoMealType: type);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          type.label(l10n),
+          key: ValueKey('preset-meal-title-${type.name}'),
+          style: theme.textTheme.sectionTitle,
+        ),
+        const SizedBox(height: AppSpacing.compact),
+        _PresetMacroRow(
+          key: ValueKey('preset-meal-macros-${type.name}'),
+          total: _total,
+        ),
+        for (final item in items)
+          Builder(
+            builder: (context) {
+              final food = _foods[item.foodId];
+              final intake = _intakeForAmount(item.foodId, item.grams);
+              return ListTile(
+                key: ValueKey('preset-preview-food-${item.foodId}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(food?.displayName(context) ?? ''),
+                subtitle: Text(
+                  '${item.grams.toStringAsFixed(0)} g · '
+                  'P ${intake.proteinG.toStringAsFixed(0)} · '
+                  'C ${intake.carbG.toStringAsFixed(0)} · '
+                  'F ${intake.fatG.toStringAsFixed(0)}',
+                  style: theme.textTheme.meta,
+                ),
+                trailing: Text(
+                  '${intake.calories.round()} kcal',
+                  style: theme.textTheme.rowValue,
+                ),
+              );
+            },
+          ),
+      ],
     );
   }
 
@@ -668,15 +724,22 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
       appBar: AppBar(
         title: InkWell(
           key: const ValueKey('preset-name'),
-          onTap: _rename,
+          onTap: widget.intoMealType == null ? _rename : null,
           child: Text(preset.name),
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.presetAddFood,
-            onPressed: _saving ? null : _addFood,
-            icon: const InkIcon(InkGlyph.add),
-          ),
+          if (widget.intoMealType != null)
+            TextButton(
+              key: const ValueKey('preset-edit-original'),
+              onPressed: _saving ? null : _editOriginalPreset,
+              child: Text(l10n.presetEdit),
+            )
+          else
+            IconButton(
+              tooltip: l10n.presetAddFood,
+              onPressed: _saving ? null : _addFood,
+              icon: const InkIcon(InkGlyph.add),
+            ),
         ],
       ),
       body: ListView(
@@ -705,7 +768,10 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
           _PresetMacroRow(total: total),
           const SizedBox(height: AppSpacing.section),
           if (_items.isEmpty) SportEmptyState(title: l10n.presetEmpty),
-          for (final type in MealType.values) _mealSection(context, type),
+          if (widget.intoMealType case final type?)
+            _targetMealPreview(context, type)
+          else
+            for (final type in MealType.values) _mealSection(context, type),
         ],
       ),
       bottomNavigationBar: SafeArea(

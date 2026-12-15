@@ -3,7 +3,7 @@ import 'package:diet/data/repositories/meal_repository.dart';
 import 'package:diet/data/repositories/food_repository.dart';
 import 'package:diet/data/repositories/meal_preset_repository.dart';
 import 'package:diet/domain/calendar_day.dart';
-import 'package:diet/l10n/app_localizations.dart';
+import 'package:diet/l10n/app_localizations_ext.dart';
 import 'package:diet/providers/app_providers.dart';
 import 'package:diet/ui/foods/foods_page.dart';
 import 'package:diet/ui/foods/food_collection_page.dart';
@@ -190,6 +190,43 @@ Future<int> seedPreset(AppDatabase db) async {
   return presetId;
 }
 
+Future<int> seedMultiMealPreset(AppDatabase db) async {
+  final id = await seedPreset(db);
+  final repo = MealPresetRepository(db, MealRepository(db));
+  final oat = (await repo.itemsFor(id)).single;
+  final milk = await db
+      .into(db.foodItems)
+      .insert(
+        FoodItemsCompanion.insert(
+          name: '测试牛奶',
+          category: '乳制品',
+          kcalPer100: 60,
+          proteinPer100: 3,
+          carbPer100: 5,
+          fatPer100: 3,
+        ),
+      );
+  await repo.addItem(
+    presetId: id,
+    foodId: oat.foodId,
+    grams: 150,
+    mealType: MealType.dinner,
+  );
+  await repo.addItem(
+    presetId: id,
+    foodId: milk,
+    grams: 200,
+    mealType: MealType.lunch,
+  );
+  await repo.addItem(
+    presetId: id,
+    foodId: milk,
+    grams: 50,
+    mealType: MealType.snack,
+  );
+  return id;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -207,6 +244,121 @@ void main() {
     expect(find.text('测试燕麦'), findsOneWidget);
     expect(find.text('380'), findsOneWidget);
     expect(await MealRepository(db).forDay(DateTime.now()), isEmpty);
+  });
+
+  for (final meal in MealType.values) {
+    testWidgets('multi-meal preset previews and logs only ${meal.name}', (
+      tester,
+    ) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final id = await seedMultiMealPreset(db);
+      final repo = MealPresetRepository(db, MealRepository(db));
+      final original = await repo.itemsFor(id);
+      await pumpPresetApp(
+        tester,
+        db: db,
+        initialLocation: '/log-meal?mealType=${meal.name}&fromMeal=1',
+      );
+      await tester.tap(find.text('测试套餐'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey('preset-meal-title-${meal.name}')),
+        findsOneWidget,
+      );
+      for (final other in MealType.values.where((m) => m != meal)) {
+        expect(
+          find.byKey(ValueKey('preset-meal-title-${other.name}')),
+          findsNothing,
+        );
+      }
+      expect(find.byType(LongPressDraggable<MealPresetItem>), findsNothing);
+      expect(find.byType(Dismissible), findsNothing);
+      expect(find.text('测试燕麦'), findsOneWidget);
+      expect(find.text('测试牛奶'), findsOneWidget);
+      expect(find.textContaining('250 g'), findsNWidgets(2));
+      expect(await repo.itemsFor(id), original);
+      final page = tester.element(find.byType(MealPresetDetailPage));
+      final l10n = AppLocalizations.of(page);
+      final apply = find.text(l10n.presetAddToMeal(meal.label(l10n)));
+      await tester.tap(apply);
+      await tester.pumpAndSettle();
+      final logged = await MealRepository(db).forDay(DateTime.now());
+      expect(logged, hasLength(2));
+      expect(
+        logged.every((e) => e.mealType == meal.name && e.grams == 250),
+        isTrue,
+      );
+      expect(await repo.itemsFor(id), original);
+    });
+  }
+
+  testWidgets('total entry keeps original multi-meal preview and application', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await seedMultiMealPreset(db);
+    await pumpPresetApp(
+      tester,
+      db: db,
+      initialLocation: '/log-meal?mealType=dinner',
+    );
+    await tester.tap(find.text('测试套餐'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preset-edit-original')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('preset-meal-title-breakfast')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('加入今天'));
+    await tester.pumpAndSettle();
+    final logged = await MealRepository(db).forDay(DateTime.now());
+    expect(
+      logged.map((e) => e.mealType).toSet(),
+      MealType.values.map((m) => m.name).toSet(),
+    );
+    expect(logged, hasLength(4));
+  });
+
+  testWidgets('editing original returns to refreshed merged preview', (
+    tester,
+  ) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final id = await seedMultiMealPreset(db);
+    final repo = MealPresetRepository(db, MealRepository(db));
+    await pumpPresetApp(
+      tester,
+      db: db,
+      initialLocation: '/meal-preset/$id?mealType=lunch',
+    );
+    await tester.tap(find.byKey(const ValueKey('preset-edit-original')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('preset-meal-title-breakfast')),
+      findsOneWidget,
+    );
+    final first = (await repo.itemsFor(id)).first;
+    await repo.updateItem(
+      presetId: id,
+      itemId: first.id,
+      grams: 200,
+      mealType: MealType.breakfast,
+    );
+    GoRouter.of(tester.element(find.byType(MealPresetDetailPage).last)).pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preset-edit-original')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('preset-meal-title-breakfast')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('preset-meal-title-lunch')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('350 g'), findsOneWidget);
+    expect(find.text('加入今天午餐'), findsOneWidget);
   });
 
   testWidgets('preset opened from one meal is logged entirely under it', (

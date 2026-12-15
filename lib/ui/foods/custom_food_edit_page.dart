@@ -462,8 +462,9 @@ class _CustomFoodEditPageState extends ConsumerState<CustomFoodEditPage> {
           ),
           if (!_caloriesOnly) ...[
             _numField(_protein, l10n.proteinG),
-            _numField(_carb, l10n.carbG),
             _numField(_fat, l10n.fatG),
+            _numField(_carb, l10n.carbG),
+            _numField(_sodium, l10n.sodiumMgOptional),
             const Divider(),
             TextButton(
               key: const ValueKey('optional-nutrition-toggle'),
@@ -489,7 +490,6 @@ class _CustomFoodEditPageState extends ConsumerState<CustomFoodEditPage> {
               _numField(_saturatedFat, l10n.saturatedFatGOptional),
               _numField(_sugar, l10n.sugarGOptional),
               _numField(_fiber, l10n.fiberGOptional),
-              _numField(_sodium, l10n.sodiumMgOptional),
               _numField(_calcium, l10n.calciumMgOptional),
               _numField(_alcohol, l10n.alcoholGOptional),
             ],
