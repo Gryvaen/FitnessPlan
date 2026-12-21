@@ -42,12 +42,12 @@
       : null;
     if (github) return { source: "GitHub", name: github.name, url: github.url };
     if (!tag) {
-      var fallbackName = "FitnessPlan-2.8.3-" + suffix;
+      var fallbackName = "FitnessPlan-2.8.4-" + suffix;
       var fallbackHost = suffix === "android-arm64-v8a.apk" ? "https://gitee.com" : "https://github.com";
       return {
         source: suffix === "android-arm64-v8a.apk" ? "Gitee" : "GitHub",
         name: fallbackName,
-        url: fallbackHost + "/Gryvaen/FitnessPlan/releases/download/v2.8.3/" + fallbackName
+        url: fallbackHost + "/Gryvaen/FitnessPlan/releases/download/v2.8.4/" + fallbackName
       };
     }
     var name = "FitnessPlan-" + versionOf(tag) + "-" + suffix;
@@ -71,7 +71,7 @@
       return;
     }
     if (!latestTag()) {
-      hint.textContent = "暂时查不到最新版本，从 " + asset.source + " 下载 v2.8.3";
+      hint.textContent = "暂时查不到最新版本，从 " + asset.source + " 下载 v2.8.4";
       return;
     }
     hint.textContent = "最新版本 " + latestTag() + "，从 " + asset.source + " 下载 " + asset.name;
