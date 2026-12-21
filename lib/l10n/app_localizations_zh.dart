@@ -736,6 +736,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exerciseCategoryOther => '其他';
 
   @override
+  String get exerciseCategoryComprehensive => '综合';
+
+  @override
   String get workoutPlans => '训练计划';
 
   @override

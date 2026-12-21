@@ -141,6 +141,16 @@
 - Android 上提醒由原生代码排期：每个提醒触发后自己排下一周，所以即使用户很久不打开应用，提醒也会继续；开机后会自动恢复。
 - 提醒中心右上角的齿轮（`reminders-settings`）打开「提醒设置」弹窗，版式和休息计时器的提醒设置一致：列出权限问题（通知、精确闹钟、锁屏全屏、后台限制、排程失败），可以逐项处理；没有问题时显示「提醒所需权限均已开启」。有问题时齿轮上显示警告色小点。页面上不显示状态行，也不显示已安排的提醒数量。
 
+## 训练计划分类
+
+训练计划没有单独的分类字段，分类由计划里动作的 `exercises.category` 推导（`WorkoutPlanSummary.matchesExerciseCategory`）：
+
+- 胸、背、肩、手臂、腿：计划里任一已知分类的动作属于该部位即匹配。
+- 核心、有氧、无氧（`kSoloPlanCategories`）：计划里全部已知分类的动作都属于该类型才匹配。所以「深蹲 + 平板支撑」只匹配腿，不匹配核心。
+- 匹配恰好一个分类时，计划归该部位；匹配两个及以上分类时，只归计划专用的「综合」（`kComprehensivePlanCategory` / `comprehensive`），今日选计划和记录页计划筛选都按这个展示分类。
+- 「综合」不进入动作库的 `kExerciseCategoryOrder`，动作新建、动作选择器和动作库筛选都没有这一项。
+- 解析不出任何分类的计划，今日选计划不展示；记录页「全部」仍列出。
+
 ## 休息计时器
 
 代码：`lib/ui/tools/rest_timer_page.dart`、`lib/ui/tools/rest_timer_notifications.dart`，原生部分见 [android-native.md](android-native.md)。

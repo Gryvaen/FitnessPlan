@@ -255,7 +255,11 @@ void main() {
       expect(_clearButton(searchKey), findsNothing);
 
       // Filtering by category never brings the keyboard up either.
-      await _pickCategory(tester, filterKey, '腿');
+      await tester.tap(find.byKey(const ValueKey(filterKey)));
+      await tester.pumpAndSettle();
+      expect(find.text('综合'), findsNothing);
+      await tester.tap(find.text('腿').last);
+      await tester.pumpAndSettle();
       expect(tester.widget<TextField>(search).focusNode!.hasFocus, isFalse);
       expect(_row('深蹲'), findsOneWidget);
       expect(_row('杠铃卧推'), findsNothing);
@@ -504,6 +508,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey(filterKey)));
     await tester.pumpAndSettle();
     expect(find.text('其他'), findsNothing);
+    expect(find.text('综合'), findsOneWidget);
     await tester.tap(find.text('腿').last);
     await tester.pumpAndSettle();
     expect(_pillLabel(filterKey, '腿'), findsOneWidget);
@@ -580,6 +585,53 @@ void main() {
     expect(row('核心单练'), findsOneWidget);
     expect(row('腿加核心'), findsNothing);
     expect(row('上肢'), findsNothing);
+
+    final pull = await _db
+        .into(_db.exercises)
+        .insertReturning(
+          ExercisesCompanion.insert(
+            name: '杠铃划船',
+            unit: 'reps',
+            category: const Value('back'),
+          ),
+        );
+    final mixedPlanId = await _db
+        .into(_db.workoutPlans)
+        .insert(
+          WorkoutPlansCompanion.insert(name: '推拉', createdAt: DateTime.now()),
+        );
+    await _db
+        .into(_db.workoutPlanItems)
+        .insert(
+          WorkoutPlanItemsCompanion.insert(
+            planId: mixedPlanId,
+            exerciseId: bench.id,
+            exerciseName: bench.name,
+            targetSets: 3,
+            targetReps: 12,
+          ),
+        );
+    await _db
+        .into(_db.workoutPlanItems)
+        .insert(
+          WorkoutPlanItemsCompanion.insert(
+            planId: mixedPlanId,
+            exerciseId: pull.id,
+            exerciseName: pull.name,
+            targetSets: 3,
+            targetReps: 10,
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    await _pickCategory(tester, filterKey, '胸');
+    expect(row('上肢'), findsOneWidget);
+    expect(row('推拉'), findsNothing);
+    await _pickCategory(tester, filterKey, '综合');
+    expect(row('推拉'), findsOneWidget);
+    expect(row('上肢'), findsNothing);
+    expect(row('腿部'), findsNothing);
+    expect(row('腿加核心'), findsNothing);
 
     // Back to 全部 while unfocused folds the box; open it again to type.
     await _pickCategory(tester, filterKey, '全部');

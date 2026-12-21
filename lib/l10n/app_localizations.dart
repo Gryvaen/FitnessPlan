@@ -1496,6 +1496,12 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get exerciseCategoryOther;
 
+  /// No description provided for @exerciseCategoryComprehensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get exerciseCategoryComprehensive;
+
   /// No description provided for @workoutPlans.
   ///
   /// In en, this message translates to:

@@ -1464,7 +1464,8 @@ class _InkDoneToggle extends StatelessWidget {
 
 /// Plan list from today's workout "+". Plans sit under the library categories
 /// of their exercises (same section headers as the exercise picker). A plan
-/// with no resolvable category is omitted here; the plan list still shows it.
+/// that matches more than one category sits under 综合. A plan with no
+/// resolvable category is omitted here; the plan list still shows it.
 class _TodayPlanPickerSheet extends ConsumerWidget {
   const _TodayPlanPickerSheet({required this.plans});
 
@@ -1481,20 +1482,18 @@ class _TodayPlanPickerSheet extends ConsumerWidget {
     };
     final byCategory = <String, List<WorkoutPlanSummary>>{};
     for (final plan in plans) {
-      final categories = <String>{
-        for (final item in plan.items)
-          if (categoryById[item.exerciseId] case final String category)
-            if (plan.matchesExerciseCategory(category, categoryById)) category,
-      };
-      for (final category in categories) {
-        byCategory.putIfAbsent(category, () => []).add(plan);
-      }
+      final category = plan.planDisplayCategory(categoryById);
+      if (category == null) continue;
+      byCategory.putIfAbsent(category, () => []).add(plan);
     }
     final orderedCategories = [
       for (final category in kExerciseCategoryOrder)
         if (byCategory[category]?.isNotEmpty ?? false) category,
+      if (byCategory[kComprehensivePlanCategory]?.isNotEmpty ?? false)
+        kComprehensivePlanCategory,
       for (final category in byCategory.keys)
         if (!kExerciseCategoryOrder.contains(category) &&
+            category != kComprehensivePlanCategory &&
             byCategory[category]!.isNotEmpty)
           category,
     ];

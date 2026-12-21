@@ -259,6 +259,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
     BuildContext buttonContext, {
     required String? current,
     required void Function(String? category) apply,
+    required List<String> categories,
   }) async {
     final button = buttonContext.findRenderObject()! as RenderBox;
     final overlay =
@@ -280,7 +281,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
       context: buttonContext,
       position: position,
       items: [
-        for (final c in <String?>[null, ...kExerciseCategoryOrder])
+        for (final c in <String?>[null, ...categories])
           PopupMenuItem(
             value: c ?? '',
             child: Row(
@@ -327,6 +328,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
     /// Called with the picked category and whether the box was focused when
     /// the menu opened.
     required void Function(String? category, bool hadFocus) applyCategory,
+    required List<String> categories,
   }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -367,6 +369,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
                       buttonContext,
                       current: category,
                       apply: (picked) => applyCategory(picked, hadFocus),
+                      categories: categories,
                     );
                   },
                   child: Padding(
@@ -788,6 +791,10 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
                         },
                         categoryKey: const ValueKey('plan-category-filter'),
                         category: _planCategory,
+                        categories: const [
+                          ...kExerciseCategoryOrder,
+                          kComprehensivePlanCategory,
+                        ],
                         applyCategory: (category, hadFocus) {
                           _planCategory = category;
                           if (!hadFocus &&
@@ -843,7 +850,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
                           if (!nameOk) return false;
                           final category = _planCategory;
                           if (category == null) return true;
-                          return plan.matchesExerciseCategory(
+                          return plan.matchesPlanCategory(
                             category,
                             categoryById,
                           );
@@ -1123,6 +1130,7 @@ class _TrainRecordsTabState extends ConsumerState<TrainRecordsTab> {
                         },
                         categoryKey: const ValueKey('exercise-category-filter'),
                         category: _category,
+                        categories: kExerciseCategoryOrder,
                         applyCategory: (category, hadFocus) {
                           _category = category;
                           if (!hadFocus && category == null && _query.isEmpty) {

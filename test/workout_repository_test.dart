@@ -2159,5 +2159,70 @@ void main() {
     expect(pureCore.matchesExerciseCategory('legs', byId), isFalse);
     expect(mixed.matchesExerciseCategory('core', byId), isFalse);
     expect(mixed.matchesExerciseCategory('legs', byId), isTrue);
+    expect(solo.planDisplayCategory(byId), 'core');
+    expect(pureCore.planDisplayCategory(byId), 'core');
+    expect(mixed.planDisplayCategory(byId), 'legs');
+    expect(mixed.matchesPlanCategory('legs', byId), isTrue);
+    expect(mixed.matchesPlanCategory('core', byId), isFalse);
+    expect(
+      mixed.matchesPlanCategory(kComprehensivePlanCategory, byId),
+      isFalse,
+    );
+  });
+
+  test('plans that match more than one category display as comprehensive', () {
+    final chestOnly = WorkoutPlanSummary(
+      plan: WorkoutPlan(id: 1, name: '胸', createdAt: DateTime(2026)),
+      items: [
+        WorkoutPlanItem(
+          id: 1,
+          planId: 1,
+          exerciseId: 30,
+          exerciseName: '杠铃卧推',
+          targetSets: 3,
+          targetReps: 12,
+          sortOrder: 0,
+        ),
+      ],
+    );
+    final pushPull = WorkoutPlanSummary(
+      plan: WorkoutPlan(id: 2, name: '推拉', createdAt: DateTime(2026)),
+      items: [
+        WorkoutPlanItem(
+          id: 2,
+          planId: 2,
+          exerciseId: 30,
+          exerciseName: '杠铃卧推',
+          targetSets: 3,
+          targetReps: 12,
+          sortOrder: 0,
+        ),
+        WorkoutPlanItem(
+          id: 3,
+          planId: 2,
+          exerciseId: 31,
+          exerciseName: '杠铃划船',
+          targetSets: 3,
+          targetReps: 10,
+          sortOrder: 1,
+        ),
+      ],
+    );
+    const byId = {30: 'chest', 31: 'back'};
+
+    expect(chestOnly.planDisplayCategory(byId), 'chest');
+    expect(chestOnly.matchesPlanCategory('chest', byId), isTrue);
+    expect(
+      chestOnly.matchesPlanCategory(kComprehensivePlanCategory, byId),
+      isFalse,
+    );
+    expect(pushPull.matchingExerciseCategories(byId), {'chest', 'back'});
+    expect(pushPull.planDisplayCategory(byId), kComprehensivePlanCategory);
+    expect(
+      pushPull.matchesPlanCategory(kComprehensivePlanCategory, byId),
+      isTrue,
+    );
+    expect(pushPull.matchesPlanCategory('chest', byId), isFalse);
+    expect(pushPull.matchesPlanCategory('back', byId), isFalse);
   });
 }

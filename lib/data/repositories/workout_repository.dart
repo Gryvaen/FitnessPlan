@@ -205,10 +205,43 @@ class WorkoutPlanSummary {
     }
     return known.contains(category);
   }
+
+  /// Exercise categories this plan currently matches under [matchesExerciseCategory].
+  Set<String> matchingExerciseCategories(
+    Map<int, String> categoryByExerciseId,
+  ) {
+    return {
+      for (final item in items)
+        if (categoryByExerciseId[item.exerciseId] case final String category)
+          if (matchesExerciseCategory(category, categoryByExerciseId)) category,
+    };
+  }
+
+  /// Category used to group and filter this plan.
+  ///
+  /// Returns null when no category can be resolved. A plan that matches more
+  /// than one exercise category is shown as [kComprehensivePlanCategory].
+  String? planDisplayCategory(Map<int, String> categoryByExerciseId) {
+    final matched = matchingExerciseCategories(categoryByExerciseId);
+    if (matched.isEmpty) return null;
+    if (matched.length == 1) return matched.single;
+    return kComprehensivePlanCategory;
+  }
+
+  /// Whether this plan belongs under [category] in plan lists and filters.
+  bool matchesPlanCategory(
+    String category,
+    Map<int, String> categoryByExerciseId,
+  ) {
+    return planDisplayCategory(categoryByExerciseId) == category;
+  }
 }
 
 /// Core, cardio, and anaerobic match only when the whole plan is that type.
 const kSoloPlanCategories = {'cardio', 'anaerobic', 'core'};
+
+/// Plan-only category for plans that match more than one exercise category.
+const kComprehensivePlanCategory = 'comprehensive';
 
 class CopyDayWorkoutResult {
   const CopyDayWorkoutResult({

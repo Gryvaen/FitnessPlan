@@ -263,6 +263,7 @@ extension ExerciseCategoryL10n on String {
       'cardio' => l10n.exerciseCategoryCardio,
       'anaerobic' => l10n.exerciseCategoryAnaerobic,
       'core' => l10n.exerciseCategoryCore,
+      'comprehensive' => l10n.exerciseCategoryComprehensive,
       // Legacy keys before v12 migration.
       'shoulders_arms' => l10n.exerciseCategoryArms,
       'core_timed' => l10n.exerciseCategoryCore,

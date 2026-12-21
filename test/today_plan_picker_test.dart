@@ -130,6 +130,96 @@ void main() {
     expect(legs, lessThan(lower));
   });
 
+  testWidgets('today workout plus puts multi-category plans under 综合', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final bench = await (_db.select(
+      _db.exercises,
+    )..where((t) => t.name.equals('杠铃卧推'))).getSingle();
+    final row = await _db
+        .into(_db.exercises)
+        .insertReturning(
+          ExercisesCompanion.insert(
+            name: '杠铃划船',
+            unit: 'reps',
+            category: const Value('back'),
+          ),
+        );
+    final mixedId = await _db
+        .into(_db.workoutPlans)
+        .insert(
+          WorkoutPlansCompanion.insert(name: '推拉', createdAt: DateTime.now()),
+        );
+    await _db
+        .into(_db.workoutPlanItems)
+        .insert(
+          WorkoutPlanItemsCompanion.insert(
+            planId: mixedId,
+            exerciseId: bench.id,
+            exerciseName: bench.name,
+            targetSets: 3,
+            targetReps: 12,
+          ),
+        );
+    await _db
+        .into(_db.workoutPlanItems)
+        .insert(
+          WorkoutPlanItemsCompanion.insert(
+            planId: mixedId,
+            exerciseId: row.id,
+            exerciseName: row.name,
+            targetSets: 3,
+            targetReps: 10,
+          ),
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: _container,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('zh'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TodayWorkoutCard(
+              day: CalendarDay.todayLocal(),
+              sectionPrefix: '今日',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('添加今日训练'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('推拉'), findsOneWidget);
+    expect(find.text('背'), findsNothing);
+    expect(find.text('综合'), findsOneWidget);
+
+    final chest = tester.getTopLeft(find.text('胸')).dy;
+    final upper = tester.getTopLeft(find.text('上肢')).dy;
+    final legs = tester.getTopLeft(find.text('腿')).dy;
+    final lower = tester.getTopLeft(find.text('腿部')).dy;
+    final mixedHeader = tester.getTopLeft(find.text('综合')).dy;
+    final mixedPlan = tester.getTopLeft(find.text('推拉')).dy;
+    expect(chest, lessThan(upper));
+    expect(upper, lessThan(legs));
+    expect(legs, lessThan(lower));
+    expect(lower, lessThan(mixedHeader));
+    expect(mixedHeader, lessThan(mixedPlan));
+  });
+
   testWidgets('dragging a planned exercise out of its plan files it under 其他', (
     tester,
   ) async {

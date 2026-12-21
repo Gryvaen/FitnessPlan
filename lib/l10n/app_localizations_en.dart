@@ -741,6 +741,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseCategoryOther => 'Other';
 
   @override
+  String get exerciseCategoryComprehensive => 'Mixed';
+
+  @override
   String get workoutPlans => 'Workout plans';
 
   @override

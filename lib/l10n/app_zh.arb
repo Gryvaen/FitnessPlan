@@ -261,6 +261,7 @@
   "exerciseCategoryShouldersArms": "肩臂",
   "exerciseCategoryCustom": "自定义",
   "exerciseCategoryOther": "其他",
+  "exerciseCategoryComprehensive": "综合",
   "workoutPlans": "训练计划",
   "emptyPlans": "还没有计划，点加号新建",
   "noMatchingPlans": "没有匹配的计划",
