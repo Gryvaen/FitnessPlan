@@ -43,6 +43,8 @@ class LogMealPage extends ConsumerStatefulWidget {
   ConsumerState<LogMealPage> createState() => _LogMealPageState();
 }
 
+enum _BrowseCategory { presets, favorites, recent }
+
 class _LogMealPageState extends ConsumerState<LogMealPage> {
   FoodItem? _selected;
   MealType _mealType = MealType.lunch;
@@ -62,6 +64,7 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
   /// The search box rests as its icon (same as 食材); tapping it slides the
   /// box open without focusing it. It stays open while there is a keyword.
   bool _searchOpen = false;
+  _BrowseCategory _browseCategory = _BrowseCategory.recent;
 
   bool get _hasQuery => _query.isNotEmpty;
 
@@ -484,6 +487,35 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
     );
   }
 
+  Widget _categoryButton(_BrowseCategory category) {
+    final l10n = context.l10n;
+    final (label, glyph) = switch (category) {
+      _BrowseCategory.presets => (l10n.mealPresets, InkGlyph.restaurant),
+      _BrowseCategory.favorites => (l10n.favorites, InkGlyph.starOutline),
+      _BrowseCategory.recent => (l10n.recentlyEaten, InkGlyph.history),
+    };
+    final selected = _browseCategory == category;
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      child: IconButton(
+        key: ValueKey('log-meal-category-${category.name}'),
+        tooltip: label,
+        style: IconButton.styleFrom(
+          fixedSize: const Size(48, 48),
+          backgroundColor: selected ? colors.secondaryContainer : null,
+        ),
+        icon: InkIcon(
+          glyph,
+          color: selected
+              ? colors.onSecondaryContainer
+              : foodUtilityIconColor(context),
+        ),
+        onPressed: () => setState(() => _browseCategory = category),
+      ),
+    );
+  }
+
   Widget _browseList() {
     final theme = Theme.of(context);
     final l10n = context.l10n;
@@ -491,13 +523,7 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
     final sections = <Widget>[];
 
     presetsAsync.whenData((presets) {
-      if (presets.isEmpty) return;
-      sections.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Text(l10n.mealPresets, style: theme.textTheme.sectionTitle),
-        ),
-      );
+      if (_browseCategory != _BrowseCategory.presets) return;
       for (final p in presets) {
         sections.add(
           _swipeDelete(
@@ -523,13 +549,7 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
       }
     });
 
-    if (_favorites.isNotEmpty) {
-      sections.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Text(l10n.favorites, style: theme.textTheme.sectionTitle),
-        ),
-      );
+    if (_browseCategory == _BrowseCategory.favorites) {
       // 和食材页「最近」一致：按名字颜色排 红 → 蓝 → 黄，同色保持原顺序。
       for (final f in sortFoodsByDominantMacro(_favorites)) {
         sections.add(
@@ -548,13 +568,7 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
         );
       }
     }
-    if (_recent.isNotEmpty) {
-      sections.add(
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(l10n.recentlyEaten, style: theme.textTheme.sectionTitle),
-        ),
-      );
+    if (_browseCategory == _BrowseCategory.recent) {
       for (final f in sortFoodsByDominantMacro(_recent)) {
         sections.add(
           _swipeDelete(
@@ -572,8 +586,16 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
         );
       }
     }
+    if (_browseCategory == _BrowseCategory.presets && presetsAsync.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (sections.isEmpty) {
-      return Center(child: Text(l10n.searchToLog, style: theme.textTheme.meta));
+      final message = switch (_browseCategory) {
+        _BrowseCategory.presets => l10n.noPresets,
+        _BrowseCategory.favorites => l10n.noFavorites,
+        _BrowseCategory.recent => l10n.noRecentFoods,
+      };
+      return Center(child: Text(message, style: theme.textTheme.meta));
     }
     return ListView(children: sections);
   }
@@ -754,36 +776,62 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
                         _searchFocus.unfocus();
                         _foldIdleSearch();
                       },
-                      child: ExpandingSearch(
-                        expanded: _searchOpen || _hasQuery,
-                        openKey: const ValueKey('log-meal-search-open'),
-                        tooltip: l10n.searchFood,
-                        onExpand: () => setState(() => _searchOpen = true),
-                        child: UnfocusOnKeyboardHide(
-                          focusNode: _searchFocus,
-                          child: TextField(
-                            key: const ValueKey('log-meal-search'),
-                            controller: _searchController,
-                            focusNode: _searchFocus,
-                            decoration: InputDecoration(
-                              hintText: l10n.searchFood,
-                              prefixIcon: InkIcon(
-                                InkGlyph.search,
-                                color: foodUtilityIconColor(context),
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [
+                          ExcludeSemantics(
+                            excluding: _searchOpen || _hasQuery,
+                            child: ExcludeFocus(
+                              excluding: _searchOpen || _hasQuery,
+                              child: IgnorePointer(
+                                ignoring: _searchOpen || _hasQuery,
+                                child: Row(
+                                  children: [
+                                    const SizedBox(
+                                      width: ExpandingSearch.collapsedWidth,
+                                    ),
+                                    for (final category
+                                        in _BrowseCategory.values)
+                                      _categoryButton(category),
+                                  ],
+                                ),
                               ),
-                              suffixIcon: _hasQuery
-                                  ? IconButton(
-                                      icon: InkIcon(
-                                        InkGlyph.close,
-                                        color: foodUtilityIconColor(context),
-                                      ),
-                                      onPressed: _clearSearch,
-                                    )
-                                  : null,
                             ),
-                            onChanged: _search,
                           ),
-                        ),
+                          ExpandingSearch(
+                            expanded: _searchOpen || _hasQuery,
+                            openKey: const ValueKey('log-meal-search-open'),
+                            tooltip: l10n.searchFood,
+                            onExpand: () => setState(() => _searchOpen = true),
+                            child: UnfocusOnKeyboardHide(
+                              focusNode: _searchFocus,
+                              child: TextField(
+                                key: const ValueKey('log-meal-search'),
+                                controller: _searchController,
+                                focusNode: _searchFocus,
+                                decoration: InputDecoration(
+                                  hintText: l10n.searchFood,
+                                  prefixIcon: InkIcon(
+                                    InkGlyph.search,
+                                    color: foodUtilityIconColor(context),
+                                  ),
+                                  suffixIcon: _hasQuery
+                                      ? IconButton(
+                                          icon: InkIcon(
+                                            InkGlyph.close,
+                                            color: foodUtilityIconColor(
+                                              context,
+                                            ),
+                                          ),
+                                          onPressed: _clearSearch,
+                                        )
+                                      : null,
+                                ),
+                                onChanged: _search,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

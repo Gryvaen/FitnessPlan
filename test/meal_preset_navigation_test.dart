@@ -237,6 +237,8 @@ void main() {
     addTearDown(db.close);
     await seedPreset(db);
     await pumpPresetApp(tester, db: db, initialLocation: '/log-meal');
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-presets')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('测试套餐'));
     await tester.pumpAndSettle();
     expect(find.byType(MealPresetDetailPage), findsOneWidget);
@@ -260,6 +262,8 @@ void main() {
         db: db,
         initialLocation: '/log-meal?mealType=${meal.name}&fromMeal=1',
       );
+      await tester.tap(find.byKey(const ValueKey('log-meal-category-presets')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('测试套餐'));
       await tester.pumpAndSettle();
       expect(
@@ -304,6 +308,8 @@ void main() {
       db: db,
       initialLocation: '/log-meal?mealType=dinner',
     );
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-presets')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('测试套餐'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('preset-edit-original')), findsNothing);
@@ -372,6 +378,8 @@ void main() {
       db: db,
       initialLocation: '/log-meal?mealType=dinner&fromMeal=1',
     );
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-presets')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('测试套餐'));
     await tester.pumpAndSettle();
     expect(find.text('加入今天'), findsNothing);
@@ -449,6 +457,8 @@ void main() {
       db: db,
       initialLocation: '/log-meal?mealType=dinner',
     );
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-presets')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('测试套餐'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('加入今天'));

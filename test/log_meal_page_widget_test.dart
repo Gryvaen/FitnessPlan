@@ -93,7 +93,7 @@ void main() {
     final recent = find.byKey(ValueKey('recent-$foodId'));
     final favorite = find.byKey(ValueKey('fav-$foodId'));
     expect(recent, findsOneWidget);
-    expect(favorite, findsOneWidget);
+    expect(favorite, findsNothing);
     await tester.tap(find.descendant(of: recent, matching: find.text('测试鸡胸肉')));
     await tester.pumpAndSettle();
 
@@ -101,6 +101,8 @@ void main() {
     expect(find.text('更改'), findsNothing);
 
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-favorites')));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(of: favorite, matching: find.text('测试鸡胸肉')),
@@ -110,6 +112,8 @@ void main() {
     expect(find.text('克数'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-recent')));
     await tester.pumpAndSettle();
     final foodTile = find.ancestor(
       of: find.descendant(of: recent, matching: find.text('测试鸡胸肉')),
@@ -131,6 +135,8 @@ void main() {
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-favorites')));
+    await tester.pumpAndSettle();
     await tester.drag(favorite, const Offset(-400, 0));
     await tester.pumpAndSettle();
     expect(find.text('确定取消收藏「测试鸡胸肉」？'), findsOneWidget);
@@ -228,6 +234,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final prefix in ['fav', 'recent']) {
+      await tester.tap(
+        find.byKey(
+          ValueKey(
+            'log-meal-category-${prefix == 'fav' ? 'favorites' : 'recent'}',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
       final ys = [
         for (final id in ids)
           tester.getTopLeft(find.byKey(ValueKey('$prefix-$id'))).dy,
@@ -236,10 +250,57 @@ void main() {
     }
   });
 
+  testWidgets('category icons switch exclusive lists and show empty states', (
+    tester,
+  ) async {
+    await _openLogMeal(tester);
+    expect(find.byKey(const ValueKey('recent-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fav-1')), findsNothing);
+    final search = find.byKey(const ValueKey('log-meal-search-open'));
+    double previousX = tester.getCenter(search).dx;
+    for (final category in ['presets', 'favorites', 'recent']) {
+      final button = find.byKey(ValueKey('log-meal-category-$category'));
+      expect(tester.getCenter(button).dx, greaterThan(previousX));
+      previousX = tester.getCenter(button).dx;
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('fav-1')),
+        category == 'favorites' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('recent-1')),
+        category == 'recent' ? findsOneWidget : findsNothing,
+      );
+      if (category == 'presets') expect(find.text('还没有常用套餐'), findsOneWidget);
+    }
+    // Removing the last entry leaves the selected category visible and empty.
+    await tester.drag(
+      find.byKey(const ValueKey('recent-1')),
+      const Offset(-400, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除').last);
+    await tester.pumpAndSettle();
+    expect(find.text('还没有最近记录的食物'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-favorites')));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey('fav-1')),
+      const Offset(-400, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除').last);
+    await tester.pumpAndSettle();
+    expect(find.text('暂无收藏'), findsOneWidget);
+  });
+
   testWidgets('search rests as an icon, opens on tap and clear folds it', (
     tester,
   ) async {
     await _openLogMeal(tester);
+    await tester.tap(find.byKey(const ValueKey('log-meal-category-favorites')));
+    await tester.pumpAndSettle();
     final open = find.byKey(const ValueKey('log-meal-search-open'));
     final search = find.byKey(const ValueKey('log-meal-search'));
     bool focused() => tester.widget<TextField>(search).focusNode!.hasFocus;
@@ -250,6 +311,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(open, findsNothing);
     expect(focused(), isFalse);
+    final categories = find.byKey(
+      const ValueKey('log-meal-category-favorites'),
+    );
+    expect(
+      tester
+          .widget<IgnorePointer>(
+            find
+                .ancestor(of: categories, matching: find.byType(IgnorePointer))
+                .first,
+          )
+          .ignoring,
+      isTrue,
+    );
 
     await tester.tap(search);
     await tester.pumpAndSettle();
@@ -263,7 +337,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(open, findsOneWidget);
     expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+    expect(find.byKey(const ValueKey('fav-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('recent-1')), findsNothing);
   });
+
+  for (final theme in [AppThemeId.fresh, AppThemeId.graphite]) {
+    testWidgets('search covers category icons on narrow screens in $theme', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _openLogMeal(tester, theme: theme);
+      final recent = find.byKey(const ValueKey('log-meal-category-recent'));
+      final search = find.byKey(const ValueKey('log-meal-search'));
+      final open = find.byKey(const ValueKey('log-meal-search-open'));
+      final recentRect = tester.getRect(recent);
+      expect(recentRect.right, lessThanOrEqualTo(320));
+      expect(find.byTooltip('常用套餐'), findsOneWidget);
+      expect(find.byTooltip('收藏'), findsOneWidget);
+      expect(find.byTooltip('最近吃过'), findsOneWidget);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(search).contains(recentRect.center), isTrue);
+      await tester.tapAt(recentRect.center);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(search).focusNode!.hasFocus, isTrue);
+      expect(find.byKey(const ValueKey('recent-1')), findsOneWidget);
+      await tester.tap(find.byType(AppBar));
+      await tester.pumpAndSettle();
+      expect(open, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('grams editor shows nutrition result with macro columns', (
     tester,
@@ -292,7 +398,10 @@ void main() {
 
 /// Opens 记一笔 over a home page with one food (id 1) that is both recent
 /// (last logged 120 g) and a favorite. Returns the food id.
-Future<int> _openLogMeal(WidgetTester tester) async {
+Future<int> _openLogMeal(
+  WidgetTester tester, {
+  AppThemeId theme = AppThemeId.fresh,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -337,7 +446,7 @@ Future<int> _openLogMeal(WidgetTester tester) async {
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        theme: AppTheme.ofId(AppThemeId.fresh),
+        theme: AppTheme.ofId(theme),
         locale: const Locale('zh'),
         localizationsDelegates: const [
           AppLocalizations.delegate,
