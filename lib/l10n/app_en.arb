@@ -2166,8 +2166,6 @@
   "@eatenOfTarget": {"placeholders": {"eaten": {"type": "String"}, "target": {"type": "String"}}},
   "waterAddMl": "Add {ml} ml water",
   "@waterAddMl": {"placeholders": {"ml": {"type": "int"}}},
-  "waterUndoMl": "Undo {ml} ml water",
-  "@waterUndoMl": {"placeholders": {"ml": {"type": "int"}}},
   "waterCupPortion": "A cup",
   "waterBottlePortion": "A bottle",
   "mealsSummary": "{count} items · {kcal} kcal",

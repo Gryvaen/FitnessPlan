@@ -47,7 +47,7 @@ void main() {
     final soda = await (db.select(
       db.foodItems,
     )..where((f) => f.name.equals('可乐'))).getSingleOrNull();
-    if (soda != null) expect(soda.waterMlPer100, 0);
+    if (soda != null) expect(soda.waterMlPer100, 100);
   });
 
   test('empty search returns []; keyword search works', () async {

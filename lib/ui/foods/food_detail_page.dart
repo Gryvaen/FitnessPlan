@@ -14,7 +14,6 @@ import '../theme/macro_color.dart';
 import '../widgets/form_options.dart';
 import '../widgets/macro_row.dart';
 import '../widgets/search_field_focus.dart';
-import '../widgets/water_portion_chips.dart';
 
 class FoodDetailPage extends ConsumerStatefulWidget {
   const FoodDetailPage({
@@ -452,13 +451,6 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
             unit: food.quantityUnit,
             onStep: _stepGrams,
           ),
-          if (food.countsAsWater) ...[
-            const SizedBox(height: AppSpacing.compact),
-            WaterPortionChips(
-              selectedMl: _grams,
-              onSelected: (ml) => setState(() => _grams = ml),
-            ),
-          ],
           const SizedBox(height: AppSpacing.section),
           Text(l10n.nutritionResult, style: theme.textTheme.sectionTitle),
           const SizedBox(height: 4),

@@ -1029,9 +1029,7 @@ class _WaterCup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final waterMl = ref.watch(waterMlProvider).value ?? 0;
-    final tapMl = ref.watch(waterTapMlProvider).value ?? 0;
     final waterGoal = ref.watch(waterGoalProvider);
-    final canUndo = canAdd && tapMl > 0;
     return WaterCupControl(
       progress: waterGoal <= 0 ? 0 : waterMl / waterGoal,
       height: 92,
@@ -1039,11 +1037,7 @@ class _WaterCup extends ConsumerWidget {
       onAdd: canAdd
           ? () => ref.read(waterRepositoryProvider).addMl(day, kWaterServingMl)
           : null,
-      onUndo: canUndo
-          ? () => ref.read(waterRepositoryProvider).addMl(day, -kWaterServingMl)
-          : null,
       addLabel: l10n.waterAddMl(kWaterServingMl),
-      undoLabel: l10n.waterUndoMl(kWaterServingMl),
     );
   }
 }

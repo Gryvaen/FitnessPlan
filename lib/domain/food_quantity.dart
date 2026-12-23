@@ -9,10 +9,10 @@ const kWaterCupPortionMl = 250.0;
 /// Quick portion: one bottle of water.
 const kWaterBottlePortionMl = 500.0;
 
-/// Water foods (`waterMlPer100 > 0`) are logged in millilitres.
+/// Foods in the 饮料 category are logged in millilitres.
 /// Internal amount stays in the existing grams field at 1 ml = 1 g.
 extension FoodQuantity on FoodItem {
-  bool get countsAsWater => waterMlPer100 > 0;
+  bool get countsAsWater => category == '饮料';
   String get quantityUnit => countsAsWater ? 'ml' : 'g';
 
   /// Last logged amount, or 250 ml for a first water log / 100 g otherwise.
@@ -32,6 +32,6 @@ double mealWaterMl({
   required double grams,
   bool caloriesOnly = false,
 }) {
-  if (caloriesOnly || food.waterMlPer100 <= 0) return 0;
-  return grams * food.waterMlPer100 / 100;
+  if (caloriesOnly || !food.countsAsWater) return 0;
+  return grams;
 }

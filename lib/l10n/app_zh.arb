@@ -2138,7 +2138,6 @@
   "eatenWord": "已摄入",
   "eatenOfTarget": "已摄入 {eaten} / 目标 {target}",
   "waterAddMl": "加水 {ml} ml",
-  "waterUndoMl": "撤回 {ml} ml",
   "waterCupPortion": "一杯",
   "waterBottlePortion": "一瓶",
   "mealsSummary": "{count} 条 · {kcal} kcal",

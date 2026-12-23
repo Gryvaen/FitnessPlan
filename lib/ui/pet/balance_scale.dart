@@ -123,6 +123,10 @@ const _entryOffset = 0.15;
 /// 竖滑跟手时允许略超结算最大倾角，松手再弹回 [tiltRadians]。
 const _dragTiltLimit = kBalanceMaxTiltRadians * 1.2;
 
+/// Keep the beam within its visual envelope, including spring overshoot.
+const _motionTiltLimit = kBalanceMaxTiltRadians + _entryOffset;
+const _maxAngularVelocity = 1.0;
+
 /// 滑过天秤高度的这一比例 ≈ [_entryOffset] 弧度。
 const _dragHeightForEntry = 0.20;
 
@@ -139,7 +143,7 @@ class _BalanceScaleState extends State<BalanceScale>
     with TickerProviderStateMixin {
   late final AnimationController _angle = AnimationController.unbounded(
     vsync: this,
-  );
+  )..addListener(_enforceAngleBounds);
   late final AnimationController _sway = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 6),
@@ -147,6 +151,14 @@ class _BalanceScaleState extends State<BalanceScale>
 
   Timer? _entryTimer;
   bool _entered = false;
+  bool _correctingBounds = false;
+
+  double get _targetTilt => widget.tiltRadians.isFinite
+      ? widget.tiltRadians.clamp(
+          -kBalanceMaxTiltRadians,
+          kBalanceMaxTiltRadians,
+        )
+      : 0;
 
   /// −1 左半下拉使角度更负；+1 右半下拉使角度更正；0 未在拖。
   int _dragSide = 0;
@@ -163,12 +175,16 @@ class _BalanceScaleState extends State<BalanceScale>
     if (!_entered) {
       _entered = true;
       _enter();
+    } else if (_reduceMotion) {
+      _entryTimer?.cancel();
+      _dragSide = 0;
+      _angle.value = _targetTilt;
     }
   }
 
   /// 首次出现：横梁先偏向轻的一侧，转场结束后松手，来回摆几次落定。
   void _enter() {
-    final target = widget.tiltRadians;
+    final target = _targetTilt;
     if (_reduceMotion) {
       _angle.value = target;
     } else if (!widget.sway) {
@@ -189,23 +205,49 @@ class _BalanceScaleState extends State<BalanceScale>
     if (old.tiltRadians != widget.tiltRadians) {
       _entryTimer?.cancel();
       if (_reduceMotion) {
-        _angle.value = widget.tiltRadians;
-      } else {
-        _springTo(widget.tiltRadians, widget.sway ? _liveSpring : _calmSpring);
+        _dragSide = 0;
+        _angle.value = _targetTilt;
+      } else if (_dragSide == 0) {
+        _springTo(_targetTilt, widget.sway ? _liveSpring : _calmSpring);
       }
     }
     if (old.sway != widget.sway) _syncSway();
   }
 
-  void _springTo(double target, SpringDescription spring, {double? velocity}) {
-    if (identical(spring, _liveSpring)) widget.onSwing?.call();
+  /// Stop at a physical boundary and release inward from rest. Correct the
+  /// controller itself so re-grabbing and pan motion never inherit overshoot.
+  void _enforceAngleBounds() {
+    if (_correctingBounds || _angle.value.abs() <= _motionTiltLimit) return;
+    _correctingBounds = true;
+    try {
+      _angle.stop();
+      _angle.value = _angle.value.clamp(-_motionTiltLimit, _motionTiltLimit);
+      if (_dragSide == 0 && !_reduceMotion) {
+        _springTo(
+          _targetTilt,
+          widget.sway ? _liveSpring : _calmSpring,
+          velocity: 0,
+          notifySwing: false,
+        );
+      }
+    } finally {
+      _correctingBounds = false;
+    }
+  }
+
+  void _springTo(
+    double target,
+    SpringDescription spring, {
+    double? velocity,
+    bool notifySwing = true,
+  }) {
+    final requestedVelocity = velocity ?? _angle.velocity;
+    final safeVelocity = requestedVelocity.isFinite
+        ? requestedVelocity.clamp(-_maxAngularVelocity, _maxAngularVelocity)
+        : 0.0;
+    if (notifySwing && identical(spring, _liveSpring)) widget.onSwing?.call();
     _angle.animateWith(
-      SpringSimulation(
-        spring,
-        _angle.value,
-        target,
-        velocity ?? _angle.velocity,
-      ),
+      SpringSimulation(spring, _angle.value, target, safeVelocity),
     );
   }
 
@@ -213,7 +255,7 @@ class _BalanceScaleState extends State<BalanceScale>
   /// 入场定时尚未到点时取消它；正在摆也能再拨一次。
   void _pluck() {
     _entryTimer?.cancel();
-    final target = widget.tiltRadians;
+    final target = _targetTilt;
     final dir = target < 0 ? -1.0 : 1.0;
     _angle.value = target - dir * _entryOffset;
     _springTo(target, _liveSpring);
@@ -242,13 +284,13 @@ class _BalanceScaleState extends State<BalanceScale>
     if (_dragSide == 0) return;
     final vRad = _dragSide * (details.primaryVelocity ?? 0) * _radPerPixel;
     _dragSide = 0;
-    _springTo(widget.tiltRadians, _liveSpring, velocity: vRad);
+    _springTo(_targetTilt, _liveSpring, velocity: vRad);
   }
 
   void _onDragCancel() {
     if (_dragSide == 0) return;
     _dragSide = 0;
-    _springTo(widget.tiltRadians, _liveSpring, velocity: 0);
+    _springTo(_targetTilt, _liveSpring, velocity: 0);
   }
 
   void _syncSway() {

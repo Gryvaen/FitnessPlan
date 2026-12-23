@@ -46,63 +46,85 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('all beverages add volume while dairy stays independent', () async {
+    await water.addMl(today, 250);
+    final plain = await food('水', '饮料', waterMlPer100: 100);
+    final mineral = await food('矿泉水', '饮料', waterMlPer100: 100);
+    final soda = await food('可乐', '饮料', kcal: 40);
+    final milk = await food('牛奶', '乳类', kcal: 60);
+    final id = await meals.add(
+      date: today,
+      mealType: MealType.lunch,
+      food: plain,
+      grams: 300,
+    );
+    await meals.add(
+      date: today,
+      mealType: MealType.lunch,
+      food: mineral,
+      grams: 200,
+    );
+    await meals.add(
+      date: today,
+      mealType: MealType.lunch,
+      food: soda,
+      grams: 200,
+    );
+    await meals.add(
+      date: today,
+      mealType: MealType.lunch,
+      food: milk,
+      grams: 100,
+    );
+    expect(await water.totalMlForDay(today), 950);
+    expect(await water.mlForDay(today), 250);
+    expect((await meals.byId(id))!.waterMl, 300);
+    expect(
+      (await meals.forDay(today)).fold<double>(0, (sum, e) => sum + e.calories),
+      140,
+    );
+    await meals.update(
+      id: id,
+      mealType: MealType.lunch,
+      food: plain,
+      grams: 450,
+    );
+    expect(await water.totalMlForDay(today), 1100);
+    await meals.update(
+      id: id,
+      mealType: MealType.lunch,
+      food: milk,
+      grams: 100,
+    );
+    expect(await water.totalMlForDay(today), 650);
+    await meals.deleteMealType(today, MealType.lunch);
+    expect(await water.totalMlForDay(today), 250);
+  });
+
   test(
-    'plain and mineral water add volume while soda, nutrition and dairy stay independent',
+    'alcoholic beverages count by volume while dairy is excluded even with a legacy water flag',
     () async {
-      await water.addMl(today, 250);
-      final plain = await food('水', '饮料', waterMlPer100: 100);
-      final mineral = await food('矿泉水', '饮料', waterMlPer100: 100);
-      final soda = await food('可乐', '饮料', kcal: 40);
-      final milk = await food('牛奶', '乳类', kcal: 60);
-      final id = await meals.add(
+      final beer = await food('啤酒', '饮料', kcal: 40);
+      final dairy = await food('牛奶', '乳类', waterMlPer100: 100);
+      await meals.add(
         date: today,
-        mealType: MealType.lunch,
-        food: plain,
-        grams: 300,
+        mealType: MealType.dinner,
+        food: beer,
+        grams: 500,
       );
       await meals.add(
         date: today,
-        mealType: MealType.lunch,
-        food: mineral,
+        mealType: MealType.dinner,
+        food: dairy,
         grams: 200,
       );
-      await meals.add(
-        date: today,
-        mealType: MealType.lunch,
-        food: soda,
-        grams: 200,
-      );
-      await meals.add(
-        date: today,
-        mealType: MealType.lunch,
-        food: milk,
-        grams: 100,
-      );
-      expect(await water.totalMlForDay(today), 750);
-      expect(await water.mlForDay(today), 250);
-      expect((await meals.byId(id))!.waterMl, 300);
+      expect(await water.totalMlForDay(today), 500);
       expect(
         (await meals.forDay(
           today,
         )).fold<double>(0, (sum, e) => sum + e.calories),
-        140,
+        200,
       );
-      await meals.update(
-        id: id,
-        mealType: MealType.lunch,
-        food: plain,
-        grams: 450,
-      );
-      expect(await water.totalMlForDay(today), 900);
-      await meals.update(
-        id: id,
-        mealType: MealType.lunch,
-        food: milk,
-        grams: 100,
-      );
-      expect(await water.totalMlForDay(today), 450);
-      await meals.deleteMealType(today, MealType.lunch);
-      expect(await water.totalMlForDay(today), 250);
     },
   );
 
@@ -141,7 +163,7 @@ void main() {
         grams: 150,
       );
       await (db.update(db.foodItems)..where((f) => f.id.equals(drink.id)))
-          .write(const FoodItemsCompanion(waterMlPer100: Value(0)));
+          .write(const FoodItemsCompanion(category: Value('乳类')));
       expect(await water.totalMlForDay(today), 150);
       final changed = await (db.select(
         db.foodItems,

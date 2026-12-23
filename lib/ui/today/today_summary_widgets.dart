@@ -419,9 +419,7 @@ class WaterCupControl extends StatelessWidget {
     super.key,
     required this.progress,
     required this.onAdd,
-    required this.onUndo,
     required this.addLabel,
-    required this.undoLabel,
     this.height = 108,
     this.width = 60,
   });
@@ -429,9 +427,7 @@ class WaterCupControl extends StatelessWidget {
   /// Fill fraction; values above 1 are drawn as full.
   final double progress;
   final VoidCallback? onAdd;
-  final VoidCallback? onUndo;
   final String addLabel;
-  final String undoLabel;
   final double height;
   final double width;
 
@@ -455,47 +451,26 @@ class WaterCupControl extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Lid + gap. The tap zone is taller than the drawn lid.
-          Semantics(
-            button: true,
-            enabled: onUndo != null,
-            label: undoLabel,
-            child: Tooltip(
-              message: undoLabel,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onUndo == null
-                      ? null
-                      : () {
-                          haptic();
-                          onUndo!();
-                        },
-                  borderRadius: BorderRadius.circular(8),
+          ExcludeSemantics(
+            child: SizedBox(
+              width: width,
+              height: lidZoneHeight,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
                   child: SizedBox(
-                    width: width,
-                    height: lidZoneHeight,
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: SizedBox(
-                          width: math.min(width, cupWidth + 6),
-                          height: 9,
-                          child: ColorFiltered(
-                            colorFilter: ColorFilter.mode(
-                              onUndo == null
-                                  ? visuals.waterStroke.withValues(alpha: .45)
-                                  : visuals.waterStroke,
-                              BlendMode.srcIn,
-                            ),
-                            child: Image.asset(
-                              'assets/ink/brush-rim-v1.png',
-                              fit: BoxFit.fill,
-                              filterQuality: FilterQuality.medium,
-                            ),
-                          ),
-                        ),
+                    width: math.min(width, cupWidth + 6),
+                    height: 9,
+                    child: ColorFiltered(
+                      colorFilter: ColorFilter.mode(
+                        visuals.waterStroke,
+                        BlendMode.srcIn,
+                      ),
+                      child: Image.asset(
+                        'assets/ink/brush-rim-v1.png',
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.medium,
                       ),
                     ),
                   ),

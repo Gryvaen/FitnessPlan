@@ -4773,12 +4773,6 @@ abstract class AppLocalizations {
   /// **'Add {ml} ml water'**
   String waterAddMl(int ml);
 
-  /// No description provided for @waterUndoMl.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo {ml} ml water'**
-  String waterUndoMl(int ml);
-
   /// No description provided for @waterCupPortion.
   ///
   /// In en, this message translates to:

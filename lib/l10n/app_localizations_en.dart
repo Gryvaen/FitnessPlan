@@ -2700,11 +2700,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String waterUndoMl(int ml) {
-    return 'Undo $ml ml water';
-  }
-
-  @override
   String get waterCupPortion => 'A cup';
 
   @override

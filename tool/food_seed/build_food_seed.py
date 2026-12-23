@@ -830,7 +830,7 @@ def main() -> None:
                           "saturated_fat": 0, "calcium_mg": 0})
     foods = merge_priority(off, sanotsu, cfct)
     for food in foods:
-        if food["name"] in ("水", "矿泉水"):
+        if food["category"] == "饮料":
             food["water_ml_per_100"] = 100
     packaged = sum(1 for f in foods if f["category"] == "包装食品")
     print(f"merged unique: {len(foods)} (包装食品={packaged})")

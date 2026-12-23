@@ -796,33 +796,21 @@ void main() {
   });
 
   group('water cup', () {
-    testWidgets('cup adds 250 ml, lid undoes, never below zero', (
-      tester,
-    ) async {
+    testWidgets('cup adds 250 ml and has no undo action', (tester) async {
       await _pump(tester, h);
       final today = CalendarDay.todayLocal();
       final water = h.container.read(waterRepositoryProvider);
-
-      await tester.tap(_semantic('Undo 250 ml water'), warnIfMissed: false);
-      await _settle(tester);
-      expect(await water.mlForDay(today), 0);
-
+      expect(_semantic('Undo 250 ml water'), findsNothing);
       await tester.tap(_semantic('Add 250 ml water'));
       await _settle(tester);
-      expect(await water.mlForDay(today), 250);
       await tester.tap(_semantic('Add 250 ml water'));
       await _settle(tester);
       expect(await water.mlForDay(today), 500);
-
-      await tester.tap(_semantic('Undo 250 ml water'));
+      expect(_semantic('Undo 250 ml water'), findsNothing);
+      final cup = tester.getRect(find.byType(WaterCupControl));
+      await tester.tapAt(Offset(cup.center.dx, cup.top + 5));
       await _settle(tester);
-      expect(await water.mlForDay(today), 250);
-      await tester.tap(_semantic('Undo 250 ml water'));
-      await _settle(tester);
-      expect(await water.mlForDay(today), 0);
-      await tester.tap(_semantic('Undo 250 ml water'), warnIfMissed: false);
-      await _settle(tester);
-      expect(await water.mlForDay(today), 0);
+      expect(await water.mlForDay(today), 500);
       _expectNoOverflow(tester);
     });
 
@@ -877,19 +865,18 @@ void main() {
     });
 
     testWidgets(
-      'lid undo only subtracts cup taps and is disabled for food-only water',
+      'beverages and cup taps accumulate independently with no undo',
       (tester) async {
         final id = await h.db
             .into(h.db.foodItems)
             .insert(
               FoodItemsCompanion.insert(
-                name: '水',
+                name: '可乐',
                 category: '饮料',
-                kcalPer100: 0,
+                kcalPer100: 40,
                 proteinPer100: 0,
-                carbPer100: 0,
+                carbPer100: 10,
                 fatPer100: 0,
-                waterMlPer100: const Value(100),
               ),
             );
         final food = await (h.db.select(
@@ -904,30 +891,16 @@ void main() {
         await _settle(tester);
         expect(await water.totalMlForDay(today), 500);
         expect(await water.mlForDay(today), 0);
-        await tester.tap(_semantic('Undo 250 ml water'), warnIfMissed: false);
-        await _settle(tester);
-        expect(await water.totalMlForDay(today), 500);
-        expect(
-          (await h.container.read(mealRepositoryProvider).forDay(today))
-              .single
-              .waterMl,
-          500,
-        );
-
+        expect(_semantic('Undo 250 ml water'), findsNothing);
         await tester.tap(_semantic('Add 250 ml water'));
         await _settle(tester);
         expect(await water.totalMlForDay(today), 750);
         expect(await water.mlForDay(today), 250);
-        await tester.tap(_semantic('Undo 250 ml water'));
-        await _settle(tester);
-        expect(await water.mlForDay(today), 0);
-        expect(await water.totalMlForDay(today), 500);
         expect(
-          (await h.container.read(mealRepositoryProvider).forDay(today))
-              .single
-              .waterMl,
-          500,
+          tester.widget<WaterCupControl>(find.byType(WaterCupControl)).progress,
+          750 / 2000,
         );
+        _expectNoOverflow(tester);
       },
     );
 

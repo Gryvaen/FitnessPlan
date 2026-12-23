@@ -32,8 +32,8 @@ class FoodItems extends Table {
   /// Calcium mg/100g.
   RealColumn get calciumMgPer100 => real().withDefault(const Constant(0.0))();
 
-  /// Drinking-water volume per 100 g/ml. Only plain water and mineral water
-  /// are seeded above zero; other foods stay at the default.
+  /// Catalog drinking-water volume per 100 g/ml. Beverages are seeded as
+  /// 100 ml; the meal snapshot policy uses the 饮料 category.
   RealColumn get waterMlPer100 => real().withDefault(const Constant(0.0))();
 
   /// User-created foods survive seed sync deletion.

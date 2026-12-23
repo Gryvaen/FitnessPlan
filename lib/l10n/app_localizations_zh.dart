@@ -2592,11 +2592,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String waterUndoMl(int ml) {
-    return '撤回 $ml ml';
-  }
-
-  @override
   String get waterCupPortion => '一杯';
 
   @override
