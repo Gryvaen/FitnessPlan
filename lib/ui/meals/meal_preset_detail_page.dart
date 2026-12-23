@@ -14,6 +14,7 @@ import '../theme/sport_chrome.dart';
 import '../widgets/food_name_link.dart';
 import '../widgets/form_options.dart';
 import '../widgets/search_field_focus.dart';
+import '../widgets/water_portion_chips.dart';
 import 'daily_meals_page.dart';
 
 class MealPresetDetailPage extends ConsumerStatefulWidget {
@@ -141,7 +142,7 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(food?.displayName(context) ?? ''),
                 subtitle: Text(
-                  '${item.grams.toStringAsFixed(0)} g · '
+                  '${item.grams.toStringAsFixed(0)} ${_foods[item.foodId]?.quantityUnit ?? 'g'} · '
                   'P ${intake.proteinG.toStringAsFixed(0)} · '
                   'C ${intake.carbG.toStringAsFixed(0)} · '
                   'F ${intake.fatG.toStringAsFixed(0)}',
@@ -263,12 +264,24 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(l10n.grams),
+          title: Text(_foods[item.foodId]?.quantityLabel(l10n) ?? l10n.grams),
           scrollable: true,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (_foods[item.foodId]?.countsAsWater == true) ...[
+                WaterPortionChips(
+                  selectedMl: grams,
+                  onSelected: (ml) => setDialogState(() {
+                    grams = ml;
+                    useManual = false;
+                    manual.clear();
+                    manualError = null;
+                  }),
+                ),
+                const SizedBox(height: AppSpacing.field),
+              ],
               if (servings.isNotEmpty) ...[
                 Text(
                   l10n.commonPortions,
@@ -282,7 +295,8 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
                     for (final s in servings)
                       SoftChip(
                         key: ValueKey('preset-serving-${s.id}'),
-                        label: '${s.label} · ${s.grams.round()}g',
+                        label:
+                            '${s.label} · ${s.grams.round()}${_foods[item.foodId]?.quantityUnit ?? 'g'}',
                         selected: !useManual && (grams - s.grams).abs() < 0.01,
                         onTap: () => setDialogState(() {
                           grams = s.grams;
@@ -296,10 +310,10 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
                 const SizedBox(height: AppSpacing.field),
               ],
               AppDropdown<double>(
-                label: l10n.grams,
+                label: _foods[item.foodId]?.quantityLabel(l10n) ?? l10n.grams,
                 value: grams,
                 items: ({...options, grams}.toList()..sort()),
-                suffixText: 'g',
+                suffixText: _foods[item.foodId]?.quantityUnit ?? 'g',
                 itemLabel: formatKg,
                 onChanged: (value) => setDialogState(() => grams = value),
               ),
@@ -337,8 +351,10 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                   ],
                   decoration: InputDecoration(
-                    labelText: l10n.manualGramsToggle,
-                    suffixText: 'g',
+                    labelText: _foods[item.foodId]?.countsAsWater == true
+                        ? l10n.manualVolumeToggle
+                        : l10n.manualGramsToggle,
+                    suffixText: _foods[item.foodId]?.quantityUnit ?? 'g',
                     errorText: manualError,
                   ),
                   onChanged: (_) {
@@ -359,7 +375,12 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
                 if (useManual) {
                   final value = double.tryParse(manual.text.trim());
                   if (value == null || !value.isFinite || value <= 0) {
-                    setDialogState(() => manualError = l10n.invalidGramsValue);
+                    setDialogState(
+                      () => manualError =
+                          _foods[item.foodId]?.countsAsWater == true
+                          ? l10n.invalidVolumeValue
+                          : l10n.invalidGramsValue,
+                    );
                     return;
                   }
                   grams = value;
@@ -543,7 +564,7 @@ class _MealPresetDetailPageState extends ConsumerState<MealPresetDetailPage> {
         },
       ),
       subtitle: Text(
-        '${item.grams.toStringAsFixed(0)} g · '
+        '${item.grams.toStringAsFixed(0)} ${_foods[item.foodId]?.quantityUnit ?? 'g'} · '
         'P ${intake.proteinG.toStringAsFixed(0)} · '
         'C ${intake.carbG.toStringAsFixed(0)} · '
         'F ${intake.fatG.toStringAsFixed(0)}',

@@ -2705,6 +2705,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get waterCupPortion => 'A cup';
+
+  @override
+  String get waterBottlePortion => 'A bottle';
+
+  @override
   String mealsSummary(int count, String kcal) {
     return '$count items · $kcal kcal';
   }
@@ -4347,4 +4353,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petSoundTurnOff => 'Turn off animation sounds';
+
+  @override
+  String get networkOffline =>
+      'No network connection. Enable Wi-Fi or mobile data and try again.';
+
+  @override
+  String get networkConnection =>
+      'Cannot connect to the server. Check your network or proxy settings and try again.';
+
+  @override
+  String get networkDns =>
+      'Cannot resolve the server address. Check your network or DNS settings and try again.';
+
+  @override
+  String get networkTimeout =>
+      'The request timed out. Check your connection and try again.';
+
+  @override
+  String get networkSecureConnection =>
+      'Cannot establish a secure connection. Check your device clock and network settings.';
+
+  @override
+  String get networkForbidden =>
+      'The server denied access (HTTP 403). Try again later or switch networks.';
+
+  @override
+  String get networkNotFound =>
+      'The requested resource was not found (HTTP 404). Try again later.';
+
+  @override
+  String get networkRateLimited =>
+      'Too many requests (HTTP 429). Try again later.';
+
+  @override
+  String networkHttp(String status) {
+    return 'The server returned an error (HTTP $status). Try again later.';
+  }
+
+  @override
+  String get networkInvalidResponse =>
+      'The server response or update manifest is invalid. Try again later.';
+
+  @override
+  String get networkIntegrity =>
+      'The downloaded file failed verification. Download it again.';
+
+  @override
+  String get networkStorage =>
+      'Cannot save the download. Check storage space and access permissions.';
+
+  @override
+  String get networkStorageFull =>
+      'Not enough storage space. Free up space and try again.';
+
+  @override
+  String get networkMissingDownload =>
+      'The download task is missing. Download it again.';
+
+  @override
+  String get networkNoReleases => 'No updates are available.';
+
+  @override
+  String get networkUnknown =>
+      'The operation failed for an unknown reason. Try again later.';
+
+  @override
+  String get networkWaiting => 'Network disconnected. Waiting for connection.';
+
+  @override
+  String networkDownloadFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String get volumeMl => 'Volume';
+
+  @override
+  String get per100ml => 'Per 100 ml';
+
+  @override
+  String get manualVolumeToggle => 'Enter volume manually';
+
+  @override
+  String get invalidVolumeValue => 'Enter a valid volume greater than 0';
 }

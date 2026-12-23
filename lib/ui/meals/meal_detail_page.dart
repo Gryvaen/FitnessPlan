@@ -12,6 +12,7 @@ import '../theme/sport_chrome.dart';
 import '../widgets/food_name_link.dart';
 import '../widgets/form_options.dart';
 import '../widgets/search_field_focus.dart';
+import '../widgets/water_portion_chips.dart';
 
 class MealDetailPage extends ConsumerStatefulWidget {
   const MealDetailPage({super.key, required this.entryId});
@@ -66,7 +67,7 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
     food ??= FoodItem(
       id: entry.foodId,
       name: entry.foodName,
-      category: '',
+      category: entry.waterMl > 0 ? '饮料' : '',
       kcalPer100: entry.grams > 0 ? entry.calories / entry.grams * 100 : 0,
       proteinPer100: entry.grams > 0 ? entry.proteinG / entry.grams * 100 : 0,
       carbPer100: entry.grams > 0 ? entry.carbG / entry.grams * 100 : 0,
@@ -80,6 +81,9 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
           : 0,
       calciumMgPer100: entry.grams > 0
           ? entry.calciumMg / entry.grams * 100
+          : 0,
+      waterMlPer100: entry.grams > 0 && entry.waterMl > 0
+          ? entry.waterMl / entry.grams * 100
           : 0,
       isTemporary: false,
       isCustom: false,
@@ -221,10 +225,10 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
             StatefulBuilder(
               builder: (context, setLocal) {
                 return AppDropdown<double>(
-                  label: l10n.grams,
+                  label: _food!.quantityLabel(l10n),
                   value: FormOptions.snapDouble(FormOptions.mealGrams(), grams),
                   items: FormOptions.mealGrams(),
-                  suffixText: 'g',
+                  suffixText: _food!.quantityUnit,
                   itemLabel: formatKg,
                   onChanged: (v) => setLocal(() => grams = v),
                 );
@@ -406,7 +410,7 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
           Text(
             entry.caloriesOnly
                 ? l10n.temporaryCaloriesMode
-                : '${food.kcalPer100.round()} kcal / 100g',
+                : '${food.kcalPer100.round()} kcal / 100${food.quantityUnit}',
             style: theme.textTheme.meta,
           ),
           const SizedBox(height: AppSpacing.section),
@@ -451,14 +455,21 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
                     )
                   else
                     AppDropdown<double>(
-                      label: l10n.grams,
+                      label: _food!.quantityLabel(l10n),
                       value: _grams,
                       items: ({...FormOptions.mealGrams(), _grams}.toList()
                         ..sort()),
-                      suffixText: 'g',
+                      suffixText: _food!.quantityUnit,
                       itemLabel: formatKg,
                       onChanged: _onGramsChanged,
                     ),
+                  if (_food!.countsAsWater) ...[
+                    const SizedBox(height: AppSpacing.field),
+                    WaterPortionChips(
+                      selectedMl: _grams,
+                      onSelected: _onGramsChanged,
+                    ),
+                  ],
                   if (_servings.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.field),
                     Text(
@@ -472,7 +483,8 @@ class _MealDetailPageState extends ConsumerState<MealDetailPage> {
                       children: [
                         for (final s in _servings)
                           SoftChip(
-                            label: '${s.label} · ${s.grams.round()}g',
+                            label:
+                                '${s.label} · ${s.grams.round()}${food.quantityUnit}',
                             selected: (_grams - s.grams).abs() < 0.01,
                             color: (_grams - s.grams).abs() < 0.01
                                 ? null

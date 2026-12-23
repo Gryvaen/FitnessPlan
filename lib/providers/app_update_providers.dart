@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../data/repositories/app_update_repository.dart';
+import '../data/network/network_failure.dart';
 import 'core_providers.dart';
 
 enum AppUpdatePhase { idle, checking, downloading }
@@ -16,6 +17,8 @@ class AppUpdateStatus {
     this.phase = AppUpdatePhase.idle,
     this.progress = 0,
     this.lastError,
+    this.networkFailure,
+    this.waitingForNetwork = false,
     this.lastOpenMessage,
     this.availableVersion,
     this.downloadMessage,
@@ -27,6 +30,8 @@ class AppUpdateStatus {
   /// 0..1 while [phase] is [AppUpdatePhase.downloading]; 0 means connecting.
   final double progress;
   final String? lastError;
+  final NetworkFailure? networkFailure;
+  final bool waitingForNetwork;
 
   /// Non-null when the installer could not be opened after download.
   final String? lastOpenMessage;
@@ -51,6 +56,8 @@ class AppUpdateStatus {
     AppUpdatePhase? phase,
     double? progress,
     String? lastError,
+    NetworkFailure? networkFailure,
+    bool? waitingForNetwork,
     String? lastOpenMessage,
     String? availableVersion,
     String? downloadMessage,
@@ -65,6 +72,11 @@ class AppUpdateStatus {
       downloadMessage: downloadMessage ?? this.downloadMessage,
       progress: progress ?? this.progress,
       lastError: clearError ? null : (lastError ?? this.lastError),
+      networkFailure: clearError
+          ? null
+          : (networkFailure ??
+                (lastError == null ? this.networkFailure : null)),
+      waitingForNetwork: waitingForNetwork ?? this.waitingForNetwork,
       lastOpenMessage: clearOpenMessage
           ? null
           : (lastOpenMessage ?? this.lastOpenMessage),
@@ -133,6 +145,7 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
   bool _polling = false;
   ReleaseAsset? _asset;
   List<DownloadCandidate> _remaining = [];
+  final List<NetworkFailure> _downloadFailures = [];
   DownloadCandidate? _current;
   int _lastBytes = 0;
   DateTime _lastProgress = DateTime.now();
@@ -180,6 +193,7 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
       state = state.copyWith(
         phase: AppUpdatePhase.downloading,
         progress: 0,
+        waitingForNetwork: false,
         downloadMessage:
             '下载中 · ${next.source.name == 'gitee' ? 'Gitee' : 'GitHub'}',
       );
@@ -198,8 +212,13 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
         _attemptStartBytes = 0;
         _startPolling(id);
         return;
-      } catch (_) {
-        /* Try the next mirror once. */
+      } catch (error) {
+        _downloadFailures.add(
+          NetworkFailure.from(
+            error,
+            source: next.source == UpdateSource.github ? 'GitHub' : 'Gitee',
+          ),
+        );
       }
     }
     await prefs.remove(_kPendingDownloadId);
@@ -207,6 +226,10 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
     state = state.copyWith(
       phase: AppUpdatePhase.idle,
       lastError: '所有下载源均失败，请稍后重试',
+      networkFailure: _downloadFailures.isEmpty
+          ? const NetworkFailure(NetworkFailureKind.timeout)
+          : NetworkFailure.aggregate(_downloadFailures),
+      waitingForNetwork: false,
     );
   }
 
@@ -491,6 +514,7 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
     state = state.copyWith(
       phase: AppUpdatePhase.checking,
       downloadMessage: '正在检查更新',
+      clearError: true,
     );
     try {
       final latest = await _fetchAndRecord(localVersion, localBuildNumber);
@@ -521,8 +545,14 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
     final repo = ref.read(appUpdateRepositoryProvider);
     final prefs = ref.read(sharedPreferencesProvider);
     final deviceAbi = ref.read(appUpdateDeviceAbiProvider);
+    final releases = await repo.fetchReleases(localVersion: localVersion);
+    if (releases.isEmpty) {
+      await prefs.remove(_kAvailableVersion);
+      state = state.copyWith(clearAvailableVersion: true);
+      throw const NetworkFailure(NetworkFailureKind.noReleases);
+    }
     final latest = AppUpdateLogic.selectRelease(
-      await repo.fetchReleases(localVersion: localVersion),
+      releases,
       localBuildNumber,
       deviceAbi: deviceAbi,
     );
@@ -565,8 +595,10 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
     final repo = ref.read(appUpdateRepositoryProvider);
     final prefs = ref.read(sharedPreferencesProvider);
 
+    _downloadFailures.clear();
     state = state.copyWith(
       phase: AppUpdatePhase.downloading,
+      waitingForNetwork: false,
       progress: 0,
       clearError: true,
       clearOpenMessage: true,
@@ -586,7 +618,11 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
       _remaining = List.of(await repo.rankCandidates(asset, sourcePreference));
       await _enqueueNext();
     } catch (e) {
-      state = state.copyWith(phase: AppUpdatePhase.idle, lastError: '$e');
+      state = state.copyWith(
+        phase: AppUpdatePhase.idle,
+        lastError: '$e',
+        networkFailure: NetworkFailure.from(e),
+      );
     }
   }
 
@@ -620,6 +656,12 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
           if (!info.waitingForNetwork &&
               now.difference(_lastProgress).inSeconds >=
                   (_lastBytes == 0 ? 30 : 60)) {
+            _downloadFailures.add(
+              NetworkFailure(
+                NetworkFailureKind.timeout,
+                source: _current?.source.name,
+              ),
+            );
             await _switchSource(downloadId);
             return;
           }
@@ -636,12 +678,25 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
           }
           state = state.copyWith(
             phase: AppUpdatePhase.downloading,
+            waitingForNetwork: info.waitingForNetwork,
+            downloadMessage: info.waitingForNetwork ? '网络已断开，等待恢复' : '下载中',
             progress: info.progress,
           );
         case ApkDownloadState.success:
           await _finishDownload(downloadId, info);
         case ApkDownloadState.failed:
         case ApkDownloadState.missing:
+          _downloadFailures.add(
+            info.state == ApkDownloadState.missing
+                ? NetworkFailure(
+                    NetworkFailureKind.missingDownload,
+                    source: _current?.source.name,
+                  )
+                : NetworkFailure.download(
+                    info.reason,
+                    source: _current?.source.name,
+                  ),
+          );
           await _switchSource(downloadId);
       }
     } finally {
@@ -663,6 +718,12 @@ class AppUpdateNotifier extends Notifier<AppUpdateStatus> {
     }
     if (!ref.mounted) return;
     if (!valid) {
+      _downloadFailures.add(
+        NetworkFailure(
+          NetworkFailureKind.integrity,
+          source: _current?.source.name,
+        ),
+      );
       await _switchSource(downloadId);
       return;
     }

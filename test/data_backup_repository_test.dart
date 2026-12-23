@@ -1,3 +1,4 @@
+import 'package:diet/data/repositories/water_repository.dart';
 import 'package:diet/data/repositories/meal_repository.dart';
 import 'package:diet/domain/temporary_food_draft.dart';
 import 'package:diet/domain/models.dart';
@@ -7,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:diet/data/db.dart';
 import 'package:diet/data/repositories/data_backup_repository.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -91,6 +93,44 @@ void main() {
       );
     },
   );
+
+  test('beverage water snapshots survive backup and restore', () async {
+    final day = DateTime.now();
+    final id = await db
+        .into(db.foodItems)
+        .insert(
+          FoodItemsCompanion.insert(
+            name: '水',
+            category: '饮料',
+            kcalPer100: 0,
+            proteinPer100: 0,
+            carbPer100: 0,
+            fatPer100: 0,
+            waterMlPer100: const Value(100),
+          ),
+        );
+    final food = await (db.select(
+      db.foodItems,
+    )..where((f) => f.id.equals(id))).getSingle();
+    await MealRepository(
+      db,
+    ).add(date: day, mealType: MealType.lunch, food: food, grams: 300);
+    await WaterRepository(db, prefs).addMl(day, 250);
+    final backup = DataBackupRepository(db, prefs);
+    final payload = await backup.buildBackup();
+    await backup.importFromBytes(payload.bytes);
+    final restored = AppDatabase.forTesting(NativeDatabase(dbFile));
+    addTearDown(restored.close);
+    expect(
+      (await restored.select(restored.mealEntries).get()).single.waterMl,
+      300,
+    );
+    expect(
+      (await restored.select(restored.foodItems).get()).single.waterMlPer100,
+      100,
+    );
+    expect(await WaterRepository(restored, prefs).totalMlForDay(day), 550);
+  });
 
   test('buildBackup output is gzip-compressed', () async {
     final repo = DataBackupRepository(db, prefs);

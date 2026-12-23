@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../../domain/pet.dart';
+import '../network/network_failure.dart';
 import '../pet/pet_clips.dart';
 import 'app_update_repository.dart' show kGiteeRepo, kGithubOwner, kGithubRepo;
 
@@ -93,6 +94,7 @@ class _DevPackSource implements PetClipSource {
 class PetPackRepository {
   PetPackRepository({
     this.client,
+    this.networkStatus = queryNetworkStatus,
     Future<Directory> Function()? rootDir,
     List<Uri Function(String file)>? sources,
     AssetBundle? devBundle,
@@ -119,6 +121,7 @@ class PetPackRepository {
 
   /// 测试注入；为 null 时每次下载新建一个。
   final http.Client? client;
+  final NetworkStatusQuery networkStatus;
   final Future<Directory> Function() _rootDir;
   final List<Uri Function(String file)> _sources;
 
@@ -189,17 +192,20 @@ class PetPackRepository {
   Future<bool> ensureStage(
     PetStage stage, {
     void Function(int done, int total)? onProgress,
+    void Function(NetworkFailure failure)? onFailure,
   }) {
     // 回调用块体：`remove` 返回的就是这个 future，写成箭头函数会让
     // whenComplete 等它自己，永远完成不了。
-    return _inFlight[stage] ??= _download(stage, onProgress).whenComplete(() {
-      _inFlight.remove(stage);
-    });
+    return _inFlight[stage] ??= _download(stage, onProgress, onFailure)
+        .whenComplete(() {
+          _inFlight.remove(stage);
+        });
   }
 
   Future<bool> _download(
     PetStage stage,
     void Function(int done, int total)? onProgress,
+    void Function(NetworkFailure failure)? onFailure,
   ) async {
     if (await _hasDevPacks()) return true;
     final files = petPackFiles(stage);
@@ -207,12 +213,16 @@ class PetPackRepository {
     var done = 0;
     final client = this.client ?? http.Client();
     try {
+      var checkedNetwork = false;
       for (final f in files) {
         if (!await _present(f)) {
+          if (!checkedNetwork) {
+            await requireNetwork(networkStatus);
+            checkedNetwork = true;
+          }
           final file = await _file(f);
           await file.parent.create(recursive: true);
           final bytes = await _fetch(client, f);
-          if (bytes == null) return false;
           final tmp = File('${file.path}.part');
           await tmp.writeAsBytes(bytes, flush: true);
           await tmp.rename(file.path);
@@ -221,27 +231,40 @@ class PetPackRepository {
         onProgress?.call(done, total);
       }
       return true;
-    } catch (_) {
+    } catch (error) {
+      onFailure?.call(NetworkFailure.from(error));
       return false;
     } finally {
       if (this.client == null) client.close();
     }
   }
 
-  Future<Uint8List?> _fetch(http.Client client, PetPackFile f) async {
+  Future<Uint8List> _fetch(http.Client client, PetPackFile f) async {
+    final failures = <NetworkFailure>[];
     for (final source in _sources) {
+      final uri = source(f.fileName);
       try {
-        final res = await client.get(source(f.fileName)).timeout(timeout);
-        if (res.statusCode != 200) continue;
+        final res = await client.get(uri).timeout(timeout);
+        if (res.statusCode != 200) {
+          throw NetworkFailure(
+            NetworkFailureKind.http,
+            statusCode: res.statusCode,
+          );
+        }
         final bytes = res.bodyBytes;
-        if (bytes.length != f.bytes) continue;
-        if (sha256.convert(bytes).toString() != f.sha256) continue;
+        if (bytes.length != f.bytes ||
+            sha256.convert(bytes).toString() != f.sha256) {
+          throw const NetworkFailure(NetworkFailureKind.integrity);
+        }
         return bytes;
-      } catch (_) {
-        continue;
+      } catch (error) {
+        failures.add(NetworkFailure.from(error, source: uri.host));
       }
     }
-    return null;
+    if (failures.isEmpty) {
+      throw const NetworkFailure(NetworkFailureKind.unknown);
+    }
+    throw NetworkFailure.aggregate(failures);
   }
 
   /// 只留下 [keep] 里这些时期的动画包，其余（包括旧标签下的）删掉。

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/calendar_day.dart';
 import '../../domain/models.dart';
 import '../db.dart';
+import '../../domain/food_quantity.dart';
 import '../../domain/temporary_food_draft.dart';
 
 /// A meal's time: the earliest [MealEntry.loggedAt] among its entries, or
@@ -177,6 +178,9 @@ class MealRepository {
         .into(_db.mealEntries)
         .insert(
           MealEntriesCompanion.insert(
+            waterMl: Value(
+              mealWaterMl(food: food, grams: grams, caloriesOnly: caloriesOnly),
+            ),
             caloriesOnly: Value(caloriesOnly),
             date: _dayStart(date),
             mealType: mealType.name,
@@ -239,6 +243,7 @@ class MealRepository {
         mealType: Value(mealType.name),
         foodId: Value(food.id),
         foodName: Value(food.name),
+        waterMl: Value(mealWaterMl(food: food, grams: grams)),
         grams: Value(grams),
         calories: Value(intake.calories),
         proteinG: Value(intake.proteinG),

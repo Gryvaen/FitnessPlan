@@ -14,6 +14,7 @@ import '../theme/macro_color.dart';
 import '../widgets/form_options.dart';
 import '../widgets/macro_row.dart';
 import '../widgets/search_field_focus.dart';
+import '../widgets/water_portion_chips.dart';
 
 class FoodDetailPage extends ConsumerStatefulWidget {
   const FoodDetailPage({
@@ -68,8 +69,8 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
       _servings = servings;
       _loading = false;
       // Per-food memory: prefill with what was logged last time for this
-      // exact food, or a fixed 100g if it's never been logged before.
-      _grams = lastGrams ?? 100;
+      // exact food; first-time water logs start at 250 ml, others at 100 g.
+      _grams = food?.defaultLogGrams(lastGrams) ?? 100;
     });
   }
 
@@ -180,10 +181,10 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
               ),
               const SizedBox(height: 12),
               AppDropdown<double>(
-                label: l10n.grams,
+                label: _food!.quantityLabel(l10n),
                 value: FormOptions.snapDouble(FormOptions.mealGrams(), grams),
                 items: FormOptions.mealGrams(),
-                suffixText: 'g',
+                suffixText: _food!.quantityUnit,
                 itemLabel: formatKg,
                 onChanged: (v) => setLocal(() => grams = v),
               ),
@@ -222,8 +223,10 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
                     decoration: InputDecoration(
-                      labelText: l10n.manualGramsToggle,
-                      suffixText: 'g',
+                      labelText: _food!.countsAsWater
+                          ? l10n.manualVolumeToggle
+                          : l10n.manualGramsToggle,
+                      suffixText: _food!.quantityUnit,
                       errorText: manualError,
                     ),
                     onChanged: (_) {
@@ -245,7 +248,11 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
                 if (useManual) {
                   final parsed = double.tryParse(manualCtrl.text.trim());
                   if (parsed == null || parsed <= 0) {
-                    setLocal(() => manualError = l10n.invalidGramsValue);
+                    setLocal(
+                      () => manualError = _food!.countsAsWater
+                          ? l10n.invalidVolumeValue
+                          : l10n.invalidGramsValue,
+                    );
                     return;
                   }
                   grams = parsed;
@@ -411,7 +418,10 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
                 style: theme.textTheme.statValue,
               ),
               const SizedBox(width: 6),
-              Text('kcal / 100g', style: theme.textTheme.statUnit),
+              Text(
+                'kcal / 100${food.quantityUnit}',
+                style: theme.textTheme.statUnit,
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -426,18 +436,29 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
             protein: food.proteinPer100,
             carb: food.carbPer100,
             fat: food.fatPer100,
-            unitSuffix: '/ 100g',
+            unitSuffix: '/ 100${food.quantityUnit}',
           ),
           if (_extraRows(food, l10n).isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
-            Text(l10n.per100g, style: theme.textTheme.sectionTitle),
+            Text(food.per100Label(l10n), style: theme.textTheme.sectionTitle),
             for (final (label, value) in _extraRows(food, l10n))
               _kv(theme, label, value),
           ],
           const SizedBox(height: AppSpacing.section),
           Text(l10n.servingSize, style: theme.textTheme.sectionTitle),
           const SizedBox(height: AppSpacing.compact),
-          _GramsStepper(grams: _grams, onStep: _stepGrams),
+          _GramsStepper(
+            grams: _grams,
+            unit: food.quantityUnit,
+            onStep: _stepGrams,
+          ),
+          if (food.countsAsWater) ...[
+            const SizedBox(height: AppSpacing.compact),
+            WaterPortionChips(
+              selectedMl: _grams,
+              onSelected: (ml) => setState(() => _grams = ml),
+            ),
+          ],
           const SizedBox(height: AppSpacing.section),
           Text(l10n.nutritionResult, style: theme.textTheme.sectionTitle),
           const SizedBox(height: 4),
@@ -451,7 +472,7 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
               ),
               const SizedBox(width: 6),
               Text(
-                'kcal · ${_grams.round()} g',
+                'kcal · ${_grams.round()} ${food.quantityUnit}',
                 style: theme.textTheme.statUnit,
               ),
             ],
@@ -514,7 +535,7 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(s.label, style: theme.textTheme.rowTitle),
                   subtitle: Text(
-                    '${s.grams.round()} g',
+                    '${s.grams.round()} ${food.quantityUnit}',
                     style: theme.textTheme.meta,
                   ),
                   trailing: const InkIcon(InkGlyph.chevronRight),
@@ -586,9 +607,14 @@ class _FoodDetailPageState extends ConsumerState<FoodDetailPage> {
 }
 
 class _GramsStepper extends StatelessWidget {
-  const _GramsStepper({required this.grams, required this.onStep});
+  const _GramsStepper({
+    required this.grams,
+    required this.onStep,
+    required this.unit,
+  });
 
   final double grams;
+  final String unit;
   final ValueChanged<double> onStep;
 
   @override
@@ -608,7 +634,7 @@ class _GramsStepper extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            '${grams.round()} g',
+            '${grams.round()} $unit',
             textAlign: TextAlign.center,
             style: theme.textTheme.sectionTitle,
           ),

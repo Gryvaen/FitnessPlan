@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import 'app_localizations.dart';
 import '../data/db.dart';
+import '../domain/food_quantity.dart';
+export '../domain/food_quantity.dart';
 import '../domain/body_metrics.dart';
 import '../domain/calendar_day.dart';
 import '../domain/calorie_calculator.dart';
@@ -272,4 +274,11 @@ extension ExerciseCategoryL10n on String {
       _ => this,
     };
   }
+}
+
+extension FoodQuantityL10n on FoodItem {
+  String quantityLabel(AppLocalizations l10n) =>
+      countsAsWater ? l10n.volumeMl : l10n.grams;
+  String per100Label(AppLocalizations l10n) =>
+      countsAsWater ? l10n.per100ml : l10n.per100g;
 }

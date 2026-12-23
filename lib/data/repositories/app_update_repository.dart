@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../network/network_failure.dart';
+
 const kGithubOwner = 'Gryvaen';
 const kGithubRepo = 'FitnessPlan';
 
@@ -308,6 +310,7 @@ abstract final class AppUpdateLogic {
 class AppUpdateRepository {
   AppUpdateRepository({
     this._client,
+    this.networkStatus = queryNetworkStatus,
     this.userAgentVersion = '0.0.0',
     this.downloadProbe,
     this.sourceTimeout = const Duration(seconds: 15),
@@ -315,6 +318,7 @@ class AppUpdateRepository {
   });
 
   final http.Client? _client;
+  final NetworkStatusQuery networkStatus;
   final String userAgentVersion;
   final Future<double> Function(String url)? downloadProbe;
   final Duration sourceTimeout;
@@ -327,11 +331,13 @@ class AppUpdateRepository {
   };
 
   Future<List<LatestRelease>> fetchReleases({String? localVersion}) async {
+    await requireNetwork(networkStatus);
     final results = await Future.wait([
       _fetchSource(UpdateSource.gitee),
       _fetchSource(UpdateSource.github),
     ]);
-    final [gitee, github] = results;
+    final gitee = results[0].releases;
+    final github = results[1].releases;
     if (gitee.isEmpty && github.isNotEmpty) {
       final newest = github.reduce(
         (a, b) => AppUpdateLogic.isNewer(a.version, b.version) ? b : a,
@@ -340,17 +346,33 @@ class AppUpdateRepository {
       if (mirror != null) gitee.add(mirror);
     }
     final releases = [...gitee, ...github];
-    if (releases.isEmpty) throw Exception('所有更新源均不可用或没有有效的更新清单');
+    if (releases.isEmpty) {
+      final failures = results.expand((r) => r.failures).toList();
+      if (failures.isNotEmpty) throw NetworkFailure.aggregate(failures);
+    }
     // ABI selection happens after both sources have been collected.
     return releases;
   }
 
-  Future<List<LatestRelease>> _fetchSource(UpdateSource source) async {
+  Future<({List<LatestRelease> releases, List<NetworkFailure> failures})>
+  _fetchSource(UpdateSource source) async {
     final client = _client ?? http.Client();
+    final failures = <NetworkFailure>[];
     try {
-      return await _fetchSourceInner(source, client).timeout(sourceTimeout);
-    } catch (_) {
-      return [];
+      final releases = await _fetchSourceInner(
+        source,
+        client,
+        failures,
+      ).timeout(sourceTimeout);
+      return (releases: releases, failures: failures);
+    } catch (error) {
+      failures.add(
+        NetworkFailure.from(
+          error,
+          source: source == UpdateSource.github ? 'GitHub' : 'Gitee',
+        ),
+      );
+      return (releases: <LatestRelease>[], failures: failures);
     } finally {
       if (_client == null) client.close();
     }
@@ -359,6 +381,7 @@ class AppUpdateRepository {
   Future<List<LatestRelease>> _fetchSourceInner(
     UpdateSource source,
     http.Client client,
+    List<NetworkFailure> failures,
   ) async {
     final github = source == UpdateSource.github;
     // Only the newest few releases matter. Each GitHub release is ~15 KB of
@@ -382,9 +405,19 @@ class AppUpdateRepository {
       headers: github ? _headers() : {'Accept': 'application/json'},
     );
     if (response.statusCode != 200) {
-      throw Exception('HTTP ${response.statusCode}');
+      throw NetworkFailure(
+        NetworkFailureKind.http,
+        statusCode: response.statusCode,
+      );
     }
     final decoded = jsonDecode(response.body);
+    if (decoded is! List && decoded is! Map) {
+      throw const NetworkFailure(NetworkFailureKind.invalidResponse);
+    }
+    if (decoded is Map && !decoded.containsKey('tag_name') ||
+        decoded is List && decoded.any((item) => item is! Map)) {
+      throw const NetworkFailure(NetworkFailureKind.invalidResponse);
+    }
     final items = decoded is List ? decoded : [decoded];
     final releases = items
         .whereType<Map>()
@@ -394,7 +427,10 @@ class AppUpdateRepository {
       releases.map((j) async {
         try {
           return await _parseVerifiedRelease(j, source, client);
-        } catch (_) {
+        } catch (error) {
+          failures.add(
+            NetworkFailure.from(error, source: github ? 'GitHub' : 'Gitee'),
+          );
           return null;
         }
       }),
@@ -453,9 +489,13 @@ class AppUpdateRepository {
       // Releases before [kFirstManifestVersion]: the GitHub path used before
       // manifests existed, still integrity-checked via GitHub's digests.
       final isLegacy = AppUpdateLogic.isNewer(version, kFirstManifestVersion);
-      if (source != UpdateSource.github || !isLegacy) return null;
+      if (source != UpdateSource.github || !isLegacy) {
+        throw const NetworkFailure(NetworkFailureKind.invalidResponse);
+      }
       final verified = legacy.where((a) => a.isVerified).toList();
-      if (verified.isEmpty) return null;
+      if (verified.isEmpty) {
+        throw const NetworkFailure(NetworkFailureKind.invalidResponse);
+      }
       return LatestRelease(
         tagName: tag,
         version: version,
@@ -469,8 +509,13 @@ class AppUpdateRepository {
           ? {..._headers(), 'Accept': kOctetStream}
           : null,
     );
-    if (manifestResponse.statusCode != 200) return null;
-    return _releaseFromManifest(
+    if (manifestResponse.statusCode != 200) {
+      throw NetworkFailure(
+        NetworkFailureKind.http,
+        statusCode: manifestResponse.statusCode,
+      );
+    }
+    final release = _releaseFromManifest(
       manifestResponse.body,
       tag: tag,
       version: version,
@@ -478,6 +523,10 @@ class AppUpdateRepository {
       source: source,
       urlFor: (name, _) => links[name],
     );
+    if (release == null) {
+      throw const NetworkFailure(NetworkFailureKind.invalidResponse);
+    }
+    return release;
   }
 
   /// Builds a verified release from `update-manifest.json`, keeping only the
@@ -551,6 +600,7 @@ class AppUpdateRepository {
     ReleaseAsset asset,
     UpdateSource preference,
   ) async {
+    await requireNetwork(networkStatus);
     final candidates = [...asset.candidates];
     if (preference != UpdateSource.auto) {
       candidates.sort(

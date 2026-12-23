@@ -1,3 +1,4 @@
+import 'package:diet/data/network/network_failure.dart';
 import 'dart:convert';
 import 'dart:async';
 
@@ -162,6 +163,22 @@ void main() {
       }
     });
   }
+
+  test(
+    'manual offline check keeps its cause while background check stays silent',
+    () async {
+      const failure = NetworkFailure(NetworkFailureKind.offline);
+      repo.fetchLatestError = failure;
+      final notifier = container.read(appUpdateProvider.notifier);
+      await notifier.silentCheckForUpdate('2.8.5', '99');
+      expect(container.read(appUpdateProvider).lastError, isNull);
+      await expectLater(
+        notifier.checkForUpdate('2.8.5', '99'),
+        throwsA(same(failure)),
+      );
+      expect(container.read(appUpdateProvider).phase, AppUpdatePhase.idle);
+    },
+  );
 
   group('silentCheckForUpdate', () {
     test(
@@ -481,6 +498,7 @@ void main() {
       state: ApkDownloadState.failed,
       bytesDownloaded: 0,
       totalBytes: 100,
+      reason: 503,
     );
     await tester.pump(const Duration(seconds: 1));
     expect(repo.enqueueCalls, 2);
@@ -489,11 +507,22 @@ void main() {
       state: ApkDownloadState.failed,
       bytesDownloaded: 0,
       totalBytes: 100,
+      reason: 1006,
     );
     await tester.pump(const Duration(seconds: 1));
     expect(repo.enqueueCalls, 2);
     expect(container.read(appUpdateProvider).phase, AppUpdatePhase.idle);
     expect(container.read(appUpdateProvider).lastError, isNotNull);
+    expect(
+      container
+          .read(appUpdateProvider)
+          .networkFailure!
+          .causes
+          .map((e) => e.kind),
+      containsAll([NetworkFailureKind.http, NetworkFailureKind.storageFull]),
+    );
+    container.read(appUpdateProvider.notifier).clearFeedback();
+    expect(container.read(appUpdateProvider).networkFailure, isNull);
     expect(prefs.getString('app_update_download_session'), isNull);
   });
 
@@ -588,6 +617,7 @@ void main() {
     now = now.add(const Duration(minutes: 5));
     await tester.pump(const Duration(seconds: 1));
     expect(repo.enqueueCalls, 1);
+    expect(container.read(appUpdateProvider).waitingForNetwork, isTrue);
     repo.downloadInfos[1] = const ApkDownloadInfo(
       state: ApkDownloadState.running,
       bytesDownloaded: 0,
@@ -596,6 +626,7 @@ void main() {
     now = now.add(const Duration(seconds: 10));
     await tester.pump(const Duration(seconds: 1));
     expect(repo.enqueueCalls, 1);
+    expect(container.read(appUpdateProvider).waitingForNetwork, isFalse);
   });
 
   updateTest('checksum failure never installs and tries other mirror', (

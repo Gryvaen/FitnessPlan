@@ -1,3 +1,4 @@
+import 'package:diet/data/network/network_failure.dart';
 import 'dart:io';
 
 import 'package:diet/data/pet/pet_clips.dart';
@@ -31,6 +32,44 @@ void main() {
         ..writeAsBytesSync(bytesFor(f));
     }
   }
+
+  test(
+    'reports offline before download but cached files remain usable',
+    () async {
+      NetworkFailure? failure;
+      final repo = PetPackRepository(
+        rootDir: () async => root,
+        networkStatus: () async => false,
+        client: MockClient((_) async => fail('offline must not request')),
+      );
+      expect(
+        await repo.ensureStage(stage, onFailure: (e) => failure = e),
+        isFalse,
+      );
+      expect(failure?.kind, NetworkFailureKind.offline);
+      writeLocal(files);
+      failure = null;
+      expect(
+        await repo.ensureStage(stage, onFailure: (e) => failure = e),
+        isTrue,
+      );
+      expect(failure, isNull);
+    },
+  );
+  test('reports each failed mirror with HTTP status', () async {
+    NetworkFailure? failure;
+    final repo = PetPackRepository(
+      rootDir: () async => root,
+      networkStatus: () async => true,
+      client: MockClient((_) async => http.Response('unavailable', 503)),
+    );
+    expect(
+      await repo.ensureStage(stage, onFailure: (e) => failure = e),
+      isFalse,
+    );
+    expect(failure?.causes, hasLength(2));
+    expect(failure!.causes.every((e) => e.statusCode == 503), isTrue);
+  });
 
   test('the pup stage pack is every clip of every level', () {
     expect(files, isNotEmpty);

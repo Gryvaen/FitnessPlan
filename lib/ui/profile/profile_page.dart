@@ -7,6 +7,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../data/network/network_failure.dart';
+import '../../l10n/network_failure_l10n.dart';
 import '../../data/repositories/data_backup_repository.dart';
 import '../../data/repositories/app_update_repository.dart';
 import '../../data/services/permission_gate.dart';
@@ -365,12 +367,26 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         return;
       }
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.checkUpdateFailed('$e'))),
+        SnackBar(
+          content: Text(
+            l10n.checkUpdateFailed(NetworkFailure.from(e).describe(l10n)),
+          ),
+        ),
       );
+    } on NetworkFailure catch (error) {
+      if (!mounted) return;
+      final message = error.kind == NetworkFailureKind.noReleases
+          ? error.describe(l10n)
+          : l10n.checkUpdateFailed(error.describe(l10n));
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.checkUpdateFailed('$e'))),
+        SnackBar(
+          content: Text(
+            l10n.checkUpdateFailed(NetworkFailure.from(e).describe(l10n)),
+          ),
+        ),
       );
     }
   }
@@ -388,7 +404,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final messenger = ScaffoldMessenger.of(context);
       if (next.lastError != null && next.lastError != prev?.lastError) {
         messenger.showSnackBar(
-          SnackBar(content: Text(l10n.checkUpdateFailed(next.lastError!))),
+          SnackBar(
+            content: Text(
+              l10n.networkDownloadFailed(
+                next.networkFailure?.describe(l10n) ?? next.lastError!,
+              ),
+            ),
+          ),
         );
         ref.read(appUpdateProvider.notifier).clearFeedback();
       } else if (next.lastOpenMessage != null &&
@@ -488,7 +510,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       if (isAndroid)
                         IconButton(
                           tooltip: update.phase == AppUpdatePhase.downloading
-                              ? (update.progress > 0
+                              ? (update.waitingForNetwork
+                                    ? l10n.networkWaiting
+                                    : update.progress > 0
                                     ? '${(update.progress * 100).toStringAsFixed(0)}%'
                                     : l10n.connecting)
                               : update.readyVersion != null

@@ -13,6 +13,7 @@ import '../../domain/maintain_balance.dart';
 import '../../domain/models.dart';
 import '../../domain/pet.dart';
 import '../../l10n/app_localizations_ext.dart';
+import '../../l10n/network_failure_l10n.dart';
 import '../../providers/app_providers.dart';
 import '../../route_observer.dart';
 import '../ink/ink_icon.dart';
@@ -224,7 +225,9 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> with RouteAware {
       repo.prune({stage, ?next}).catchError((_) {});
     }
     if (consent == PetPackConsent.accepted) {
-      ref.read(petPackDownloadProvider.notifier).start(stages);
+      ref
+          .read(petPackDownloadProvider.notifier)
+          .start(stages, userInitiated: false);
       return;
     }
     if (consent == null && missing > 0 && memory != null) {
@@ -384,6 +387,14 @@ class _PetCutHomeState extends ConsumerState<_PetCutHome> with RouteAware {
                         ? () {}
                         : () => _downloadPacks(packStage),
                   ),
+                  if (download.failed && download.failure != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        download.failure!.describe(l10n),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
                 ],
                 if (kDebugMode) ...[
                   const SizedBox(height: 12),

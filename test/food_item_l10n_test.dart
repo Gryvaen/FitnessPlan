@@ -20,6 +20,7 @@ void main() {
     sugarPer100: 0,
     saturatedFatPer100: 2.2,
     calciumMgPer100: 6,
+    waterMlPer100: 0,
     isTemporary: false,
     isCustom: false,
   );
@@ -38,6 +39,7 @@ void main() {
     sugarPer100: 1,
     saturatedFatPer100: 0.5,
     calciumMgPer100: 20,
+    waterMlPer100: 0,
     isTemporary: false,
     isCustom: true,
   );
@@ -64,33 +66,22 @@ void main() {
   }
 
   testWidgets('English locale uses nameEn when present', (tester) async {
-    final result = await displayNameUnder(
-      tester,
-      const Locale('en'),
-      withEn,
-    );
+    final result = await displayNameUnder(tester, const Locale('en'), withEn);
     expect(result, 'Pork (Lean)');
   });
 
   testWidgets('Chinese locale always uses the Chinese name', (tester) async {
-    final result = await displayNameUnder(
-      tester,
-      const Locale('zh'),
-      withEn,
-    );
+    final result = await displayNameUnder(tester, const Locale('zh'), withEn);
     expect(result, '猪肉(瘦)');
   });
 
-  testWidgets(
-    'English locale falls back to Chinese name when nameEn is absent '
-    '(e.g. custom foods)',
-    (tester) async {
-      final result = await displayNameUnder(
-        tester,
-        const Locale('en'),
-        withoutEn,
-      );
-      expect(result, '自制沙拉');
-    },
-  );
+  testWidgets('English locale falls back to Chinese name when nameEn is absent '
+      '(e.g. custom foods)', (tester) async {
+    final result = await displayNameUnder(
+      tester,
+      const Locale('en'),
+      withoutEn,
+    );
+    expect(result, '自制沙拉');
+  });
 }

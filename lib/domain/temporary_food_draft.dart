@@ -38,6 +38,7 @@ class TemporaryFoodDraft {
       sugarPer100: nutrition.sugarG * factor,
       saturatedFatPer100: nutrition.saturatedFatG * factor,
       calciumMgPer100: nutrition.calciumMg * factor,
+      waterMlPer100: 0,
     );
   }
 

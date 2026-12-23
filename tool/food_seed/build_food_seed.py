@@ -823,7 +823,15 @@ def main() -> None:
     off = off_to_items(off_raw)
     print(f"OFF eligible (Chinese + macros): {len(off)}")
     # Priority: OFF < Sanotsu < CFCT CSV (CSV wins collisions)
+    # Plain water is a built-in beverage even when external datasets omit it.
+    cfct.setdefault("水", {"name": "水", "name_en": "Water", "category": "饮料",
+                          "kcal": 0, "protein": 0, "carb": 0, "fat": 0,
+                          "alcohol": 0, "fiber": 0, "sodium_mg": 0, "sugar": 0,
+                          "saturated_fat": 0, "calcium_mg": 0})
     foods = merge_priority(off, sanotsu, cfct)
+    for food in foods:
+        if food["name"] in ("水", "矿泉水"):
+            food["water_ml_per_100"] = 100
     packaged = sum(1 for f in foods if f["category"] == "包装食品")
     print(f"merged unique: {len(foods)} (包装食品={packaged})")
 

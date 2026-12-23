@@ -411,8 +411,9 @@ class MacroColumn extends StatelessWidget {
   }
 }
 
-/// Water cup: thin lid on top (tap = undo one serving) and a glass body
-/// below (tap = add one serving). Total height matches the calorie ring.
+/// Water cup: thin lid on top (tap = undo one serving of directly logged
+/// water) and a glass body below (tap = add one serving). Total height
+/// matches the calorie ring.
 class WaterCupControl extends StatelessWidget {
   const WaterCupControl({
     super.key,

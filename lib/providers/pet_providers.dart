@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/network/network_failure.dart';
 import '../data/repositories/pet_ledger_repository.dart';
 import '../data/pet/pet_clips.dart';
 import '../data/repositories/pet_pack_repository.dart';
@@ -453,6 +454,7 @@ class PetPackDownload {
     this.total = 0,
     this.running = false,
     this.failed = false,
+    this.failure,
   });
 
   final PetStage? stage;
@@ -460,6 +462,7 @@ class PetPackDownload {
   final int total;
   final bool running;
   final bool failed;
+  final NetworkFailure? failure;
 
   double get progress => total == 0 ? 0 : done / total;
 }
@@ -472,14 +475,16 @@ class PetPackDownloader extends Notifier<PetPackDownload> {
   PetPackDownload build() => const PetPackDownload();
 
   /// 依次下载这些时期的动画包；已经在下载时忽略。
-  Future<void> start(List<PetStage> stages) async {
+  Future<void> start(List<PetStage> stages, {bool userInitiated = true}) async {
     if (state.running) return;
     final repo = ref.read(petPackRepositoryProvider);
     for (final stage in stages) {
       if (petPackBytes(stage) == 0) continue;
       state = PetPackDownload(stage: stage, running: true);
+      NetworkFailure? failure;
       final ok = await repo.ensureStage(
         stage,
+        onFailure: (error) => failure = error,
         onProgress: (done, total) => state = PetPackDownload(
           stage: stage,
           done: done,
@@ -490,7 +495,11 @@ class PetPackDownloader extends Notifier<PetPackDownload> {
       // 下好的级立刻换成动画。
       ref.invalidate(petClipSourceProvider);
       if (!ok) {
-        state = PetPackDownload(stage: stage, failed: true);
+        state = PetPackDownload(
+          stage: stage,
+          failed: true,
+          failure: userInitiated ? failure : null,
+        );
         return;
       }
     }

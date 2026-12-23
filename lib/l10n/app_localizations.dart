@@ -4779,6 +4779,18 @@ abstract class AppLocalizations {
   /// **'Undo {ml} ml water'**
   String waterUndoMl(int ml);
 
+  /// No description provided for @waterCupPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'A cup'**
+  String get waterCupPortion;
+
+  /// No description provided for @waterBottlePortion.
+  ///
+  /// In en, this message translates to:
+  /// **'A bottle'**
+  String get waterBottlePortion;
+
   /// No description provided for @mealsSummary.
   ///
   /// In en, this message translates to:
@@ -7478,6 +7490,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off animation sounds'**
   String get petSoundTurnOff;
+
+  /// No description provided for @networkOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No network connection. Enable Wi-Fi or mobile data and try again.'**
+  String get networkOffline;
+
+  /// No description provided for @networkConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect to the server. Check your network or proxy settings and try again.'**
+  String get networkConnection;
+
+  /// No description provided for @networkDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot resolve the server address. Check your network or DNS settings and try again.'**
+  String get networkDns;
+
+  /// No description provided for @networkTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Check your connection and try again.'**
+  String get networkTimeout;
+
+  /// No description provided for @networkSecureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot establish a secure connection. Check your device clock and network settings.'**
+  String get networkSecureConnection;
+
+  /// No description provided for @networkForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The server denied access (HTTP 403). Try again later or switch networks.'**
+  String get networkForbidden;
+
+  /// No description provided for @networkNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested resource was not found (HTTP 404). Try again later.'**
+  String get networkNotFound;
+
+  /// No description provided for @networkRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests (HTTP 429). Try again later.'**
+  String get networkRateLimited;
+
+  /// No description provided for @networkHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an error (HTTP {status}). Try again later.'**
+  String networkHttp(String status);
+
+  /// No description provided for @networkInvalidResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The server response or update manifest is invalid. Try again later.'**
+  String get networkInvalidResponse;
+
+  /// No description provided for @networkIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed verification. Download it again.'**
+  String get networkIntegrity;
+
+  /// No description provided for @networkStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save the download. Check storage space and access permissions.'**
+  String get networkStorage;
+
+  /// No description provided for @networkStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage space. Free up space and try again.'**
+  String get networkStorageFull;
+
+  /// No description provided for @networkMissingDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The download task is missing. Download it again.'**
+  String get networkMissingDownload;
+
+  /// No description provided for @networkNoReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates are available.'**
+  String get networkNoReleases;
+
+  /// No description provided for @networkUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation failed for an unknown reason. Try again later.'**
+  String get networkUnknown;
+
+  /// No description provided for @networkWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Network disconnected. Waiting for connection.'**
+  String get networkWaiting;
+
+  /// No description provided for @networkDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String networkDownloadFailed(String error);
+
+  /// No description provided for @volumeMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volumeMl;
+
+  /// No description provided for @per100ml.
+  ///
+  /// In en, this message translates to:
+  /// **'Per 100 ml'**
+  String get per100ml;
+
+  /// No description provided for @manualVolumeToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter volume manually'**
+  String get manualVolumeToggle;
+
+  /// No description provided for @invalidVolumeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid volume greater than 0'**
+  String get invalidVolumeValue;
 }
 
 class _AppLocalizationsDelegate

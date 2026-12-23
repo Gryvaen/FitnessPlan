@@ -1,3 +1,4 @@
+import 'package:diet/data/network/network_failure.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
@@ -34,6 +35,61 @@ String manifest({String? sha, String version = '3.0.0'}) => jsonEncode({
 });
 
 void main() {
+  test(
+    'offline preflight avoids HTTP; unknown status still requests',
+    () async {
+      var requests = 0;
+      final client = MockClient((_) async {
+        requests++;
+        return http.Response('[]', 200);
+      });
+      final offline = AppUpdateRepository(
+        client: client,
+        networkStatus: () async => false,
+      );
+      await expectLater(
+        offline.fetchReleases(),
+        throwsA(
+          isA<NetworkFailure>().having(
+            (e) => e.kind,
+            'kind',
+            NetworkFailureKind.offline,
+          ),
+        ),
+      );
+      expect(requests, 0);
+      expect(
+        await AppUpdateRepository(
+          client: client,
+          networkStatus: () async => null,
+        ).fetchReleases(),
+        isEmpty,
+      );
+      expect(requests, 2);
+    },
+  );
+  test('preserves per-source status and transport errors', () async {
+    final repo = AppUpdateRepository(
+      networkStatus: () async => true,
+      client: MockClient((request) async {
+        if (request.url.host == 'gitee.com') {
+          return http.Response('forbidden', 403);
+        }
+        throw TimeoutException('timeout');
+      }),
+    );
+    await expectLater(
+      repo.fetchReleases(),
+      throwsA(
+        isA<NetworkFailure>().having(
+          (e) => e.causes.map((f) => f.kind),
+          'causes',
+          containsAll([NetworkFailureKind.http, NetworkFailureKind.timeout]),
+        ),
+      ),
+    );
+  });
+
   test('falls back to Gitee download links when its API is blocked', () async {
     const universal = 'FitnessPlan-3.0.0-android.apk';
     const giteeBase = 'https://gitee.com/$kGiteeRepo/releases/download/v3.0.0';
@@ -224,7 +280,11 @@ void main() {
           return http.Response(jsonEncode([j]), 200);
         }),
       );
-      await expectLater(repo.fetchReleases(), throwsException);
+      if (['draft', 'prerelease', 'bad-version'].contains(invalid)) {
+        expect(await repo.fetchReleases(), isEmpty);
+      } else {
+        await expectLater(repo.fetchReleases(), throwsException);
+      }
     });
   }
 

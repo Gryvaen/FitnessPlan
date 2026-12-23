@@ -6060,6 +6060,22 @@
     "name_en": "Apple Juice"
   },
   {
+    "name": "水",
+    "category": "饮料",
+    "kcal": 0,
+    "protein": 0,
+    "carb": 0,
+    "fat": 0,
+    "alcohol": 0,
+    "fiber": 0,
+    "sodium_mg": 0,
+    "sugar": 0,
+    "saturated_fat": 0,
+    "calcium_mg": 0,
+    "water_ml_per_100": 100,
+    "name_en": "Water"
+  },
+  {
     "name": "矿泉水",
     "category": "饮料",
     "kcal": 0,
@@ -6072,6 +6088,7 @@
     "sugar": 0,
     "saturated_fat": 0,
     "calcium_mg": 5,
+    "water_ml_per_100": 100,
     "name_en": "Mineral Water"
   },
   {

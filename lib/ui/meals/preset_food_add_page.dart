@@ -12,6 +12,7 @@ import '../theme/macro_color.dart';
 import '../theme/sport_chrome.dart';
 import '../widgets/form_options.dart';
 import '../widgets/search_field_focus.dart';
+import '../widgets/water_portion_chips.dart';
 
 /// Uses the food-picking controls from 记一笔, but saves to a preset only.
 class PresetFoodAddPage extends ConsumerStatefulWidget {
@@ -90,7 +91,7 @@ class _PresetFoodAddPageState extends ConsumerState<PresetFoodAddPage> {
     setState(() {
       _selected = food;
       _servings = servings;
-      _grams = lastGrams ?? 100;
+      _grams = food.defaultLogGrams(lastGrams);
     });
   }
 
@@ -182,7 +183,7 @@ class _PresetFoodAddPageState extends ConsumerState<PresetFoodAddPage> {
       ),
       subtitle: Text(
         '${food.category.localizedCategory(context.l10n)} · '
-        '${food.kcalPer100.round()} kcal/100g',
+        '${food.kcalPer100.round()} kcal/100${food.quantityUnit}',
         style: theme.textTheme.meta,
       ),
       onTap: () => _selectFood(food),
@@ -289,10 +290,17 @@ class _PresetFoodAddPageState extends ConsumerState<PresetFoodAddPage> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(_selected!.displayName(context)),
                       subtitle: Text(
-                        '${_selected!.kcalPer100.round()} kcal / 100g',
+                        '${_selected!.kcalPer100.round()} kcal / 100${_selected!.quantityUnit}',
                         style: theme.textTheme.meta,
                       ),
                     ),
+                    if (_selected!.countsAsWater) ...[
+                      WaterPortionChips(
+                        selectedMl: _grams,
+                        onSelected: (ml) => setState(() => _grams = ml),
+                      ),
+                      const SizedBox(height: AppSpacing.field),
+                    ],
                     if (_servings.isNotEmpty) ...[
                       Text(
                         l10n.commonPortions,
@@ -306,7 +314,7 @@ class _PresetFoodAddPageState extends ConsumerState<PresetFoodAddPage> {
                           for (final serving in _servings)
                             SoftChip(
                               label:
-                                  '${serving.label} · ${serving.grams.round()}g',
+                                  '${serving.label} · ${serving.grams.round()}${_selected!.quantityUnit}',
                               selected: (_grams - serving.grams).abs() < 0.01,
                               onTap: () =>
                                   setState(() => _grams = serving.grams),
@@ -316,13 +324,13 @@ class _PresetFoodAddPageState extends ConsumerState<PresetFoodAddPage> {
                       const SizedBox(height: AppSpacing.field),
                     ],
                     AppDropdown<double>(
-                      label: l10n.grams,
+                      label: _selected!.quantityLabel(l10n),
                       value: FormOptions.snapDouble(
                         FormOptions.mealGrams(),
                         _grams,
                       ),
                       items: FormOptions.mealGrams(),
-                      suffixText: 'g',
+                      suffixText: _selected!.quantityUnit,
                       itemLabel: formatKg,
                       onChanged: (value) => setState(() => _grams = value),
                     ),

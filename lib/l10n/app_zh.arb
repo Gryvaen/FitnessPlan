@@ -2139,6 +2139,8 @@
   "eatenOfTarget": "已摄入 {eaten} / 目标 {target}",
   "waterAddMl": "加水 {ml} ml",
   "waterUndoMl": "撤回 {ml} ml",
+  "waterCupPortion": "一杯",
+  "waterBottlePortion": "一瓶",
   "mealsSummary": "{count} 条 · {kcal} kcal",
   "legacyTargetHint": "旧版估算：该日期早于按日目标记录，显示的目标由当前档案推算。",
   "dietCompleteToggle": "今日饮食记录完整",
@@ -2681,5 +2683,41 @@
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
   "petPackRetry": "动画没下完，点一下重试",
   "petSoundTurnOn": "打开动画音效",
-  "petSoundTurnOff": "关闭动画音效"
+  "petSoundTurnOff": "关闭动画音效",
+  "networkOffline": "未连接网络，请开启 Wi-Fi 或移动数据后重试",
+  "networkConnection": "无法连接服务器，请检查网络或代理设置后重试",
+  "networkDns": "无法解析服务器地址，请检查网络或 DNS 设置后重试",
+  "networkTimeout": "请求超时，请检查网络后重试",
+  "networkSecureConnection": "无法建立安全连接，请检查设备时间和网络设置",
+  "networkForbidden": "服务器拒绝访问（HTTP 403），请稍后重试或切换网络",
+  "networkNotFound": "请求的资源不存在（HTTP 404），请稍后重试",
+  "networkRateLimited": "请求过于频繁（HTTP 429），请稍后重试",
+  "networkHttp": "服务器返回错误（HTTP {status}），请稍后重试",
+  "@networkHttp": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "networkInvalidResponse": "服务器响应格式异常或更新清单无效，请稍后重试",
+  "networkIntegrity": "下载文件校验失败，请重新下载",
+  "networkStorage": "无法保存下载文件，请检查存储空间和访问权限",
+  "networkStorageFull": "存储空间不足，请清理空间后重试",
+  "networkMissingDownload": "下载任务已丢失，请重新下载",
+  "networkNoReleases": "暂无可用更新",
+  "networkUnknown": "操作失败，原因未知，请稍后重试",
+  "networkWaiting": "网络已断开，等待恢复",
+  "networkDownloadFailed": "下载失败：{error}",
+  "@networkDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "volumeMl": "容量",
+  "per100ml": "每100 ml",
+"manualVolumeToggle": "手动输入容量",
+  "invalidVolumeValue": "请输入大于 0 的有效容量"
 }

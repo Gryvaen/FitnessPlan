@@ -56,6 +56,12 @@ final todayIntakeProvider = Provider<MacroIntake>((ref) {
 
 final waterMlProvider = StreamProvider<int>((ref) {
   final day = ref.watch(selectedDayProvider);
+  return ref.watch(waterRepositoryProvider).watchTotalMlForDay(day);
+});
+
+/// Direct cup-tap millilitres only; used to decide whether the lid can undo.
+final waterTapMlProvider = StreamProvider<int>((ref) {
+  final day = ref.watch(selectedDayProvider);
   return ref.watch(waterRepositoryProvider).watchMlForDay(day);
 });
 

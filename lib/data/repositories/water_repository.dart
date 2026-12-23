@@ -47,6 +47,29 @@ class WaterRepository {
         .map((rows) => rows.isEmpty ? 0 : rows.first.ml);
   }
 
+  /// Cup taps and beverage entries are independent sources, summed only on read.
+  Selectable<QueryRow> _totalForDay(DateTime day) {
+    final start = _dayStart(day);
+    final end = DateTime(start.year, start.month, start.day + 1);
+    return _db.customSelect(
+      'SELECT COALESCE((SELECT SUM(ml) FROM water_logs WHERE date = ?), 0) '
+      '+ COALESCE((SELECT SUM(water_ml) FROM meal_entries WHERE date >= ? AND date < ?), 0) AS total',
+      variables: [
+        Variable.withDateTime(start),
+        Variable.withDateTime(start),
+        Variable.withDateTime(end),
+      ],
+      readsFrom: {_db.waterLogs, _db.mealEntries},
+    );
+  }
+
+  Future<int> totalMlForDay(DateTime day) async =>
+      (await _totalForDay(day).getSingle()).read<double>('total').round();
+
+  Stream<int> watchTotalMlForDay(DateTime day) => _totalForDay(
+    day,
+  ).watchSingle().map((row) => row.read<double>('total').round());
+
   Future<void> setMlForDay(DateTime day, int ml) async {
     CalendarDay.ensureEditableDay(day);
     final key = _dayStart(day);

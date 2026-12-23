@@ -167,6 +167,18 @@ class $FoodItemsTable extends FoodItems
     requiredDuringInsert: false,
     defaultValue: const Constant(0.0),
   );
+  static const VerificationMeta _waterMlPer100Meta = const VerificationMeta(
+    'waterMlPer100',
+  );
+  @override
+  late final GeneratedColumn<double> waterMlPer100 = GeneratedColumn<double>(
+    'water_ml_per100',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
   static const VerificationMeta _isCustomMeta = const VerificationMeta(
     'isCustom',
   );
@@ -213,6 +225,7 @@ class $FoodItemsTable extends FoodItems
     sugarPer100,
     saturatedFatPer100,
     calciumMgPer100,
+    waterMlPer100,
     isCustom,
     isTemporary,
   ];
@@ -342,6 +355,15 @@ class $FoodItemsTable extends FoodItems
         ),
       );
     }
+    if (data.containsKey('water_ml_per100')) {
+      context.handle(
+        _waterMlPer100Meta,
+        waterMlPer100.isAcceptableOrUnknown(
+          data['water_ml_per100']!,
+          _waterMlPer100Meta,
+        ),
+      );
+    }
     if (data.containsKey('is_custom')) {
       context.handle(
         _isCustomMeta,
@@ -422,6 +444,10 @@ class $FoodItemsTable extends FoodItems
         DriftSqlType.double,
         data['${effectivePrefix}calcium_mg_per100'],
       )!,
+      waterMlPer100: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}water_ml_per100'],
+      )!,
       isCustom: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
@@ -470,6 +496,10 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
   /// Calcium mg/100g.
   final double calciumMgPer100;
 
+  /// Drinking-water volume per 100 g/ml. Only plain water and mineral water
+  /// are seeded above zero; other foods stay at the default.
+  final double waterMlPer100;
+
   /// User-created foods survive seed sync deletion.
   final bool isCustom;
   final bool isTemporary;
@@ -488,6 +518,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
     required this.sugarPer100,
     required this.saturatedFatPer100,
     required this.calciumMgPer100,
+    required this.waterMlPer100,
     required this.isCustom,
     required this.isTemporary,
   });
@@ -510,6 +541,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
     map['sugar_per100'] = Variable<double>(sugarPer100);
     map['saturated_fat_per100'] = Variable<double>(saturatedFatPer100);
     map['calcium_mg_per100'] = Variable<double>(calciumMgPer100);
+    map['water_ml_per100'] = Variable<double>(waterMlPer100);
     map['is_custom'] = Variable<bool>(isCustom);
     map['is_temporary'] = Variable<bool>(isTemporary);
     return map;
@@ -533,6 +565,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
       sugarPer100: Value(sugarPer100),
       saturatedFatPer100: Value(saturatedFatPer100),
       calciumMgPer100: Value(calciumMgPer100),
+      waterMlPer100: Value(waterMlPer100),
       isCustom: Value(isCustom),
       isTemporary: Value(isTemporary),
     );
@@ -560,6 +593,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
         json['saturatedFatPer100'],
       ),
       calciumMgPer100: serializer.fromJson<double>(json['calciumMgPer100']),
+      waterMlPer100: serializer.fromJson<double>(json['waterMlPer100']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
       isTemporary: serializer.fromJson<bool>(json['isTemporary']),
     );
@@ -582,6 +616,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
       'sugarPer100': serializer.toJson<double>(sugarPer100),
       'saturatedFatPer100': serializer.toJson<double>(saturatedFatPer100),
       'calciumMgPer100': serializer.toJson<double>(calciumMgPer100),
+      'waterMlPer100': serializer.toJson<double>(waterMlPer100),
       'isCustom': serializer.toJson<bool>(isCustom),
       'isTemporary': serializer.toJson<bool>(isTemporary),
     };
@@ -602,6 +637,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
     double? sugarPer100,
     double? saturatedFatPer100,
     double? calciumMgPer100,
+    double? waterMlPer100,
     bool? isCustom,
     bool? isTemporary,
   }) => FoodItem(
@@ -619,6 +655,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
     sugarPer100: sugarPer100 ?? this.sugarPer100,
     saturatedFatPer100: saturatedFatPer100 ?? this.saturatedFatPer100,
     calciumMgPer100: calciumMgPer100 ?? this.calciumMgPer100,
+    waterMlPer100: waterMlPer100 ?? this.waterMlPer100,
     isCustom: isCustom ?? this.isCustom,
     isTemporary: isTemporary ?? this.isTemporary,
   );
@@ -656,6 +693,9 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
       calciumMgPer100: data.calciumMgPer100.present
           ? data.calciumMgPer100.value
           : this.calciumMgPer100,
+      waterMlPer100: data.waterMlPer100.present
+          ? data.waterMlPer100.value
+          : this.waterMlPer100,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
       isTemporary: data.isTemporary.present
           ? data.isTemporary.value
@@ -680,6 +720,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
           ..write('sugarPer100: $sugarPer100, ')
           ..write('saturatedFatPer100: $saturatedFatPer100, ')
           ..write('calciumMgPer100: $calciumMgPer100, ')
+          ..write('waterMlPer100: $waterMlPer100, ')
           ..write('isCustom: $isCustom, ')
           ..write('isTemporary: $isTemporary')
           ..write(')'))
@@ -702,6 +743,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
     sugarPer100,
     saturatedFatPer100,
     calciumMgPer100,
+    waterMlPer100,
     isCustom,
     isTemporary,
   );
@@ -723,6 +765,7 @@ class FoodItem extends DataClass implements Insertable<FoodItem> {
           other.sugarPer100 == this.sugarPer100 &&
           other.saturatedFatPer100 == this.saturatedFatPer100 &&
           other.calciumMgPer100 == this.calciumMgPer100 &&
+          other.waterMlPer100 == this.waterMlPer100 &&
           other.isCustom == this.isCustom &&
           other.isTemporary == this.isTemporary);
 }
@@ -742,6 +785,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
   final Value<double> sugarPer100;
   final Value<double> saturatedFatPer100;
   final Value<double> calciumMgPer100;
+  final Value<double> waterMlPer100;
   final Value<bool> isCustom;
   final Value<bool> isTemporary;
   const FoodItemsCompanion({
@@ -759,6 +803,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
     this.sugarPer100 = const Value.absent(),
     this.saturatedFatPer100 = const Value.absent(),
     this.calciumMgPer100 = const Value.absent(),
+    this.waterMlPer100 = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.isTemporary = const Value.absent(),
   });
@@ -777,6 +822,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
     this.sugarPer100 = const Value.absent(),
     this.saturatedFatPer100 = const Value.absent(),
     this.calciumMgPer100 = const Value.absent(),
+    this.waterMlPer100 = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.isTemporary = const Value.absent(),
   }) : name = Value(name),
@@ -800,6 +846,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
     Expression<double>? sugarPer100,
     Expression<double>? saturatedFatPer100,
     Expression<double>? calciumMgPer100,
+    Expression<double>? waterMlPer100,
     Expression<bool>? isCustom,
     Expression<bool>? isTemporary,
   }) {
@@ -819,6 +866,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
       if (saturatedFatPer100 != null)
         'saturated_fat_per100': saturatedFatPer100,
       if (calciumMgPer100 != null) 'calcium_mg_per100': calciumMgPer100,
+      if (waterMlPer100 != null) 'water_ml_per100': waterMlPer100,
       if (isCustom != null) 'is_custom': isCustom,
       if (isTemporary != null) 'is_temporary': isTemporary,
     });
@@ -839,6 +887,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
     Value<double>? sugarPer100,
     Value<double>? saturatedFatPer100,
     Value<double>? calciumMgPer100,
+    Value<double>? waterMlPer100,
     Value<bool>? isCustom,
     Value<bool>? isTemporary,
   }) {
@@ -857,6 +906,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
       sugarPer100: sugarPer100 ?? this.sugarPer100,
       saturatedFatPer100: saturatedFatPer100 ?? this.saturatedFatPer100,
       calciumMgPer100: calciumMgPer100 ?? this.calciumMgPer100,
+      waterMlPer100: waterMlPer100 ?? this.waterMlPer100,
       isCustom: isCustom ?? this.isCustom,
       isTemporary: isTemporary ?? this.isTemporary,
     );
@@ -907,6 +957,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
     if (calciumMgPer100.present) {
       map['calcium_mg_per100'] = Variable<double>(calciumMgPer100.value);
     }
+    if (waterMlPer100.present) {
+      map['water_ml_per100'] = Variable<double>(waterMlPer100.value);
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -933,6 +986,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItem> {
           ..write('sugarPer100: $sugarPer100, ')
           ..write('saturatedFatPer100: $saturatedFatPer100, ')
           ..write('calciumMgPer100: $calciumMgPer100, ')
+          ..write('waterMlPer100: $waterMlPer100, ')
           ..write('isCustom: $isCustom, ')
           ..write('isTemporary: $isTemporary')
           ..write(')'))
@@ -2014,6 +2068,18 @@ class $MealEntriesTable extends MealEntries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MealEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _waterMlMeta = const VerificationMeta(
+    'waterMl',
+  );
+  @override
+  late final GeneratedColumn<double> waterMl = GeneratedColumn<double>(
+    'water_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
   static const VerificationMeta _caloriesOnlyMeta = const VerificationMeta(
     'caloriesOnly',
   );
@@ -2212,6 +2278,7 @@ class $MealEntriesTable extends MealEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
+    waterMl,
     caloriesOnly,
     id,
     date,
@@ -2243,6 +2310,12 @@ class $MealEntriesTable extends MealEntries
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('water_ml')) {
+      context.handle(
+        _waterMlMeta,
+        waterMl.isAcceptableOrUnknown(data['water_ml']!, _waterMlMeta),
+      );
+    }
     if (data.containsKey('calories_only')) {
       context.handle(
         _caloriesOnlyMeta,
@@ -2381,6 +2454,10 @@ class $MealEntriesTable extends MealEntries
   MealEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MealEntry(
+      waterMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}water_ml'],
+      )!,
       caloriesOnly: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}calories_only'],
@@ -2463,6 +2540,8 @@ class $MealEntriesTable extends MealEntries
 }
 
 class MealEntry extends DataClass implements Insertable<MealEntry> {
+  /// Snapshot counted towards drinking water; legacy entries stay at zero.
+  final double waterMl;
   final bool caloriesOnly;
   final int id;
   final DateTime date;
@@ -2485,6 +2564,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   /// the earliest of its entries' — see `mealLoggedAt`.
   final DateTime? loggedAt;
   const MealEntry({
+    required this.waterMl,
     required this.caloriesOnly,
     required this.id,
     required this.date,
@@ -2507,6 +2587,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['water_ml'] = Variable<double>(waterMl);
     map['calories_only'] = Variable<bool>(caloriesOnly);
     map['id'] = Variable<int>(id);
     map['date'] = Variable<DateTime>(date);
@@ -2532,6 +2613,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
 
   MealEntriesCompanion toCompanion(bool nullToAbsent) {
     return MealEntriesCompanion(
+      waterMl: Value(waterMl),
       caloriesOnly: Value(caloriesOnly),
       id: Value(id),
       date: Value(date),
@@ -2561,6 +2643,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MealEntry(
+      waterMl: serializer.fromJson<double>(json['waterMl']),
       caloriesOnly: serializer.fromJson<bool>(json['caloriesOnly']),
       id: serializer.fromJson<int>(json['id']),
       date: serializer.fromJson<DateTime>(json['date']),
@@ -2585,6 +2668,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'waterMl': serializer.toJson<double>(waterMl),
       'caloriesOnly': serializer.toJson<bool>(caloriesOnly),
       'id': serializer.toJson<int>(id),
       'date': serializer.toJson<DateTime>(date),
@@ -2607,6 +2691,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   }
 
   MealEntry copyWith({
+    double? waterMl,
     bool? caloriesOnly,
     int? id,
     DateTime? date,
@@ -2626,6 +2711,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
     double? calciumMg,
     Value<DateTime?> loggedAt = const Value.absent(),
   }) => MealEntry(
+    waterMl: waterMl ?? this.waterMl,
     caloriesOnly: caloriesOnly ?? this.caloriesOnly,
     id: id ?? this.id,
     date: date ?? this.date,
@@ -2647,6 +2733,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   );
   MealEntry copyWithCompanion(MealEntriesCompanion data) {
     return MealEntry(
+      waterMl: data.waterMl.present ? data.waterMl.value : this.waterMl,
       caloriesOnly: data.caloriesOnly.present
           ? data.caloriesOnly.value
           : this.caloriesOnly,
@@ -2675,6 +2762,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   @override
   String toString() {
     return (StringBuffer('MealEntry(')
+          ..write('waterMl: $waterMl, ')
           ..write('caloriesOnly: $caloriesOnly, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
@@ -2699,6 +2787,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
 
   @override
   int get hashCode => Object.hash(
+    waterMl,
     caloriesOnly,
     id,
     date,
@@ -2722,6 +2811,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MealEntry &&
+          other.waterMl == this.waterMl &&
           other.caloriesOnly == this.caloriesOnly &&
           other.id == this.id &&
           other.date == this.date &&
@@ -2743,6 +2833,7 @@ class MealEntry extends DataClass implements Insertable<MealEntry> {
 }
 
 class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
+  final Value<double> waterMl;
   final Value<bool> caloriesOnly;
   final Value<int> id;
   final Value<DateTime> date;
@@ -2762,6 +2853,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
   final Value<double> calciumMg;
   final Value<DateTime?> loggedAt;
   const MealEntriesCompanion({
+    this.waterMl = const Value.absent(),
     this.caloriesOnly = const Value.absent(),
     this.id = const Value.absent(),
     this.date = const Value.absent(),
@@ -2782,6 +2874,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
     this.loggedAt = const Value.absent(),
   });
   MealEntriesCompanion.insert({
+    this.waterMl = const Value.absent(),
     this.caloriesOnly = const Value.absent(),
     this.id = const Value.absent(),
     required DateTime date,
@@ -2810,6 +2903,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
        carbG = Value(carbG),
        fatG = Value(fatG);
   static Insertable<MealEntry> custom({
+    Expression<double>? waterMl,
     Expression<bool>? caloriesOnly,
     Expression<int>? id,
     Expression<DateTime>? date,
@@ -2830,6 +2924,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
     Expression<DateTime>? loggedAt,
   }) {
     return RawValuesInsertable({
+      if (waterMl != null) 'water_ml': waterMl,
       if (caloriesOnly != null) 'calories_only': caloriesOnly,
       if (id != null) 'id': id,
       if (date != null) 'date': date,
@@ -2852,6 +2947,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
   }
 
   MealEntriesCompanion copyWith({
+    Value<double>? waterMl,
     Value<bool>? caloriesOnly,
     Value<int>? id,
     Value<DateTime>? date,
@@ -2872,6 +2968,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
     Value<DateTime?>? loggedAt,
   }) {
     return MealEntriesCompanion(
+      waterMl: waterMl ?? this.waterMl,
       caloriesOnly: caloriesOnly ?? this.caloriesOnly,
       id: id ?? this.id,
       date: date ?? this.date,
@@ -2896,6 +2993,9 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (waterMl.present) {
+      map['water_ml'] = Variable<double>(waterMl.value);
+    }
     if (caloriesOnly.present) {
       map['calories_only'] = Variable<bool>(caloriesOnly.value);
     }
@@ -2956,6 +3056,7 @@ class MealEntriesCompanion extends UpdateCompanion<MealEntry> {
   @override
   String toString() {
     return (StringBuffer('MealEntriesCompanion(')
+          ..write('waterMl: $waterMl, ')
           ..write('caloriesOnly: $caloriesOnly, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
@@ -10932,6 +11033,7 @@ typedef $$FoodItemsTableCreateCompanionBuilder =
       Value<double> sugarPer100,
       Value<double> saturatedFatPer100,
       Value<double> calciumMgPer100,
+      Value<double> waterMlPer100,
       Value<bool> isCustom,
       Value<bool> isTemporary,
     });
@@ -10951,6 +11053,7 @@ typedef $$FoodItemsTableUpdateCompanionBuilder =
       Value<double> sugarPer100,
       Value<double> saturatedFatPer100,
       Value<double> calciumMgPer100,
+      Value<double> waterMlPer100,
       Value<bool> isCustom,
       Value<bool> isTemporary,
     });
@@ -11031,6 +11134,11 @@ class $$FoodItemsTableFilterComposer
 
   ColumnFilters<double> get calciumMgPer100 => $composableBuilder(
     column: $table.calciumMgPer100,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get waterMlPer100 => $composableBuilder(
+    column: $table.waterMlPer100,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11124,6 +11232,11 @@ class $$FoodItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get waterMlPer100 => $composableBuilder(
+    column: $table.waterMlPer100,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCustom => $composableBuilder(
     column: $table.isCustom,
     builder: (column) => ColumnOrderings(column),
@@ -11204,6 +11317,11 @@ class $$FoodItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get waterMlPer100 => $composableBuilder(
+    column: $table.waterMlPer100,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
 
@@ -11255,6 +11373,7 @@ class $$FoodItemsTableTableManager
                 Value<double> sugarPer100 = const Value.absent(),
                 Value<double> saturatedFatPer100 = const Value.absent(),
                 Value<double> calciumMgPer100 = const Value.absent(),
+                Value<double> waterMlPer100 = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
                 Value<bool> isTemporary = const Value.absent(),
               }) => FoodItemsCompanion(
@@ -11272,6 +11391,7 @@ class $$FoodItemsTableTableManager
                 sugarPer100: sugarPer100,
                 saturatedFatPer100: saturatedFatPer100,
                 calciumMgPer100: calciumMgPer100,
+                waterMlPer100: waterMlPer100,
                 isCustom: isCustom,
                 isTemporary: isTemporary,
               ),
@@ -11291,6 +11411,7 @@ class $$FoodItemsTableTableManager
                 Value<double> sugarPer100 = const Value.absent(),
                 Value<double> saturatedFatPer100 = const Value.absent(),
                 Value<double> calciumMgPer100 = const Value.absent(),
+                Value<double> waterMlPer100 = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
                 Value<bool> isTemporary = const Value.absent(),
               }) => FoodItemsCompanion.insert(
@@ -11308,6 +11429,7 @@ class $$FoodItemsTableTableManager
                 sugarPer100: sugarPer100,
                 saturatedFatPer100: saturatedFatPer100,
                 calciumMgPer100: calciumMgPer100,
+                waterMlPer100: waterMlPer100,
                 isCustom: isCustom,
                 isTemporary: isTemporary,
               ),
@@ -11992,6 +12114,7 @@ typedef $$WeightLogsTableProcessedTableManager =
     >;
 typedef $$MealEntriesTableCreateCompanionBuilder =
     MealEntriesCompanion Function({
+      Value<double> waterMl,
       Value<bool> caloriesOnly,
       Value<int> id,
       required DateTime date,
@@ -12013,6 +12136,7 @@ typedef $$MealEntriesTableCreateCompanionBuilder =
     });
 typedef $$MealEntriesTableUpdateCompanionBuilder =
     MealEntriesCompanion Function({
+      Value<double> waterMl,
       Value<bool> caloriesOnly,
       Value<int> id,
       Value<DateTime> date,
@@ -12042,6 +12166,11 @@ class $$MealEntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<double> get waterMl => $composableBuilder(
+    column: $table.waterMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get caloriesOnly => $composableBuilder(
     column: $table.caloriesOnly,
     builder: (column) => ColumnFilters(column),
@@ -12142,6 +12271,11 @@ class $$MealEntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<double> get waterMl => $composableBuilder(
+    column: $table.waterMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get caloriesOnly => $composableBuilder(
     column: $table.caloriesOnly,
     builder: (column) => ColumnOrderings(column),
@@ -12242,6 +12376,9 @@ class $$MealEntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<double> get waterMl =>
+      $composableBuilder(column: $table.waterMl, builder: (column) => column);
+
   GeneratedColumn<bool> get caloriesOnly => $composableBuilder(
     column: $table.caloriesOnly,
     builder: (column) => column,
@@ -12332,6 +12469,7 @@ class $$MealEntriesTableTableManager
               $$MealEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<double> waterMl = const Value.absent(),
                 Value<bool> caloriesOnly = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<DateTime> date = const Value.absent(),
@@ -12351,6 +12489,7 @@ class $$MealEntriesTableTableManager
                 Value<double> calciumMg = const Value.absent(),
                 Value<DateTime?> loggedAt = const Value.absent(),
               }) => MealEntriesCompanion(
+                waterMl: waterMl,
                 caloriesOnly: caloriesOnly,
                 id: id,
                 date: date,
@@ -12372,6 +12511,7 @@ class $$MealEntriesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<double> waterMl = const Value.absent(),
                 Value<bool> caloriesOnly = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 required DateTime date,
@@ -12391,6 +12531,7 @@ class $$MealEntriesTableTableManager
                 Value<double> calciumMg = const Value.absent(),
                 Value<DateTime?> loggedAt = const Value.absent(),
               }) => MealEntriesCompanion.insert(
+                waterMl: waterMl,
                 caloriesOnly: caloriesOnly,
                 id: id,
                 date: date,

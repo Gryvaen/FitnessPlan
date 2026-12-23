@@ -45,6 +45,7 @@ class _PresetRepository extends MealPresetRepository {
 }
 
 final _entry = MealEntry(
+  waterMl: 0,
   caloriesOnly: false,
   id: 1,
   date: DateTime(2026),

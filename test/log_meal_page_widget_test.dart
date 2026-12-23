@@ -371,6 +371,32 @@ void main() {
     });
   }
 
+  testWidgets('water amount editor displays millilitres', (tester) async {
+    await _openLogMeal(tester, category: '饮料', waterMlPer100: 100);
+    await tester.tap(find.text('测试鸡胸肉'));
+    await tester.pumpAndSettle();
+    expect(find.text('容量'), findsOneWidget);
+    expect(find.textContaining('120 ml'), findsWidgets);
+    expect(find.text('一杯 · 250 ml'), findsOneWidget);
+    expect(find.text('一瓶 · 500 ml'), findsOneWidget);
+    expect(find.text('克数'), findsNothing);
+  });
+
+  testWidgets('first water log defaults to 250 ml', (tester) async {
+    await _openLogMeal(
+      tester,
+      category: '饮料',
+      waterMlPer100: 100,
+      loggedGrams: null,
+    );
+    await tester.tap(find.byTooltip('收藏'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('测试鸡胸肉'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('250 ml'), findsWidgets);
+    expect(find.text('一杯 · 250 ml'), findsOneWidget);
+  });
+
   testWidgets('grams editor shows nutrition result with macro columns', (
     tester,
   ) async {
@@ -401,6 +427,9 @@ void main() {
 Future<int> _openLogMeal(
   WidgetTester tester, {
   AppThemeId theme = AppThemeId.fresh,
+  String category = '禽肉',
+  double waterMlPer100 = 0,
+  double? loggedGrams = 120,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -411,28 +440,31 @@ Future<int> _openLogMeal(
       .insert(
         FoodItemsCompanion.insert(
           name: '测试鸡胸肉',
-          category: '禽肉',
+          category: category,
           kcalPer100: 110,
           proteinPer100: 23,
           carbPer100: 0,
           fatPer100: 2,
+          waterMlPer100: Value(waterMlPer100),
         ),
       );
-  await db
-      .into(db.mealEntries)
-      .insert(
-        MealEntriesCompanion.insert(
-          date: DateTime.now(),
-          mealType: 'lunch',
-          foodId: foodId,
-          foodName: '测试鸡胸肉',
-          grams: 120,
-          calories: 132,
-          proteinG: 27.6,
-          carbG: 0,
-          fatG: 2.4,
-        ),
-      );
+  if (loggedGrams != null) {
+    await db
+        .into(db.mealEntries)
+        .insert(
+          MealEntriesCompanion.insert(
+            date: DateTime.now(),
+            mealType: 'lunch',
+            foodId: foodId,
+            foodName: '测试鸡胸肉',
+            grams: loggedGrams,
+            calories: 132,
+            proteinG: 27.6,
+            carbG: 0,
+            fatG: 2.4,
+          ),
+        );
+  }
   await FoodRepository(db).toggleFavorite(foodId);
   final container = ProviderContainer(
     overrides: [

@@ -505,6 +505,20 @@ void main() {
       }
     }
 
+    testWidgets('failed pack download shows a specific reason beside retry', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(412, 915));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(home());
+      await settle(tester);
+      await tester.tap(find.text('下载'));
+      await settle(tester);
+      expect(find.textContaining('HTTP 404'), findsOneWidget);
+      expect(find.textContaining('Exception:'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('the first visit asks once; "not now" leaves a button', (
       tester,
     ) async {

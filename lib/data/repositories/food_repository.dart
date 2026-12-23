@@ -8,7 +8,7 @@ import '../db.dart';
 
 /// Bump when [assets/food_seed.json] content changes meaningfully,
 /// or when sync policy changes (e.g. obsolete-row deletion).
-const kFoodSeedVersion = 15;
+const kFoodSeedVersion = 17;
 
 const kFoodSearchLimit = 80;
 
@@ -130,6 +130,8 @@ class FoodRepository {
             (m['calcium_mg'] as num?)?.toDouble() ??
             (m['calcium'] as num?)?.toDouble() ??
             0.0;
+        final waterMlPer100 =
+            (m['water_ml_per_100'] as num?)?.toDouble() ?? 0.0;
         batch.insert(
           _db.foodItems,
           FoodItemsCompanion.insert(
@@ -146,6 +148,7 @@ class FoodRepository {
             sugarPer100: Value(sugar),
             saturatedFatPer100: Value(saturatedFat),
             calciumMgPer100: Value(calciumMg),
+            waterMlPer100: Value(waterMlPer100),
             isCustom: const Value(false),
           ),
           onConflict: DoUpdate<$FoodItemsTable, FoodItem>(
@@ -162,6 +165,7 @@ class FoodRepository {
               sugarPer100: Value(sugar),
               saturatedFatPer100: Value(saturatedFat),
               calciumMgPer100: Value(calciumMg),
+              waterMlPer100: Value(waterMlPer100),
             ),
 
             target: [_db.foodItems.name],

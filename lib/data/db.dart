@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   /// Bump together with a new migration step.
-  static const currentSchemaVersion = 40;
+  static const currentSchemaVersion = 41;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -324,6 +324,9 @@ UPDATE day_markers SET
         ).get();
         if (existingFoodTable.isNotEmpty) {
           await _addColumnIfMissing(m, foodItems, foodItems.isTemporary);
+          // alterTable copies the current schema, so later food columns must
+          // already exist on pre-v37 tables.
+          await _addColumnIfMissing(m, foodItems, foodItems.waterMlPer100);
           await customStatement('DROP INDEX IF EXISTS food_items_name_unique');
           await m.alterTable(TableMigration(foodItems));
           await _createFoodNameIndex();
@@ -344,6 +347,25 @@ UPDATE day_markers SET
             variables: [Variable.withString(table.actualTableName)],
           ).get();
           if (exists.isNotEmpty) await _addColumnIfMissing(m, table, column);
+        }
+      }
+      if (from < 41) {
+        final mealTable = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meal_entries'",
+        ).get();
+        if (mealTable.isNotEmpty) {
+          await _addColumnIfMissing(m, mealEntries, mealEntries.waterMl);
+        }
+        final foodTable = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'food_items'",
+        ).get();
+        if (foodTable.isNotEmpty) {
+          await _addColumnIfMissing(m, foodItems, foodItems.waterMlPer100);
+          // Built-in drinking water; custom foods that share these names stay at 0.
+          await customStatement(
+            "UPDATE food_items SET water_ml_per100 = 100 "
+            "WHERE name IN ('水', '矿泉水') AND is_custom = 0",
+          );
         }
       }
       if (from < 40) {

@@ -16,6 +16,7 @@ import '../widgets/food_name_link.dart';
 import '../widgets/form_options.dart';
 import '../widgets/macro_row.dart';
 import '../widgets/search_field_focus.dart';
+import '../widgets/water_portion_chips.dart';
 import 'daily_meals_page.dart';
 
 class LogMealPage extends ConsumerStatefulWidget {
@@ -154,8 +155,8 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
       _selected = food;
       _servings = servings;
       // Per-food memory: prefill with what was logged last time for this
-      // exact food, or a fixed 100g if it's never been logged before.
-      _grams = lastGrams ?? 100;
+      // exact food; first-time water logs start at 250 ml, others at 100 g.
+      _grams = food.defaultLogGrams(lastGrams);
     });
   }
 
@@ -679,11 +680,21 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
                         onTap: () => _openFoodDetailKeepSelection(_selected!),
                       ),
                       subtitle: Text(
-                        '${_selected!.kcalPer100.round()} kcal / 100g',
+                        '${_selected!.kcalPer100.round()} kcal / 100${_selected!.quantityUnit}',
                         style: theme.textTheme.meta,
                       ),
                       onTap: () => _openFoodDetailKeepSelection(_selected!),
                     ),
+                    if (_selected!.countsAsWater) ...[
+                      WaterPortionChips(
+                        selectedMl: _grams,
+                        onSelected: (ml) {
+                          setState(() => _grams = ml);
+                          _persistMealDefaults();
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.field),
+                    ],
                     if (_servings.isNotEmpty) ...[
                       Text(
                         l10n.commonPortions,
@@ -696,7 +707,8 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
                         children: [
                           for (final s in _servings)
                             SoftChip(
-                              label: '${s.label} · ${s.grams.round()}g',
+                              label:
+                                  '${s.label} · ${s.grams.round()}${_selected!.quantityUnit}',
                               selected: (_grams - s.grams).abs() < 0.01,
                               color: (_grams - s.grams).abs() < 0.01
                                   ? null
@@ -714,13 +726,13 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
                       const SizedBox(height: AppSpacing.field),
                     ],
                     AppDropdown<double>(
-                      label: l10n.grams,
+                      label: _selected!.quantityLabel(l10n),
                       value: FormOptions.snapDouble(
                         FormOptions.mealGrams(),
                         _grams,
                       ),
                       items: FormOptions.mealGrams(),
-                      suffixText: 'g',
+                      suffixText: _selected!.quantityUnit,
                       itemLabel: formatKg,
                       onChanged: (v) {
                         setState(() => _grams = v);
@@ -744,7 +756,7 @@ class _LogMealPageState extends ConsumerState<LogMealPage> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'kcal · ${_grams.round()} g',
+                            'kcal · ${_grams.round()} ${_selected!.quantityUnit}',
                             style: theme.textTheme.statUnit,
                           ),
                         ],

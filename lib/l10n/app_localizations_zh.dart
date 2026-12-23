@@ -2597,6 +2597,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get waterCupPortion => '一杯';
+
+  @override
+  String get waterBottlePortion => '一瓶';
+
+  @override
   String mealsSummary(int count, String kcal) {
     return '$count 条 · $kcal kcal';
   }
@@ -4197,4 +4203,74 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get petSoundTurnOff => '关闭动画音效';
+
+  @override
+  String get networkOffline => '未连接网络，请开启 Wi-Fi 或移动数据后重试';
+
+  @override
+  String get networkConnection => '无法连接服务器，请检查网络或代理设置后重试';
+
+  @override
+  String get networkDns => '无法解析服务器地址，请检查网络或 DNS 设置后重试';
+
+  @override
+  String get networkTimeout => '请求超时，请检查网络后重试';
+
+  @override
+  String get networkSecureConnection => '无法建立安全连接，请检查设备时间和网络设置';
+
+  @override
+  String get networkForbidden => '服务器拒绝访问（HTTP 403），请稍后重试或切换网络';
+
+  @override
+  String get networkNotFound => '请求的资源不存在（HTTP 404），请稍后重试';
+
+  @override
+  String get networkRateLimited => '请求过于频繁（HTTP 429），请稍后重试';
+
+  @override
+  String networkHttp(String status) {
+    return '服务器返回错误（HTTP $status），请稍后重试';
+  }
+
+  @override
+  String get networkInvalidResponse => '服务器响应格式异常或更新清单无效，请稍后重试';
+
+  @override
+  String get networkIntegrity => '下载文件校验失败，请重新下载';
+
+  @override
+  String get networkStorage => '无法保存下载文件，请检查存储空间和访问权限';
+
+  @override
+  String get networkStorageFull => '存储空间不足，请清理空间后重试';
+
+  @override
+  String get networkMissingDownload => '下载任务已丢失，请重新下载';
+
+  @override
+  String get networkNoReleases => '暂无可用更新';
+
+  @override
+  String get networkUnknown => '操作失败，原因未知，请稍后重试';
+
+  @override
+  String get networkWaiting => '网络已断开，等待恢复';
+
+  @override
+  String networkDownloadFailed(String error) {
+    return '下载失败：$error';
+  }
+
+  @override
+  String get volumeMl => '容量';
+
+  @override
+  String get per100ml => '每100 ml';
+
+  @override
+  String get manualVolumeToggle => '手动输入容量';
+
+  @override
+  String get invalidVolumeValue => '请输入大于 0 的有效容量';
 }

@@ -2168,6 +2168,8 @@
   "@waterAddMl": {"placeholders": {"ml": {"type": "int"}}},
   "waterUndoMl": "Undo {ml} ml water",
   "@waterUndoMl": {"placeholders": {"ml": {"type": "int"}}},
+  "waterCupPortion": "A cup",
+  "waterBottlePortion": "A bottle",
   "mealsSummary": "{count} items · {kcal} kcal",
   "@mealsSummary": {"placeholders": {"count": {"type": "int"}, "kcal": {"type": "String"}}},
   "legacyTargetHint": "Legacy estimate: this day predates per-day target records, so the target shown is derived from the current profile.",
@@ -2798,5 +2800,41 @@
   "@petPackDownloading": {"placeholders": {"percent": {"type": "String"}}},
   "petPackRetry": "Download didn't finish — tap to retry",
   "petSoundTurnOn": "Turn on animation sounds",
-  "petSoundTurnOff": "Turn off animation sounds"
+  "petSoundTurnOff": "Turn off animation sounds",
+  "networkOffline": "No network connection. Enable Wi-Fi or mobile data and try again.",
+  "networkConnection": "Cannot connect to the server. Check your network or proxy settings and try again.",
+  "networkDns": "Cannot resolve the server address. Check your network or DNS settings and try again.",
+  "networkTimeout": "The request timed out. Check your connection and try again.",
+  "networkSecureConnection": "Cannot establish a secure connection. Check your device clock and network settings.",
+  "networkForbidden": "The server denied access (HTTP 403). Try again later or switch networks.",
+  "networkNotFound": "The requested resource was not found (HTTP 404). Try again later.",
+  "networkRateLimited": "Too many requests (HTTP 429). Try again later.",
+  "networkHttp": "The server returned an error (HTTP {status}). Try again later.",
+  "@networkHttp": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "networkInvalidResponse": "The server response or update manifest is invalid. Try again later.",
+  "networkIntegrity": "The downloaded file failed verification. Download it again.",
+  "networkStorage": "Cannot save the download. Check storage space and access permissions.",
+  "networkStorageFull": "Not enough storage space. Free up space and try again.",
+  "networkMissingDownload": "The download task is missing. Download it again.",
+  "networkNoReleases": "No updates are available.",
+  "networkUnknown": "The operation failed for an unknown reason. Try again later.",
+  "networkWaiting": "Network disconnected. Waiting for connection.",
+  "networkDownloadFailed": "Download failed: {error}",
+  "@networkDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "volumeMl": "Volume",
+  "per100ml": "Per 100 ml",
+"manualVolumeToggle": "Enter volume manually",
+  "invalidVolumeValue": "Enter a valid volume greater than 0"
 }

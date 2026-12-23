@@ -25,9 +25,36 @@ void main() {
     await db.close();
   });
 
+  test('seed includes searchable plain water with zero nutrition', () async {
+    await repo.syncSeedFromAsset();
+    final row = await (db.select(
+      db.foodItems,
+    )..where((f) => f.name.equals('水'))).getSingle();
+    expect(row.category, '饮料');
+    expect(row.nameEn, 'Water');
+    expect([
+      row.kcalPer100,
+      row.proteinPer100,
+      row.carbPer100,
+      row.fatPer100,
+    ], everyElement(0));
+    expect(row.waterMlPer100, 100);
+    expect((await repo.search('water')).any((f) => f.name == '水'), isTrue);
+    final mineral = await (db.select(
+      db.foodItems,
+    )..where((f) => f.name.equals('矿泉水'))).getSingle();
+    expect(mineral.waterMlPer100, 100);
+    final soda = await (db.select(
+      db.foodItems,
+    )..where((f) => f.name.equals('可乐'))).getSingleOrNull();
+    if (soda != null) expect(soda.waterMlPer100, 0);
+  });
+
   test('empty search returns []; keyword search works', () async {
     for (final name in ['豆腐', '米饭', '鸡蛋']) {
-      await db.into(db.foodItems).insert(
+      await db
+          .into(db.foodItems)
+          .insert(
             FoodItemsCompanion.insert(
               name: name,
               category: '测试',
@@ -45,7 +72,9 @@ void main() {
   });
 
   test('search escapes LIKE wildcards and respects limit', () async {
-    await db.into(db.foodItems).insert(
+    await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: '100%纯牛奶',
             category: '乳品',
@@ -56,7 +85,9 @@ void main() {
           ),
         );
     for (var i = 0; i < 150; i++) {
-      await db.into(db.foodItems).insert(
+      await db
+          .into(db.foodItems)
+          .insert(
             FoodItemsCompanion.insert(
               name: '鸡测试$i',
               category: '禽肉',
@@ -76,7 +107,9 @@ void main() {
   });
 
   test('search matches nameEn for English queries', () async {
-    await db.into(db.foodItems).insert(
+    await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: '鸡胸肉(水煮)',
             category: '禽肉',
@@ -93,7 +126,9 @@ void main() {
   });
 
   test('search on a foreign term does not match rows with no nameEn', () async {
-    await db.into(db.foodItems).insert(
+    await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: '豆腐',
             category: '豆制品',
@@ -165,31 +200,38 @@ void main() {
     expect(await names('鸡胸肉'), ['鸡胸肉(水煮)', '鸡胸肉(烟熏)']);
   });
 
-  test('cooking-method variants sort contiguously with their base ingredient', () async {
-    // Insert in a deliberately non-adjacent order.
-    for (final name in ['鸡胸肉(烤)', '苹果', '鸡胸肉', '鸡胸肉(水煮)', '鸡胸肉(煎)']) {
-      await db.into(db.foodItems).insert(
-            FoodItemsCompanion.insert(
-              name: name,
-              category: '测试',
-              kcalPer100: 100,
-              proteinPer100: 20,
-              carbPer100: 0,
-              fatPer100: 5,
-            ),
-          );
-    }
-    final hits = await repo.search('鸡胸肉');
-    expect(hits.map((f) => f.name).toList(), [
-      '鸡胸肉',
-      '鸡胸肉(水煮)',
-      '鸡胸肉(烤)',
-      '鸡胸肉(煎)',
-    ]);
-  });
+  test(
+    'cooking-method variants sort contiguously with their base ingredient',
+    () async {
+      // Insert in a deliberately non-adjacent order.
+      for (final name in ['鸡胸肉(烤)', '苹果', '鸡胸肉', '鸡胸肉(水煮)', '鸡胸肉(煎)']) {
+        await db
+            .into(db.foodItems)
+            .insert(
+              FoodItemsCompanion.insert(
+                name: name,
+                category: '测试',
+                kcalPer100: 100,
+                proteinPer100: 20,
+                carbPer100: 0,
+                fatPer100: 5,
+              ),
+            );
+      }
+      final hits = await repo.search('鸡胸肉');
+      expect(hits.map((f) => f.name).toList(), [
+        '鸡胸肉',
+        '鸡胸肉(水煮)',
+        '鸡胸肉(烤)',
+        '鸡胸肉(煎)',
+      ]);
+    },
+  );
 
   test('favorites and recent foods', () async {
-    final id = await db.into(db.foodItems).insert(
+    final id = await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: '鸡胸肉',
             category: '禽肉',
@@ -203,7 +245,9 @@ void main() {
     expect(await repo.isFavorite(id), isTrue);
     expect(await repo.favorites(), hasLength(1));
 
-    await db.into(db.mealEntries).insert(
+    await db
+        .into(db.mealEntries)
+        .insert(
           MealEntriesCompanion.insert(
             date: DateTime(2026, 1, 1),
             mealType: 'lunch',
@@ -244,7 +288,9 @@ void main() {
     final first = list.first as Map<String, dynamic>;
     final firstName = first['name'] as String;
 
-    await db.into(db.foodItems).insert(
+    await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: firstName,
             category: '旧分类',
@@ -254,7 +300,9 @@ void main() {
             fatPer100: 1,
           ),
         );
-    await db.into(db.foodItems).insert(
+    await db
+        .into(db.foodItems)
+        .insert(
           FoodItemsCompanion.insert(
             name: '__obsolete_food__',
             category: '幽灵',
@@ -269,31 +317,32 @@ void main() {
 
     expect(await foodCount(), list.length);
 
-    final row = await (db.select(db.foodItems)
-          ..where((t) => t.name.equals(firstName)))
-        .getSingle();
+    final row = await (db.select(
+      db.foodItems,
+    )..where((t) => t.name.equals(firstName))).getSingle();
     expect(row.category, isNot('旧分类'));
     expect(row.kcalPer100, (first['kcal'] as num).toDouble());
-    expect(
-      row.alcoholPer100,
-      (first['alcohol'] as num?)?.toDouble() ?? 0.0,
-    );
+    expect(row.alcoholPer100, (first['alcohol'] as num?)?.toDouble() ?? 0.0);
     expect(row.nameEn, first['name_en'] as String?);
 
-    final ghost = await (db.select(db.foodItems)
-          ..where((t) => t.name.equals('__obsolete_food__')))
-        .getSingleOrNull();
+    final ghost = await (db.select(
+      db.foodItems,
+    )..where((t) => t.name.equals('__obsolete_food__'))).getSingleOrNull();
     expect(ghost, isNull);
 
     final alcoholic = list.cast<Map<String, dynamic>>().firstWhere(
-          (m) => ((m['alcohol'] as num?)?.toDouble() ?? 0) > 0,
-          orElse: () => <String, dynamic>{},
-        );
-    expect(alcoholic, isNotEmpty, reason: 'seed should include alcohol estimates');
+      (m) => ((m['alcohol'] as num?)?.toDouble() ?? 0) > 0,
+      orElse: () => <String, dynamic>{},
+    );
+    expect(
+      alcoholic,
+      isNotEmpty,
+      reason: 'seed should include alcohol estimates',
+    );
     final alcoholName = alcoholic['name'] as String;
-    final alcoholRow = await (db.select(db.foodItems)
-          ..where((t) => t.name.equals(alcoholName)))
-        .getSingle();
+    final alcoholRow = await (db.select(
+      db.foodItems,
+    )..where((t) => t.name.equals(alcoholName))).getSingle();
     expect(alcoholRow.alcoholPer100, (alcoholic['alcohol'] as num).toDouble());
     expect(alcoholRow.alcoholPer100, greaterThan(0));
 
@@ -301,28 +350,34 @@ void main() {
     expect(await foodCount(), list.length);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  test('syncSeedFromAsset keeps a custom food that shares a seed name', () async {
-    final raw = await File('assets/food_seed.json').readAsString();
-    final list = jsonDecode(raw) as List<dynamic>;
-    final seedName = (list.first as Map<String, dynamic>)['name'] as String;
-    final customId = await db.into(db.foodItems).insert(
-          FoodItemsCompanion.insert(
-            name: seedName,
-            category: '我的',
-            kcalPer100: 999,
-            proteinPer100: 1,
-            carbPer100: 1,
-            fatPer100: 1,
-            isCustom: const Value(true),
-          ),
-        );
+  test(
+    'syncSeedFromAsset keeps a custom food that shares a seed name',
+    () async {
+      final raw = await File('assets/food_seed.json').readAsString();
+      final list = jsonDecode(raw) as List<dynamic>;
+      final seedName = (list.first as Map<String, dynamic>)['name'] as String;
+      final customId = await db
+          .into(db.foodItems)
+          .insert(
+            FoodItemsCompanion.insert(
+              name: seedName,
+              category: '我的',
+              kcalPer100: 999,
+              proteinPer100: 1,
+              carbPer100: 1,
+              fatPer100: 1,
+              isCustom: const Value(true),
+            ),
+          );
 
-    await repo.syncSeedFromAsset();
+      await repo.syncSeedFromAsset();
 
-    final row = (await repo.byId(customId))!;
-    expect(row.isCustom, isTrue);
-    expect(row.category, '我的');
-    expect(row.kcalPer100, 999);
-    expect(await foodCount(), list.length);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+      final row = (await repo.byId(customId))!;
+      expect(row.isCustom, isTrue);
+      expect(row.category, '我的');
+      expect(row.kcalPer100, 999);
+      expect(await foodCount(), list.length);
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }

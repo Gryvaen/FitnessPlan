@@ -32,6 +32,10 @@ class FoodItems extends Table {
   /// Calcium mg/100g.
   RealColumn get calciumMgPer100 => real().withDefault(const Constant(0.0))();
 
+  /// Drinking-water volume per 100 g/ml. Only plain water and mineral water
+  /// are seeded above zero; other foods stay at the default.
+  RealColumn get waterMlPer100 => real().withDefault(const Constant(0.0))();
+
   /// User-created foods survive seed sync deletion.
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
 
@@ -79,6 +83,9 @@ class WeightLogs extends Table {
 }
 
 class MealEntries extends Table {
+  /// Snapshot counted towards drinking water; legacy entries stay at zero.
+  RealColumn get waterMl => real().withDefault(const Constant(0.0))();
+
   BoolColumn get caloriesOnly => boolean().withDefault(const Constant(false))();
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get date => dateTime()();

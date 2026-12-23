@@ -12,6 +12,23 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fitness_plan/network")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "isConnected") {
+                    result.notImplemented()
+                } else {
+                    try {
+                        val manager = getSystemService(android.net.ConnectivityManager::class.java)
+                        val network = manager.activeNetwork
+                        val connected = if (network == null) false else manager.getNetworkCapabilities(network)
+                            ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        result.success(connected)
+                    } catch (_: Exception) {
+                        result.success(null)
+                    }
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RestTimerAlarmScheduler.CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

@@ -33,7 +33,7 @@ import 'today_section_header.dart';
 import 'today_summary_widgets.dart';
 import 'today_workout_card.dart';
 
-/// One water serving per cup / lid tap (ml).
+/// One water serving per cup tap (ml).
 const int kWaterServingMl = 250;
 
 class TodayPage extends ConsumerStatefulWidget {
@@ -1029,8 +1029,9 @@ class _WaterCup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final waterMl = ref.watch(waterMlProvider).value ?? 0;
+    final tapMl = ref.watch(waterTapMlProvider).value ?? 0;
     final waterGoal = ref.watch(waterGoalProvider);
-    final canUndo = canAdd && waterMl > 0;
+    final canUndo = canAdd && tapMl > 0;
     return WaterCupControl(
       progress: waterGoal <= 0 ? 0 : waterMl / waterGoal,
       height: 92,

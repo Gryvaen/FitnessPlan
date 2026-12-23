@@ -591,6 +591,10 @@ class _MealEntryTile extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final m = entry;
+    final quantityUnit = m.waterMl > 0
+        ? 'ml'
+        : ref.watch(foodByIdProvider(m.foodId)).value?.quantityUnit ??
+              m.quantityUnit;
     final name = watchedFoodName(
       ref,
       context,
@@ -616,7 +620,7 @@ class _MealEntryTile extends ConsumerWidget {
           if (m.loggedAt case final at?) AppDates.hm(at),
           m.caloriesOnly
               ? l10n.temporaryCaloriesMode
-              : '${m.grams.toStringAsFixed(0)} g · '
+              : '${m.grams.toStringAsFixed(0)} $quantityUnit · '
                     'P ${m.proteinG.toStringAsFixed(0)} · '
                     'C ${m.carbG.toStringAsFixed(0)} · '
                     'F ${m.fatG.toStringAsFixed(0)}',
